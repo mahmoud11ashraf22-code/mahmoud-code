@@ -230,6 +230,114 @@
   }
 
 
+
+  /* ---------- zero confusion: step execution + predict ---------- */
+  function currentCode() {
+    if (window.CM && typeof CM.getValue === 'function') { try { return CM.getValue(); } catch (e) { } }
+    const ta = document.querySelector('#editor');
+    return ta ? ta.value : '';
+  }
+  function norm(s) { return String(s || '').replace(/\r/g, '').split('\n').map((x) => x.trim()).filter(Boolean).join('\n'); }
+
+  function renderTrace(host, code, line) {
+    const r = window.MCTrace.run(code);
+    if (!r.ok) { host.innerHTML = '<div class="callout warn">مش قادر أتبع الكود: ' + esc(r.error) + '</div>'; return null; }
+    const steps = r.steps;
+    if (!steps.length) { host.innerHTML = '<div class="callout warn">مفيش خطوات — اكتب كود فيه أوامر.</div>'; return null; }
+    let at = 0;
+    const lines = code.split('\n');
+    function draw() {
+      const st = steps[at];
+      const vars = Object.keys(st.vars || {});
+      host.innerHTML =
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="trace-grid">' +
+        '<div><div class="crumb">الكود — السطر الحالي مضيء</div><div class="trace-code">' +
+        lines.map((ln, i) => '<div class="' + (i + 1 === st.line ? 'on' : '') + '"><span class="n">' + (i + 1) + '</span>' + esc(ln || ' ') + '</div>').join('') +
+        '</div></div>' +
+        '<div><div class="crumb">المتغيرات في الذاكرة</div><div class="trace-vars">' +
+        (vars.length ? vars.map((k) => '<div><b>' + esc(k) + '</b><span>' + esc(window.MCTrace.fmt(st.vars[k])) + '</span></div>').join('') : '<div class="crumb">لسه مفيش متغيرات</div>') +
+        '</div><div class="crumb" style="margin-top:12px">المخرجات</div><div class="trace-out">' + (st.out.length ? st.out.map((o) => '<div>' + esc(o) + '</div>').join('') : '<span class="crumb">مفيش طباعة لسه</span>') + '</div></div></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">' +
+        '<button class="btn btn-ghost btn-sm" id="trPrev">◀ السابق</button>' +
+        '<button class="btn btn-primary btn-sm" id="trNext">التالي ▶</button>' +
+        '<button class="btn btn-ghost btn-sm" id="trPlay">تشغيل تلقائي</button>' +
+        '<span class="crumb">خطوة ' + (at + 1) + ' من ' + steps.length + '</span></div>';
+      host.querySelector('#trPrev').onclick = () => { at = Math.max(0, at - 1); draw(); };
+      host.querySelector('#trNext').onclick = () => { at = Math.min(steps.length - 1, at + 1); draw(); };
+      host.querySelector('#trPlay').onclick = () => {
+        let k = at;
+        const t = setInterval(() => {
+          k++;
+          if (k >= steps.length) { clearInterval(t); return; }
+          at = k; draw();
+        }, 700);
+      };
+    }
+    draw();
+    return { steps: steps, logs: r.logs };
+  }
+
+  function tracePanel() {
+    const app = document.getElementById('app');
+    if (!app || app.querySelector('#traceBox')) return;
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.id = 'traceBox';
+    box.style.marginTop = '16px';
+    box.innerHTML = '<div class="crumb">تنفيذ خطوة بخطوة + الذاكرة</div>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px">شوف الكود وهو بيشتغل: السطر اللي بيتنفذ دلوقتي، وقيم المتغيرات بعد كل خطوة.</p>' +
+      '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="trRun">شغّل خطوة بخطوة</button>' +
+      '<span class="crumb" id="trHint">بيشتغل على الكود اللي في المحرر فوق</span></div>' +
+      '<div id="trHost"></div>';
+    app.appendChild(box);
+    box.querySelector('#trRun').onclick = () => {
+      const code = currentCode();
+      if (!code.trim()) { box.querySelector('#trHost').innerHTML = '<div class="callout warn">المحرر فاضي.</div>'; return; }
+      renderTrace(box.querySelector('#trHost'), code);
+    };
+  }
+
+  function predictPanel() {
+    const app = document.getElementById('app');
+    if (!app || app.querySelector('#predBox')) return;
+    const h = (location.hash || '').slice(2).split('/');
+    const lessonId = h[1];
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.id = 'predBox';
+    box.style.marginTop = '16px';
+    box.innerHTML = '<div class="crumb">توقّع قبل التشغيل</div>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 10px">اكتب اللي متوقع يطبعه الكود قبل ما تشغّله. التوقع الصح بيعلّم أكتر من التشغيل.</p>' +
+      '<textarea id="predIn" placeholder="الناتج المتوقع… (سطر لكل طباعة)" style="width:100%;min-height:70px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="predGo">شغّل وقارن</button><span id="predMsg" class="crumb"></span></div>';
+    app.appendChild(box);
+    try {
+      const saved = JSON.parse(localStorage.getItem('mc.predict') || '{}');
+      if (saved[lessonId] && saved[lessonId].last) box.querySelector('#predIn').value = saved[lessonId].last;
+    } catch (e) { }
+    box.querySelector('#predGo').onclick = () => {
+      const guess = box.querySelector('#predIn').value;
+      const code = currentCode();
+      if (!code.trim()) { box.querySelector('#predMsg').textContent = 'المحرر فاضي — اكتب كود الأول.'; return; }
+      const r = window.MCTrace.run(code);
+      if (!r.ok) { box.querySelector('#predMsg').textContent = 'الكود فيه مشكلة: ' + r.error; return; }
+      const actual = r.logs.join('\n');
+      const ok = norm(guess) === norm(actual);
+      const msg = box.querySelector('#predMsg');
+      msg.innerHTML = ok
+        ? '<span style="color:var(--green)">توقعك مظبوط ✓</span>'
+        : '<span style="color:var(--red)">مش مظبوط</span> <span class="crumb">الناتج الحقيقي: ' + esc(actual || '(مفيش طباعة)') + '</span>';
+      try {
+        const saved = JSON.parse(localStorage.getItem('mc.predict') || '{}');
+        const cur = saved[lessonId] || { right: 0, total: 0 };
+        saved[lessonId] = { right: cur.right + (ok ? 1 : 0), total: cur.total + 1, last: guess };
+        localStorage.setItem('mc.predict', JSON.stringify(saved));
+        const s2 = saved[lessonId];
+        msg.innerHTML += ' <span class="crumb">(' + s2.right + ' صح من ' + s2.total + ')</span>';
+      } catch (e) { }
+    };
+  }
+
   /* ---------- review sheet ---------- */
   function strip(html) { return String(html || '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim(); }
   function sheetText(track) {
@@ -318,6 +426,8 @@
       '<textarea id="noteBox" placeholder="اكتب ملاحظاتك هنا… (بتتحفظ على حسابك)" style="width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn btn-primary btn-sm" id="noteSave">حفظ</button><span id="noteMsg" class="crumb"></span></div></div>';
     app.appendChild(box);
+    tracePanel();
+    predictPanel();
     const toggle = box.querySelector('#noteToggle'), wrap = box.querySelector('#noteWrap');
     const ta = box.querySelector('#noteBox'), save = box.querySelector('#noteSave'), msg = box.querySelector('#noteMsg');
     toggle.onclick = () => {
