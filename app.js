@@ -1589,6 +1589,14 @@ async function renderBattles() {
 
 /* ---------- portfolio ---------- */
 async function renderPortfolio(username) {
+  if (!username) {
+    const u = Data.user();
+    if (u && (u.username || u.id)) username = u.username || u.id;
+    else {
+      $('#app').innerHTML = `<div class="card" style="text-align:center;padding:30px"><h3>مفيش بورتوفوليو لسه</h3><p style="color:var(--muted)">سجّل حساب وانشر أول مشروع، أو اختار طالب من المعرض.</p><a class="btn btn-primary btn-sm" href="#/gallery">المعرض</a> <a class="btn btn-ghost btn-sm" href="#/account">الحساب</a></div>` + footer();
+      return;
+    }
+  }
   $('#app').innerHTML = `<div id="pfBox" class="card"><span class="loader"></span></div>` + footer();
   try {
     const p = await Data.portfolio(username);
