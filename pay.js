@@ -31,6 +31,8 @@
 
   window.PAY = {
     ready: false,
+    wallet: WALLET,
+    bundle: BUNDLE,
     access: { all: true, tracks: [] },
     cart() { try { return JSON.parse(localStorage.getItem('mc_cart') || '[]'); } catch (e) { return []; } },
     setCart(v) { localStorage.setItem('mc_cart', JSON.stringify(v)); },
@@ -108,8 +110,10 @@
     const app = document.getElementById('app');
     if (!app) return;
     const bundle = arg === 'bundle';
+    const WALLET_NUM = window.PAY.wallet || WALLET;
+    const BUNDLE_PRICE = window.PAY.bundle || BUNDLE;
     const ids = bundle ? [] : [arg].filter(Boolean);
-    const amount = bundle ? BUNDLE : window.PAY.total(ids);
+    const amount = bundle ? BUNDLE_PRICE : window.PAY.total(ids);
     const title = bundle ? 'الباقة الشاملة' : ((window.PRICING.filter((p) => p.id === arg)[0] || {}).title || 'مسار');
     app.innerHTML = `
     <section class="sec" style="padding-top:28px">
@@ -120,7 +124,7 @@
           <div class="crumb">الخطوة 1</div>
           <h3>حوّل ${money(amount)} على المحفظة</h3>
           <p style="color:var(--muted);font-size:13.5px">حوّل من أي محفظة (فودافون كاش / إنستاباي / تحويل بنكي) على الرقم ده بالظبط:</p>
-          <div class="wallet-box"><b id="walletNum" dir="ltr">${WALLET}</b>
+          <div class="wallet-box"><b id="walletNum" dir="ltr">${WALLET_NUM}</b>
             <button class="btn btn-ghost btn-sm" id="copyWallet">انسخ الرقم</button></div>
           <p style="color:var(--muted);font-size:13px;margin-top:10px">بعد التحويل هتوصلك رسالة فيها <b>رقم العملية</b>. رقم العملية هو اللي بيثبت الدفع، فخليه معاك.</p>
         </div>
@@ -142,7 +146,7 @@
     </section>`;
     const copyBtn = app.querySelector('#copyWallet');
     copyBtn.onclick = async () => {
-      try { await navigator.clipboard.writeText(WALLET); copyBtn.textContent = 'اتنسخ ✓'; }
+      try { await navigator.clipboard.writeText(WALLET_NUM); copyBtn.textContent = 'اتنسخ ✓'; }
       catch (e) { copyBtn.textContent = 'انسخه بإيدك'; }
       setTimeout(() => { copyBtn.textContent = 'انسخ الرقم'; }, 1800);
     };
@@ -252,7 +256,12 @@
   window.PAY.load = async function () {
     try {
       const [pr, acc] = await Promise.all([call('/pricing'), token() ? call('/me/access') : Promise.resolve(null)]);
-      if (pr && pr.tracks) { window.PRICING = pr.tracks; window.PAY.ready = true; }
+      if (pr && pr.tracks && pr.tracks.length) {
+        window.PRICING = pr.tracks.map(function (t) { return { id: t.id, title: t.title, price: t.price }; });
+        if (pr.bundle) window.PAY.bundle = Number(pr.bundle) || window.PAY.bundle;
+        if (pr.wallet) window.PAY.wallet = pr.wallet;
+        window.PAY.ready = true;
+      }
       if (acc) window.PAY.access = { all: !!acc.all, tracks: acc.tracks || [] };
     } catch (e) { /* server side not live yet: keep the local defaults */ }
   };
