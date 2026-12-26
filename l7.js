@@ -5,12 +5,7 @@ window.CURRICULUM.push({
     {
       id: 'alg-01', title: 'تكلفة الكود (Big O)', minutes: 8, mode: 'js',
       goal: 'تعرف إمتى الكود بيبقى بطيء مع البيانات الكبيرة.',
-      blocks: [
-        { p: '<b>Big O</b> بتوصف: لو البيانات كبرت، الشغل هيكبر بأي سرعة؟' },
-        { list: ['<code>O(1)</code> ثابت: الوصول لعنصر بمؤشره.', '<code>O(n)</code> خطي: لف على كل العناصر مرة.', '<code>O(n²)</code> تربيعي: حلقة جوه حلقة.', '<code>O(log n)</code> لوغاريتمي: بتقسّم المساحة لنص كل خطوة.'] },
-        { code: '// O(n)\nfor (const x of arr) sum += x;\n\n// O(n²)\nfor (const a of arr) for (const b of arr) pairs.push([a,b]);' },
-        { tip: 'الفرق عملي: مليون عنصر — O(n) ثانية، O(n²) 11 يوم. عشان كده بنقيس قبل ما نكتب.' }
-      ],
+      blocks: [],
       task: 'اكتب <code>hasDuplicate(arr)</code> بترجع true لو فيه تكرار. لازم تكون <code>O(n)</code> — يعني من غير حلقتين متداخلتين.',
       starter: 'function hasDuplicate(arr) {\n\n}\n',
       solution: 'function hasDuplicate(arr) {\n  const seen = new Set();\n  for (const x of arr) {\n    if (seen.has(x)) return true;\n    seen.add(x);\n  }\n  return false;\n}',
@@ -23,12 +18,7 @@ window.CURRICULUM.push({
     {
       id: 'alg-02', title: 'البحث الثنائي', minutes: 9, mode: 'js',
       goal: 'تبحث في مصفوفة مرتبة بسرعة لوغاريتمية.',
-      blocks: [
-        { p: 'لو المصفوفة مرتبة، مش محتاج تدور على كل عنصر: قارن بالنص واستبعد نص المساحة كل مرة.' },
-        { code: 'let lo = 0, hi = arr.length - 1;\nwhile (lo <= hi) {\n  const mid = Math.floor((lo + hi) / 2);\n  if (arr[mid] === target) return mid;\n  if (arr[mid] < target) lo = mid + 1;\n  else hi = mid - 1;\n}' },
-        { list: ['شرط البحث الثنائي: المصفوفة مرتبة.', 'كل خطوة بتستبعد نص العناصر.', '1000 عنصر = 10 خطوات بالكتير.'] },
-        { warn: 'لو المصفوفة مش مرتبة، البحث الثنائي بيغلط. رتّبها الأول أو استخدم بحث خطي.' }
-      ],
+      blocks: [],
       task: 'اكتب <code>bsearch(arr, target)</code> بترجع الفهرس أو -1.',
       starter: 'function bsearch(arr, target) {\n\n}\n',
       solution: 'function bsearch(arr, target) {\n  let lo = 0, hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}',
@@ -41,12 +31,7 @@ window.CURRICULUM.push({
     {
       id: 'alg-03', title: 'الترتيب', minutes: 9, mode: 'js',
       goal: 'تفهم إزاي الترتيب بيشتغل من جوه.',
-      blocks: [
-        { p: 'الترتيب بالفَقْع (Bubble) بيقارن كل عنصر باللي جنبه ويبدّلهم لو مقلوبين:' },
-        { code: 'for (let i = 0; i < n; i++)\n  for (let j = 0; j < n - 1 - i; j++)\n    if (arr[j] > arr[j+1]) [arr[j], arr[j+1]] = [arr[j+1], arr[j]];' },
-        { list: ['بسيط في الفهم، بطيء في التنفيذ (O(n²)).', 'الترتيب المدمج (merge) أسرع بكتير (O(n log n)).', 'في الشغل الحقيقي بتستخدم <code>arr.sort()</code>.'] },
-        { note: 'الهدف هنا تفهم الفكرة، مش تحفظ الكود — عشان كده بيسألوا عليها في المقابلات.' }
-      ],
+      blocks: [],
       task: 'اكتب <code>sortIt(arr)</code> بترتب تصاعديًا من غير ما تستخدم sort — وبترجع مصفوفة جديدة.',
       starter: 'function sortIt(arr) {\n\n}\n',
       solution: 'function sortIt(arr) {\n  const a = [...arr];\n  for (let i = 0; i < a.length; i++) {\n    for (let j = 0; j < a.length - 1 - i; j++) {\n      if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]];\n    }\n  }\n  return a;\n}',
@@ -59,12 +44,7 @@ window.CURRICULUM.push({
     {
       id: 'alg-04', title: 'التكرار (Recursion)', minutes: 9, mode: 'js',
       goal: 'تكتب دالة بتنادي نفسها.',
-      blocks: [
-        { p: 'الدالة التكرارية بتحل المشكلة بتحويلها لنسخة أصغر منها، لحد ما توصل للحالة الأساسية:' },
-        { code: 'function fact(n) {\n  if (n <= 1) return 1;      // الحالة الأساسية\n  return n * fact(n - 1);     // الخطوة التكرارية\n}' },
-        { list: ['لازم حالة أساسية توقف التكرار.', 'لازم كل نداء يقرّب للحالة الأساسية.', 'بدون كده = stack overflow.'] },
-        { tip: 'أي تكرار ممكن يتحول لحلقة — بس التكرار بيبقى أنضف مع الأشجار والقوائم المتداخلة.' }
-      ],
+      blocks: [],
       task: 'اكتب <code>sumTo(n)</code> بترجع مجموع 1..n بالتكرار، و<code>fib(n)</code> بترجع رقم فيبوناتشي.',
       starter: 'function sumTo(n) {\n\n}\nfunction fib(n) {\n\n}\n',
       solution: 'function sumTo(n) {\n  if (n <= 1) return n;\n  return n + sumTo(n - 1);\n}\nfunction fib(n) {\n  if (n < 2) return n;\n  return fib(n - 1) + fib(n - 2);\n}',
@@ -77,10 +57,7 @@ window.CURRICULUM.push({
     {
       id: 'alg-05', title: 'مشكلة حقيقية: تكرار الحروف', minutes: 10, mode: 'js', kind: 'project', xp: 60,
       goal: 'تحل مسألة مقابلة كاملة بخطوات.',
-      blocks: [
-        { p: 'السؤال: عندك نص، هات أول حرف مش متكرر. لو مفيش، ارجع null.' },
-        { list: ['الحل البسيط: لكل حرف، عدّ ظهوره — O(n²).', 'الحل الصح: عدّ مرة، بعدين دور مرة — O(n).', 'ده بالظبط اللي المقابلة بتقيسه: تعرف تحسّن؟'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>firstUnique(str)</code> بترجع أول حرف مش متكرر أو null.',
       starter: 'function firstUnique(str) {\n\n}\n',
       solution: 'function firstUnique(str) {\n  const count = {};\n  for (const ch of str) count[ch] = (count[ch] || 0) + 1;\n  for (const ch of str) if (count[ch] === 1) return ch;\n  return null;\n}',
@@ -102,11 +79,7 @@ window.CURRICULUM.push({
     {
       id: 'sec-01', title: 'الباسوردات والهاش', minutes: 8, mode: 'js',
       goal: 'تعرف ليه ما تخزنش الباسورد كنص.',
-      blocks: [
-        { p: 'الباسورد ما يتخزنش أبدًا كنص. بيتحول لـ <b>hash</b> باتجاه واحد: تقدر تتأكد إنه صح، بس ما تقدرش ترجعه.' },
-        { list: ['<code>hash(pass + salt)</code> — الـ salt بيمنع جداول التخمين الجاهزة.', 'مكتبة زي bcrypt بتخلي الحساب بطيء عمدًا (كل محاولة تاخد 100ms).', 'لو الداتابيز اتسربت، الباسوردات مش بتتقرا.'] },
-        { warn: 'ما تعملش hash بـ <code>MD5</code> أو <code>SHA1</code> لوحدهم — بيتكسروا بسرعة.' }
-      ],
+      blocks: [],
       task: 'اكتب <code>passwordOk(p)</code> بترجع true لو الباسورد 8+ حروف وفيه حرف ورقم.',
       starter: 'function passwordOk(p) {\n\n}\n',
       solution: 'function passwordOk(p) {\n  return p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p);\n}',
@@ -120,11 +93,7 @@ window.CURRICULUM.push({
     {
       id: 'sec-02', title: 'XSS: حقن السكربت', minutes: 9, mode: 'js',
       goal: 'تمنع كود غريب إنه يتنفذ في صفحتك.',
-      blocks: [
-        { p: 'لو حطيت مدخل المستخدم في الصفحة كـ HTML، ممكن يكتب <code>&lt;script&gt;</code> ويتنفذ عند كل زائر.' },
-        { code: 'el.innerHTML = userInput;          // خطر\nel.textContent = userInput;        // آمن\nel.innerHTML = escapeHtml(userInput); // آمن لو لازم HTML' },
-        { list: ['<code>textContent</code> بيعرض النص كنص، مش كود.', 'الهروب (escape) بيحوّل <code>&lt;</code> لـ <code>&amp;lt;</code>.', 'الخطورة الحقيقية: سرقة الكوكيز والجلسة.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>escapeHtml(s)</code> بتحوّل < > & " لرموز آمنة.',
       starter: 'function escapeHtml(s) {\n\n}\n',
       solution: 'function escapeHtml(s) {\n  return String(s)\n    .replace(/&/g, "&amp;")\n    .replace(/</g, "&lt;")\n    .replace(/>/g, "&gt;")\n    .replace(/"/g, "&quot;");\n}',
@@ -137,11 +106,7 @@ window.CURRICULUM.push({
     {
       id: 'sec-03', title: 'SQL Injection', minutes: 9, mode: 'js',
       goal: 'تفهم أخطر ثغرة في الباك اند.',
-      blocks: [
-        { p: 'لو جمعت مدخل المستخدم في نص الاستعلام، ممكن يكتب <code>\' OR 1=1 --</code> ويعدي أي تسجيل دخول.' },
-        { code: '// خطر\ndb.query("SELECT * FROM users WHERE phone = \'" + phone + "\'");\n\n// آمن (parameterized)\ndb.query("SELECT * FROM users WHERE phone = ?", [phone]);' },
-        { list: ['الـ placeholder <code>?</code> بيخلي الداتابيز تتعامل مع القيمة كبيانات، مش كود.', 'نفس القاعدة في أي لغة: ما تجمعش نص الاستعلام يدويًا.', 'كمان تحقق من شكل المدخل قبل ما توصل للداتابيز.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>isSafeQuery(q)</code> بترجع false لو الاستعلام فيه <code>OR 1=1</code> أو <code>--</code>، وtrue غير كده.',
       starter: 'function isSafeQuery(q) {\n\n}\n',
       solution: 'function isSafeQuery(q) {\n  const s = String(q).toLowerCase();\n  return !s.includes("or 1=1") && !s.includes("--");\n}',
@@ -154,10 +119,7 @@ window.CURRICULUM.push({
     {
       id: 'sec-04', title: 'الصلاحيات', minutes: 9, mode: 'js',
       goal: 'تتأكد إن كل واحد يشوف اللي ليه بس.',
-      blocks: [
-        { p: 'الخطأ الأشهر: الواجهة تخبي الزرار، والسيرفر ما يتحققش. أي حد ينده الـ API مباشرة.' },
-        { list: ['التحقق في السيرفر دايمًا، الواجهة للعرض بس.', 'كل طلب بيتحقق من: مين المستخدم؟ وإيه صلاحيته على المورد ده؟', 'قاعدة: المستخدم يشوف بياناته هو بس، إلا الأدمن.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>can(user, action)</code>: الأدمن يعمل أي حاجة، والطالب يعمل "read" و"submit" بس.',
       starter: 'function can(user, action) {\n\n}\n',
       solution: 'function can(user, action) {\n  if (!user) return false;\n  if (user.role === "admin") return true;\n  return ["read", "submit"].includes(action);\n}',
@@ -172,10 +134,7 @@ window.CURRICULUM.push({
     {
       id: 'sec-05', title: 'مشروع: تحقق كامل', minutes: 12, mode: 'js', kind: 'project', xp: 60,
       goal: 'تبني دالة تحقق واحدة لكل مدخلات التسجيل.',
-      blocks: [
-        { p: 'أي فورم تسجيل محتاج تحقق مركزي: اسم، رقم، باسورد — وكل رسالة خطأ واضحة.' },
-        { list: ['ترجع <code>{ ok, errors }</code>.', 'التحقق في مكان واحد، تستخدمه الواجهة والسيرفر.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>validateSignup({name, phone, password})</code> بترجع ok و errors.',
       starter: 'function validateSignup(data) {\n\n}\n',
       solution: 'function validateSignup(data) {\n  const errors = [];\n  if (!data.name || data.name.trim().length < 2) errors.push("الاسم قصير");\n  if (!/^01[0-9]{9}$/.test(data.phone || "")) errors.push("رقم غير صحيح");\n  if (!data.password || data.password.length < 8) errors.push("كلمة السر قصيرة");\n  return { ok: errors.length === 0, errors };\n}',
@@ -196,10 +155,7 @@ window.CURRICULUM.push({
     {
       id: 'api-01', title: 'fetch و async', minutes: 9, mode: 'js',
       goal: 'تجيب بيانات من API.',
-      blocks: [
-        { code: 'async function getUsers() {\n  const res = await fetch("https://api.example.com/users");\n  if (!res.ok) throw new Error("فشل الطلب");\n  return await res.json();\n}' },
-        { list: ['<code>await fetch</code> بترجع response.', '<code>res.ok</code> بتتحقق من الحالة (200-299).', '<code>res.json()</code> بتحوّل الرد لكائن.', 'دايمًا غلّفها بـ try/catch.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>getNames(fetchFn)</code> بتجيب من "https://x/users" وبترجع مصفوفة الأسماء.',
       starter: 'async function getNames(fetchFn) {\n\n}\n',
       solution: 'async function getNames(fetchFn) {\n  const res = await fetchFn("https://x/users");\n  if (!res.ok) throw new Error("فشل الطلب");\n  const data = await res.json();\n  return data.users.map((u) => u.name);\n}',
@@ -211,11 +167,7 @@ window.CURRICULUM.push({
     {
       id: 'api-02', title: 'الأخطاء وإعادة المحاولة', minutes: 9, mode: 'js',
       goal: 'تخلي التطبيق يصبر على الشبكة.',
-      blocks: [
-        { p: 'الشبكة بتقع. الكود المحترف بيحاول تاني، وبعدين يعرض رسالة مفهومة.' },
-        { code: 'for (let i = 0; i < 3; i++) {\n  try { return await call(); }\n  catch (e) { if (i === 2) throw e; await sleep(500 * (i + 1)); }\n}' },
-        { list: ['إعادة المحاولة بفاصل متزايد (backoff).', 'ما تعيدش المحاولة لو الخطأ 400/401 — ده خطأ في الطلب مش في الشبكة.', 'رسالة للمستخدم: «النت واقع، بنحاول تاني» مش «Error 500».'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>withRetry(fn, times)</code> بتنادي fn وتعيد المحاولة عند الفشل.',
       starter: 'async function withRetry(fn, times) {\n\n}\n',
       solution: 'async function withRetry(fn, times) {\n  let lastErr;\n  for (let i = 0; i < times; i++) {\n    try { return await fn(); }\n    catch (e) { lastErr = e; }\n  }\n  throw lastErr;\n}',
@@ -227,10 +179,7 @@ window.CURRICULUM.push({
     {
       id: 'api-03', title: 'تصميم endpoint', minutes: 8, mode: 'js',
       goal: 'ترجّع رد متوقع الشكل.',
-      blocks: [
-        { p: 'أي API محترم بيرجّع شكل ثابت: <code>{ data, error }</code> أو <code>{ items, page }</code>.' },
-        { list: ['كود الحالة الصح لكل حالة (200/201/400/401/404).', 'ما ترجّعش تفاصيل داخلية (stack trace).', 'سمّي الحقول بوضوح.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>respond(rows)</code> بترجع 200 مع items لو فيه بيانات، أو 200 مع items فاضية ومصفوفة — من غير ما تكسر الشكل.',
       starter: 'function respond(rows) {\n\n}\n',
       solution: 'function respond(rows) {\n  const items = Array.isArray(rows) ? rows : [];\n  return { status: 200, body: { items, count: items.length } };\n}',
@@ -243,10 +192,7 @@ window.CURRICULUM.push({
     {
       id: 'api-04', title: 'الترقيم والتخزين المؤقت', minutes: 8, mode: 'js',
       goal: 'تتعامل مع بيانات كبيرة من غير ما تبطّئ الصفحة.',
-      blocks: [
-        { p: 'ما تجيبش 10,000 صف مرة واحدة. جيب صفحة صفحة، وخزّن اللي جبته.' },
-        { list: ['<code>?page=2&limit=20</code> — الترقيم القياسي.', 'الكاش: نفس الطلب ما يتكررش في نفس الدقيقة.', 'في الواجهة: زر «حمّل المزيد» مش سكرول لا نهائي يعلّق.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>paginate(items, page, limit)</code> بترجع العناصر وبيانات الصفحة.',
       starter: 'function paginate(items, page, limit) {\n\n}\n',
       solution: 'function paginate(items, page, limit) {\n  const start = (page - 1) * limit;\n  const slice = items.slice(start, start + limit);\n  return { items: slice, page, totalPages: Math.ceil(items.length / limit) };\n}',
@@ -266,11 +212,7 @@ window.CURRICULUM.push({
     {
       id: 'fs-01', title: 'دورة البيانات', minutes: 10, mode: 'js',
       goal: 'تربط زر في الواجهة بطلب للسيرفر.',
-      blocks: [
-        { p: 'كل ميزة في أي تطبيق بتلف في نفس الدورة: المستخدم بيعمل حاجة ← طلب للسيرفر ← رد ← تحديث الواجهة.' },
-        { code: 'async function onAdd(title) {\n  setLoading(true);\n  try {\n    const created = await api.post("/tasks", { title });\n    render([...state, created]);\n  } catch (e) {\n    showError("مقدرناش نضيف المهمة");\n  } finally {\n    setLoading(false);\n  }\n}' },
-        { list: ['<code>setLoading</code> قبل، و<code>finally</code> بعد — عشان الزرار ما يفضلش معلق.', 'الواجهة بتتحدث من رد السيرفر، مش من تخمين.', 'رسالة خطأ للمستخدم، وتفاصيل في الكونسول.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>addTask(api, state, title)</code> بترجع { tasks, error } بعد ما تنادي api.post.',
       starter: 'async function addTask(api, state, title) {\n\n}\n',
       solution: 'async function addTask(api, state, title) {\n  try {\n    const created = await api.post("/tasks", { title });\n    return { tasks: [...state, created], error: null };\n  } catch (e) {\n    return { tasks: state, error: "مقدرناش نضيف المهمة" };\n  }\n}',
@@ -282,10 +224,7 @@ window.CURRICULUM.push({
     {
       id: 'fs-02', title: 'حالات الواجهة', minutes: 8, mode: 'js',
       goal: 'تتعامل مع التحميل والفراغ والخطأ.',
-      blocks: [
-        { p: 'أي شاشة ليها 4 حالات: تحميل، بيانات، فاضي، خطأ. لو نسيت واحدة، المستخدم بيشوف شاشة بيضا.' },
-        { list: ['تحميل: skeleton أو سبينر.', 'فاضي: رسالة + إجراء («ابدأ الأول»).', 'خطأ: رسالة + «جرب تاني».', 'بيانات: المحتوى.'] }
-      ],
+      blocks: [],
       task: 'اكتب <code>viewState({loading, error, items})</code> بترجع "loading" أو "error" أو "empty" أو "data".',
       starter: 'function viewState(s) {\n\n}\n',
       solution: 'function viewState(s) {\n  if (s.loading) return "loading";\n  if (s.error) return "error";\n  if (!s.items || !s.items.length) return "empty";\n  return "data";\n}',
@@ -299,11 +238,7 @@ window.CURRICULUM.push({
     {
       id: 'fs-03', title: 'مشروع: طبقة API', minutes: 18, mode: 'js', kind: 'project', xp: 100,
       goal: 'تبني الطبقة اللي بتكلم السيرفر في تطبيق كامل.',
-      blocks: [
-        { p: 'المشروع: طبقة واحدة بتتعامل مع المصادقة والتقدّم — كل الصفحات بتستخدمها، ولو السيرفر وقع بترجع للتخزين المحلي.' },
-        { list: ['<code>save(token)</code> تخزن الجلسة.', '<code>authHeader()</code> ترجع الهيدر.', '<code>withFallback(remote, local)</code> تحاول السيرفر وترجع للمحلي.'] },
-        { tip: 'دي بالظبط الفكرة اللي في المنصة دي: <code>Data</code> طبقة واحدة، وlocalStorage fallback.' }
-      ],
+      blocks: [],
       task: 'كمّل الدوال التلاتة.',
       starter: 'const store = { token: null };\n\nfunction save(t) {\n\n}\n\nfunction authHeader() {\n\n}\n\nasync function withFallback(remote, local) {\n\n}\n',
       solution: 'const store = { token: null };\n\nfunction save(t) {\n  store.token = t;\n  return !!t;\n}\n\nfunction authHeader() {\n  return store.token ? { authorization: "Bearer " + store.token } : {};\n}\n\nasync function withFallback(remote, local) {\n  try {\n    return await remote();\n  } catch (e) {\n    return local();\n  }\n}',
@@ -325,11 +260,7 @@ window.CURRICULUM.push({
     {
       id: 'prj-01', title: 'صفحة هبوط كاملة', minutes: 20, mode: 'html', kind: 'project', xp: 80,
       goal: 'تبني صفحة هبوط متجاوبة بمحتوى حقيقي.',
-      blocks: [
-        { p: 'صفحة الهبوط (Landing Page) هي أول صفحة بيشوفها الزائر. عناصرها: عنوان قوي، وصف، زر، ميزات، وتذييل.' },
-        { list: ['header فيه عنوان وزر.', 'قسم ميزات (3 على الأقل) في شبكة.', 'تصميم متجاوب.', 'تذييل.'] },
-        { tip: 'خليها عن حاجة حقيقية — مشروعك، خدمة، أو حتى صفحة تعريف بيك.' }
-      ],
+      blocks: [],
       task: 'ابني صفحة هبوط فيها header و main فيه 3 كروت ميزات وزر، و footer، بخلفية غامقة وشبكة متجاوبة.',
       starter: '<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  /* كمّل الستايل */\n</style>\n<header>\n  <h1>منتجك</h1>\n  <a class="btn" href="#">ابدأ</a>\n</header>\n<main>\n  <section class="features">\n    <!-- 3 كروت -->\n  </section>\n</main>\n<footer>كل الحقوق محفوظة</footer>',
       solution: '<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  header { display:flex; justify-content:space-between; align-items:center; padding:20px; }\n  .btn { background:#6C2BD9; color:#fff; padding:10px 18px; border-radius:10px; }\n  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:20px; }\n  .card { background:#12121f; border:1px solid #2a2a45; border-radius:14px; padding:18px; }\n  @media (max-width:600px){ .features { grid-template-columns:1fr; } }\n</style>\n<header><h1>منتجك</h1><a class="btn" href="#">ابدأ</a></header>\n<main><section class="features">\n  <div class="card"><h3>سريع</h3><p>بيشتغل في ثانية.</p></div>\n  <div class="card"><h3>آمن</h3><p>بياناتك محمية.</p></div>\n  <div class="card"><h3>مجاني</h3><p>من غير رسوم.</p></div>\n</section></main>\n<footer>كل الحقوق محفوظة</footer>',
@@ -345,11 +276,7 @@ window.CURRICULUM.push({
     {
       id: 'prj-02', title: 'آلة حاسبة', minutes: 18, mode: 'js', kind: 'project', xp: 80,
       goal: 'تبني منطق آلة حاسبة بأربع عمليات.',
-      blocks: [
-        { p: 'الآلة الحاسبة تمرين كلاسيكي على الشروط والدوال. هتكتب الدالة اللي بتستقبل العملية والرقمين.' },
-        { list: ['<code>calc(a, op, b)</code> ترجع الناتج.', 'القسمة على صفر ترجع رسالة خطأ.', 'عملية غير معروفة ترجع رسالة خطأ.'] },
-        { tip: 'اختبر الحالات الطرفية: صفر، أرقام سالبة، قسمة على صفر.' }
-      ],
+      blocks: [],
       task: 'اكتب <code>calc(a, op, b)</code> بتدعم + - * / وبترجع نص خطأ للقسمة على صفر أو العملية الغلط.',
       starter: 'function calc(a, op, b) {\n\n}\n',
       solution: 'function calc(a, op, b) {\n  if (op === "+") return a + b;\n  if (op === "-") return a - b;\n  if (op === "*") return a * b;\n  if (op === "/") return b === 0 ? "لا يمكن القسمة على صفر" : a / b;\n  return "عملية غير معروفة";\n}',
@@ -366,11 +293,7 @@ window.CURRICULUM.push({
     {
       id: 'prj-03', title: 'لعبة تخمين الرقم', minutes: 16, mode: 'js', kind: 'project', xp: 80,
       goal: 'تبني منطق لعبة كاملة.',
-      blocks: [
-        { p: 'اللعبة: الكمبيوتر اختار رقم سري، واللاعب بيخمّن، واللعبة بتقول «أكبر» أو «أصغر» لحد ما يوصل.' },
-        { list: ['<code>guess(n)</code> ترجع "أكبر" / "أصغر" / "صح".', '<code>attempts</code> بتعد المحاولات.'] },
-        { tip: 'اللعبة دي بتعلّمك حلقات + شروط + حالة — كل أساسيات البرمجة في 20 سطر.' }
-      ],
+      blocks: [],
       task: 'اعمل اللعبة بالرقم السري <code>secret = 42</code>: دالة guess بترجع التلميح وتزوّد المحاولات.',
       starter: 'let attempts = 0;\nconst secret = 42;\n\nfunction guess(n) {\n\n}\n',
       solution: 'let attempts = 0;\nconst secret = 42;\n\nfunction guess(n) {\n  attempts++;\n  if (n > secret) return "أصغر";\n  if (n < secret) return "أكبر";\n  return "صح";\n}',
@@ -385,11 +308,7 @@ window.CURRICULUM.push({
     {
       id: 'prj-04', title: 'تطبيق مهام كامل', minutes: 25, mode: 'js', kind: 'project', xp: 100,
       goal: 'تبني منطق تطبيق إنتاجي بكل عملياته.',
-      blocks: [
-        { p: 'ده المشروع الختامي للجزء الأول: تطبيق مهام بكل العمليات (CRUD) + إحصائيات.' },
-        { list: ['<code>add(title)</code> تضيف مهمة.', '<code>remove(id)</code> تحذف.', '<code>toggle(id)</code> تغيّر الحالة.', '<code>stats()</code> ترجع {total, done, pending}.'] },
-        { tip: 'لما تخلصه، ارفعه على GitHub وحطه في الـ CV.' }
-      ],
+      blocks: [],
       task: 'كمّل الأربع دوال على مصفوفة <code>tasks</code>.',
       starter: 'let tasks = [];\nlet nextId = 1;\n\nfunction add(title) {\n\n}\n\nfunction remove(id) {\n\n}\n\nfunction toggle(id) {\n\n}\n\nfunction stats() {\n\n}\n',
       solution: 'let tasks = [];\nlet nextId = 1;\n\nfunction add(title) {\n  tasks.push({ id: nextId++, title, done: false });\n  return tasks[tasks.length - 1];\n}\n\nfunction remove(id) {\n  tasks = tasks.filter((t) => t.id !== id);\n}\n\nfunction toggle(id) {\n  tasks = tasks.map((t) => t.id === id ? { ...t, done: !t.done } : t);\n}\n\nfunction stats() {\n  const done = tasks.filter((t) => t.done).length;\n  return { total: tasks.length, done, pending: tasks.length - done };\n}',
