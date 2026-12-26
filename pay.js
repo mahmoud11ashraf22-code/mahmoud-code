@@ -1,0 +1,260 @@
+/* MAHMOUD CODE — pricing, wallet transfer, subscription lock, admin payment review */
+(function () {
+  const API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  const WALLET = '01558288143';
+
+  /* prices come from the platform owner; the server becomes the source of truth when PAY.ready */
+  window.PRICING = [
+    { id: 'fundamentals', title: 'أساسيات البرمجة', price: 50 },
+    { id: 'html', title: 'HTML', price: 35 },
+    { id: 'css', title: 'CSS', price: 40 },
+    { id: 'js', title: 'JavaScript', price: 80 },
+    { id: 'react', title: 'React', price: 60 },
+    { id: 'backend', title: 'تطوير الباك اند', price: 70 },
+    { id: 'fullstack', title: 'فول ستاك', price: 90 },
+    { id: 'apis', title: 'APIs والتكامل', price: 45 },
+    { id: 'python', title: 'Python', price: 60 },
+    { id: 'cpp', title: 'C++', price: 60 },
+    { id: 'git', title: 'Git و GitHub', price: 30 },
+    { id: 'databases', title: 'قواعد البيانات', price: 40 },
+    { id: 'ai', title: 'الذكاء الاصطناعي', price: 70 },
+    { id: 'security', title: 'الأمان السيبراني', price: 60 },
+    { id: 'datasci', title: 'علم البيانات', price: 70 },
+    { id: 'algorithms', title: 'الخوارزميات وهياكل البيانات', price: 60 },
+    { id: 'gamedev', title: 'تطوير الألعاب', price: 60 },
+    { id: 'mobile', title: 'تطوير الموبايل', price: 70 },
+    { id: 'uiux', title: 'UI/UX', price: 60 },
+    { id: 'projects', title: 'مختبر المشاريع', price: 60 },
+    { id: 'career', title: 'المسار الوظيفي', price: 40 }
+  ];
+  const BUNDLE = 250;
+
+  window.PAY = {
+    ready: false,
+    access: { all: true, tracks: [] },
+    cart() { try { return JSON.parse(localStorage.getItem('mc_cart') || '[]'); } catch (e) { return []; } },
+    setCart(v) { localStorage.setItem('mc_cart', JSON.stringify(v)); },
+    priceOf(id) { const p = (window.PRICING || []).filter((x) => x.id === id)[0]; return p ? p.price : 0; },
+    total(ids) { return ids.reduce((a, id) => a + window.PAY.priceOf(id), 0); }
+  };
+
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  async function call(path, opts) {
+    opts = opts || {};
+    const r = await fetch(API + path, {
+      method: opts.method || 'GET',
+      headers: Object.assign({ 'content-type': 'application/json' }, token() ? { authorization: 'Bearer ' + token() } : {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
+    return j;
+  }
+
+  function money(n) { return n + ' جنيه'; }
+  function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+
+  /* ---------- pricing page ---------- */
+  function renderPricing() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const ids = window.PRICING.map((p) => p.id);
+    const sum = window.PAY.total(ids);
+    app.innerHTML = `
+    <section class="hero">
+      <span class="eyebrow">✦ الاشتراك في المسارات</span>
+      <h1>اختار المسار اللي <span class="grad">يوصلك لهدفك</span></h1>
+      <p class="lead">كل مسار بيتفتح لوحده. أول درس في كل مسار مجاني تجربه قبل ما تدفع، والباقي بيتفتح بعد تأكيد التحويل.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#/pay/bundle">الباقة الشاملة — ${money(BUNDLE)}</a>
+        <a class="btn btn-ghost" href="#/roadmap">شوف المسارات</a>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="card glow" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+        <div>
+          <div class="crumb">الباقة الشاملة</div>
+          <h3>كل المسارات + أي مسار جديد ينزل بعد كده</h3>
+          <p>بدل ${money(sum)} — بتدفع ${money(BUNDLE)} مرة واحدة.</p>
+        </div>
+        <a class="btn btn-primary" href="#/pay/bundle">اشترك في الباقة</a>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="sec-head"><div><h2>أسعار المسارات</h2><p>دفع لمرة واحدة لكل مسار، من غير تجديد شهري.</p></div></div>
+      <div class="grid g3" id="priceGrid"></div>
+    </section>`;
+    const grid = app.querySelector('#priceGrid');
+    window.PRICING.forEach((p) => {
+      const cat = (window.TRACK_CATALOG || []).filter((c) => c.id === p.id)[0] || {};
+      const cur = CURRICULUM.filter((t) => t.id === p.id)[0] || {};
+      const n = (cur.lessons || []).length;
+      const card = el(`<div class="card price-card">
+        <div class="crumb">${cat.ico || '✦'} ${cat.level || ''}</div>
+        <h3>${p.title}</h3>
+        <p>${n} درس${n === 1 ? '' : 'ثاني'}${cat.desc ? ' · ' + cat.desc : ''}</p>
+        <div class="price-num">${money(p.price)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <a class="btn btn-primary btn-sm" href="#/pay/${p.id}">اشترك</a>
+          <a class="btn btn-ghost btn-sm" href="#/track/${p.id}">شوف المسار</a>
+        </div>
+      </div>`);
+      grid.appendChild(card);
+    });
+  }
+
+  /* ---------- pay screen ---------- */
+  function renderPay(arg) {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const bundle = arg === 'bundle';
+    const ids = bundle ? [] : [arg].filter(Boolean);
+    const amount = bundle ? BUNDLE : window.PAY.total(ids);
+    const title = bundle ? 'الباقة الشاملة' : ((window.PRICING.filter((p) => p.id === arg)[0] || {}).title || 'مسار');
+    app.innerHTML = `
+    <section class="sec" style="padding-top:28px">
+      <div class="sec-head"><div><h2>إتمام الاشتراك</h2><p>${title} — ${money(amount)}</p></div>
+        <a class="btn btn-ghost btn-sm" href="#/pricing">غيّر الاختيار</a></div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="crumb">الخطوة 1</div>
+          <h3>حوّل ${money(amount)} على المحفظة</h3>
+          <p style="color:var(--muted);font-size:13.5px">حوّل من أي محفظة (فودافون كاش / إنستاباي / تحويل بنكي) على الرقم ده بالظبط:</p>
+          <div class="wallet-box"><b id="walletNum" dir="ltr">${WALLET}</b>
+            <button class="btn btn-ghost btn-sm" id="copyWallet">انسخ الرقم</button></div>
+          <p style="color:var(--muted);font-size:13px;margin-top:10px">بعد التحويل هتوصلك رسالة فيها <b>رقم العملية</b>. رقم العملية هو اللي بيثبت الدفع، فخليه معاك.</p>
+        </div>
+        <div class="card">
+          <div class="crumb">الخطوة 2</div>
+          <h3>حط رقم العملية</h3>
+          <label class="field"><span>رقم العملية من رسالة التحويل</span>
+            <input id="txNum" placeholder="مثال: 123456789012" dir="ltr" maxlength="40"></label>
+          <label class="field"><span>رقم المحفظة اللي حوّلت منها (اختياري)</span>
+            <input id="txFrom" placeholder="01xxxxxxxxx" dir="ltr" maxlength="20"></label>
+          <button class="btn btn-primary" id="sendTx" style="width:100%;justify-content:center">أرسل الطلب للمراجعة</button>
+          <div id="payOut" style="margin-top:12px;font-size:13.5px"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="crumb">بعد الإرسال</div>
+        <p style="color:var(--muted);font-size:13.5px;margin:0">طلبك بيتحوّل للمراجعة، وحالته تفضل <b>«مستني الموافقة»</b> لحد ما يتم التأكيد. أول ما يتم، المسار بيتفتح على حسابك وكل دروسه تبقى متاحة.</p>
+      </div>
+    </section>`;
+    const copyBtn = app.querySelector('#copyWallet');
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(WALLET); copyBtn.textContent = 'اتنسخ ✓'; }
+      catch (e) { copyBtn.textContent = 'انسخه بإيدك'; }
+      setTimeout(() => { copyBtn.textContent = 'انسخ الرقم'; }, 1800);
+    };
+    app.querySelector('#sendTx').onclick = async () => {
+      const out = app.querySelector('#payOut');
+      const tx = app.querySelector('#txNum').value.trim();
+      const from = app.querySelector('#txFrom').value.trim();
+      if (!tx) { out.innerHTML = '<span style="color:#f87171">اكتب رقم العملية الأول.</span>'; return; }
+      if (!window.PAY.ready) {
+        out.innerHTML = '<span style="color:#fbbf24">المراجعة لسه مش متوصلة بالسيرفر. رقم العملية اللي كتبته محفوظ على الجهاز — متحوّلش تاني، وهنأكد الطلب أول ما الاتصال يتفتح.</span>';
+        try { localStorage.setItem('mc_pending_tx', JSON.stringify({ tx, from, ids: bundle ? ['bundle'] : ids, amount, at: Date.now() })); } catch (e) {}
+        return;
+      }
+      out.innerHTML = 'بنجهّز الطلب…';
+      try {
+        await call('/me/payments', { method: 'POST', body: { tx_ref: tx, from_wallet: from, items: bundle ? ['bundle'] : ids, amount } });
+        out.innerHTML = '<span style="color:#4ade80">تم إرسال الطلب — حالته: مستني الموافقة.</span>';
+      } catch (e) { out.innerHTML = '<span style="color:#f87171">' + (e.message || 'مش قدرنا نرسل الطلب') + '</span>'; }
+    };
+  }
+
+  /* ---------- admin payment review ---------- */
+  function renderAdminPay() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    app.innerHTML = `
+    <section class="sec" style="padding-top:28px">
+      <div class="sec-head"><div><h2>طلبات الدفع</h2><p>راجع رقم العملية، وبعدها اقبل أو ارفض.</p></div>
+        <a class="btn btn-ghost btn-sm" href="#/admin">لوحة الإدارة</a></div>
+      <div class="card" id="payAdminBox"><p style="color:var(--muted)">بنجيب الطلبات…</p></div>
+    </section>`;
+    const box = app.querySelector('#payAdminBox');
+    if (!window.PAY.ready) { box.innerHTML = '<p style="color:var(--muted);margin:0">مراجعة الطلبات بتشتغل أول ما السيرفر يوصّل endpoint الدفع. الواجهة جاهزة ومستنية الاتصال.</p>'; return; }
+    call('/admin/payments?status=pending').then((r) => {
+      const rows = r.payments || [];
+      if (!rows.length) { box.innerHTML = '<p style="color:var(--muted);margin:0">مفيش طلبات مستنية.</p>'; return; }
+      box.innerHTML = '';
+      rows.forEach((p) => {
+        const row = el(`<div class="pay-row">
+          <div><b>${p.tx_ref}</b><div style="color:var(--muted);font-size:12.5px">${(p.items || []).join(', ')} · ${money(p.amount)} · ${new Date(p.created_at).toLocaleString('ar-EG')}</div></div>
+          <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" data-ok="${p.id}">قبول</button>
+          <button class="btn btn-ghost btn-sm" data-no="${p.id}">رفض</button></div>
+        </div>`);
+        box.appendChild(row);
+      });
+      box.querySelectorAll('[data-ok]').forEach((b) => { b.onclick = () => review(b.dataset.ok, 'approved'); });
+      box.querySelectorAll('[data-no]').forEach((b) => { b.onclick = () => review(b.dataset.no, 'rejected'); });
+    }).catch((e) => { box.innerHTML = '<p style="color:#f87171;margin:0">' + e.message + '</p>'; });
+    function review(id, status) {
+      call('/admin/payments/' + id, { method: 'POST', body: { status } }).then(() => renderAdminPay()).catch((e) => alert(e.message));
+    }
+  }
+
+  /* ---------- lesson lock ---------- */
+  window.isLessonLocked = function (trackId, lessonId) {
+    if (!window.PAY || window.PAY.access.all) return false;
+    const tr = (window.CURRICULUM || []).filter((t) => t.id === trackId)[0];
+    if (!tr) return false;
+    const idx = (tr.lessons || []).findIndex((l) => l.id === lessonId);
+    if (idx === 0) return false;
+    return (window.PAY.access.tracks || []).indexOf(trackId) === -1;
+  };
+  function lockScreen(trackId) {
+    const tr = (window.CURRICULUM || []).filter((t) => t.id === trackId)[0] || {};
+    const p = (window.PRICING || []).filter((x) => x.id === trackId)[0];
+    const app = document.getElementById('app');
+    if (!app) return;
+    app.innerHTML = `<section class="sec" style="padding-top:36px">
+      <div class="card glow" style="max-width:640px;margin:0 auto;text-align:center">
+        <div style="font-size:38px">🔒</div>
+        <h2 style="margin:8px 0">الدرس ده جوه ${tr.title || 'المسار'}</h2>
+        <p style="color:var(--muted)">أول درس في المسار مجاني جربته. باقي الدروس بتتفتح بعد الاشتراك في المسار${p ? ' — ' + money(p.price) : ''}.</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+          <a class="btn btn-primary" href="#/pay/${trackId}">اشترك في المسار</a>
+          <a class="btn btn-ghost" href="#/pay/bundle">الباقة الشاملة</a>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  /* ---------- router hook ---------- */
+  function mine(page) { return page === 'pricing' || page === 'pay' || page === 'admin-pay'; }
+  function handle() {
+    const h = (location.hash || '#/').slice(2);
+    const parts = h.split('/');
+    const page = parts[0], arg = parts[1];
+    if (page === 'pricing') return renderPricing();
+    if (page === 'pay') return renderPay(arg);
+    if (page === 'admin-pay') return renderAdminPay();
+    if (page === 'lesson') {
+      const tr = (window.CURRICULUM || []).filter((t) => (t.lessons || []).some((l) => l.id === arg))[0];
+      if (tr && window.isLessonLocked(tr.id, arg)) lockScreen(tr.id);
+    }
+  }
+  window.addEventListener('hashchange', () => setTimeout(handle, 0));
+  setTimeout(() => {
+    const nav = document.getElementById('mainnav');
+    if (nav && !nav.querySelector('[data-nav="pricing"]')) {
+      const a = document.createElement('a');
+      a.href = '#/pricing'; a.dataset.nav = 'pricing'; a.textContent = 'الأسعار';
+      nav.appendChild(a);
+    }
+    handle();
+  }, 400);
+
+  /* load real access + prices from the server when the contract is live */
+  window.PAY.load = async function () {
+    try {
+      const [pr, acc] = await Promise.all([call('/pricing'), token() ? call('/me/access') : Promise.resolve(null)]);
+      if (pr && pr.tracks) { window.PRICING = pr.tracks; window.PAY.ready = true; }
+      if (acc) window.PAY.access = { all: !!acc.all, tracks: acc.tracks || [] };
+    } catch (e) { /* server side not live yet: keep the local defaults */ }
+  };
+  window.PAY.load();
+})();
