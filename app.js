@@ -1,0 +1,1280 @@
+/* MAHMOUD CODE — app engine */
+window.CURRICULUM = window.CURRICULUM || [];
+window.EXAM = window.EXAM || null;
+
+const KEY = 'mcode.v1';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function loadState() {
+  const base = { name: '', xp: 0, streak: { last: '', count: 0, best: 0 }, done: {}, code: {}, tries: {}, exam: null, firstDay: '' };
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return Object.assign(base, raw, { streak: Object.assign(base.streak, raw.streak || {}) });
+  } catch (e) { return base; }
+}
+let S = Data.state;
+function save() { Data.persist(); }
+
+const ALL = () => CURRICULUM.flatMap((t) => t.lessons.map((l) => ({ ...l, track: t.id, trackTitle: t.title, trackColor: t.color, trackIco: t.ico })));
+const CORE = () => ALL().filter((l) => { const t = trackOf(l.track); return !t || !t.hidden; });
+function findLesson(id) { return ALL().find((l) => l.id === id); }
+function trackOf(id) { return CURRICULUM.find((t) => t.id === id); }
+function trackLessons(t) { return t.lessons.filter((l) => l.kind !== 'project' || true); }
+function doneCount(t) { return t.lessons.filter((l) => S.done[l.id]).length; }
+function totalDone() { return ALL().filter((l) => S.done[l.id]).length; }
+function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+
+const LEVELS = [
+  { n: 1, name: 'مبتدئ', xp: 0 }, { n: 2, name: 'متعلّم', xp: 120 }, { n: 3, name: 'مبتدئ+', xp: 300 },
+  { n: 4, name: 'متوسط', xp: 600 }, { n: 5, name: 'متقدم', xp: 1000 }, { n: 6, name: 'محترف', xp: 1600 },
+  { n: 7, name: 'أسطورة', xp: 2400 }
+];
+function levelInfo() {
+  let cur = LEVELS[0], next = null;
+  for (let i = 0; i < LEVELS.length; i++) { if (S.xp >= LEVELS[i].xp) cur = LEVELS[i]; else { next = LEVELS[i]; break; } }
+  const span = next ? next.xp - cur.xp : 1;
+  const into = next ? S.xp - cur.xp : 1;
+  return { ...cur, next, progress: Math.min(100, Math.round((into / span) * 100)) };
+}
+
+const MEDALS = [
+  { id: 'first', icon: '🚀', name: 'أول خطوة', test: () => totalDone() >= 1 },
+  { id: 'five', icon: '⚡', name: '5 دروس', test: () => totalDone() >= 5 },
+  { id: 'ten', icon: '🔥', name: '10 دروس', test: () => totalDone() >= 10 },
+  { id: 'html', icon: '🧱', name: 'HTML مكتمل', test: () => { const t = trackOf('html'); return t && doneCount(t) === t.lessons.length; } },
+  { id: 'css', icon: '🎨', name: 'CSS مكتمل', test: () => { const t = trackOf('css'); return t && doneCount(t) === t.lessons.length; } },
+  { id: 'js', icon: '⚙️', name: 'JavaScript مكتمل', test: () => { const t = trackOf('js'); return t && doneCount(t) === t.lessons.length; } },
+  { id: 'py', icon: '🐍', name: 'Python مكتمل', test: () => { const t = trackOf('python'); return t && doneCount(t) === t.lessons.length; } },
+  { id: 'backend', icon: '🗄️', name: 'باك اند مكتمل', test: () => { const t = trackOf('backend'); return t && doneCount(t) === t.lessons.length; } },
+  { id: 'streak3', icon: '📅', name: 'ستريك 3 أيام', test: () => S.streak.best >= 3 },
+  { id: 'streak7', icon: '🏅', name: 'ستريك 7 أيام', test: () => S.streak.best >= 7 },
+  { id: 'exam', icon: '🎓', name: 'نجحت في الاختبار', test: () => S.exam && S.exam.passed },
+  { id: 'half', icon: '💎', name: 'نص المسار', test: () => totalDone() >= Math.ceil(ALL().length / 2) }
+];
+
+function toast(msg, kind = '') {
+  const w = $('#toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.textContent = msg;
+  w.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; t.style.transition = '.3s'; }, 2600);
+  setTimeout(() => t.remove(), 3000);
+}
+function xpBurst(n, x, y) {
+  const b = $('#xpBurst');
+  b.textContent = '+' + n + ' XP';
+  b.style.left = (x || window.innerWidth / 2) + 'px';
+  b.style.top = (y || window.innerHeight / 2) + 'px';
+  b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+}
+function addXp(n, x, y) {
+  S.xp += n; save(); paintStats();
+  xpBurst(n, x, y);
+}
+function paintStats() {
+  const lv = levelInfo();
+  $('#xpVal').textContent = S.xp;
+  $('#streakVal').textContent = S.streak.count;
+  $('#userVal').textContent = S.name || 'ضيف';
+  $('#chipXp').title = `المستوى ${lv.n} — ${lv.name} (${lv.progress}% للمستوى التالي)`;
+}
+function touchDay() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (S.streak.last === today) return;
+  const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  S.streak.count = S.streak.last === y ? S.streak.count + 1 : 1;
+  S.streak.last = today;
+  S.streak.best = Math.max(S.streak.best, S.streak.count);
+  if (!S.firstDay) S.firstDay = today;
+  save();
+}
+
+function modal(html) {
+  const root = $('#modalRoot');
+  $('#modalBody').innerHTML = html;
+  root.hidden = false;
+  $$('[data-close]', root).forEach((b) => b.onclick = closeModal);
+  return $('#modalBody');
+}
+function closeModal() { $('#modalRoot').hidden = true; }
+
+function askName(cb) {
+  const body = modal(`
+    <h3>اسمك إيه؟</h3>
+    <p>الاسم بيظهر في شهادة الإنجاز آخر المسار. تقدر تغيّره في أي وقت.</p>
+    <label class="field"><span>الاسم</span><input id="nameInput" placeholder="مثال: محمود أشرف" value="${esc(S.name)}" maxlength="40"></label>
+    <button class="btn btn-primary" id="saveName" style="width:100%;justify-content:center">حفظ</button>`);
+  $('#saveName', body).onclick = () => {
+    const v = $('#nameInput', body).value.trim();
+    if (v) { S.name = v; save(); paintStats(); }
+    closeModal(); if (cb) cb();
+  };
+  $('#nameInput', body).focus();
+}
+
+/* ---------- router ---------- */
+function route() {
+  const h = (location.hash || '#/').slice(2);
+  const [page, arg] = h.split('/');
+  $$('#mainnav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === (page || 'home')));
+  $('#mainnav').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (!page) return renderHome();
+  if (page === 'roadmap') return renderRoadmap();
+  if (page === 'playground') return renderPlayground();
+  if (page === 'challenges') return renderChallenges();
+  if (page === 'debug') return renderDebug();
+  if (page === 'review') return renderReviewPage();
+  if (page === 'interview') return renderInterview();
+  if (page === 'mentor') return renderMentor();
+  if (page === 'leaderboard') return renderLeaderboard();
+  if (page === 'forum') return renderForum();
+  if (page === 'account') return renderAccount();
+  if (page === 'verify') return renderVerify(arg);
+  if (page === 'track') return renderTrack(arg);
+  if (page === 'lesson') return renderLesson(arg);
+  if (page === 'exam') return renderExam();
+  if (page === 'certificate') return renderCertificate();
+  renderHome();
+}
+
+/* ---------- home ---------- */
+function nextLesson() {
+  const all = CORE();
+  return all.find((l) => !S.done[l.id]) || all[all.length - 1];
+}
+function renderHome() {
+  const all = CORE(), done = all.filter((l) => S.done[l.id]).length, lv = levelInfo();
+  const nl = nextLesson();
+  const started = done > 0;
+  const html = `
+  <section class="hero">
+    <span class="eyebrow">✦ MAHMOUD CODE — أكاديمية برمجة رقمية</span>
+    <h1>ابدأ من الصفر.. <span class="grad">واصنع مستقبلك بالكود</span></h1>
+    <p class="lead">كل درس قصير بالعربي، وفيه محرر كود جوه الصفحة: تكتب، تشغّل، والمنصة تصحّح لوحدها وتقولك الغلط فين بالظبط. من أول وسم HTML لحد باك اند وقواعد بيانات ومشروع حقيقي.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#/lesson/${nl.id}">${started ? 'كمّل من حيث ما وقفت' : 'ابدأ أول درس مجانًا'} ←</a>
+      <a class="btn btn-ghost" href="#/roadmap">شوف المسار كامل</a>
+    </div>
+    <div class="hero-meta">
+      <div><b>${all.length}</b> درس ومشروع</div>
+      <div><b>${(window.TRACK_CATALOG || CURRICULUM).length}</b> مسار</div>
+      <div><b>${done}</b> خلصتهم</div>
+      <div><b>${lv.name}</b> مستواك الحالي</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="card glow continue">
+      <div>
+        <div class="crumb">درسك الجاي</div>
+        <h3>${esc(nl.title)}</h3>
+        <p>${esc(nl.trackTitle)} · ${nl.minutes} دقايق · ${esc(nl.goal || '')}</p>
+      </div>
+      <a class="btn btn-primary" href="#/lesson/${nl.id}">ابدأ الدرس</a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>مراحل المسار</h2><p>كل مرحلة تبني على اللي قبلها — بالترتيب ده توصل للاحتراف.</p></div>
+      <a class="btn btn-ghost btn-sm" href="#/roadmap">المسار الكامل</a></div>
+    <div class="grid g3">
+      ${CURRICULUM.map((t) => {
+        const d = doneCount(t), p = pct(d, t.lessons.length);
+        return `<a class="track" href="#/track/${t.id}">
+          <div class="track-top">
+            <div class="track-ico" style="background:linear-gradient(135deg,${t.color},var(--violet))">${t.ico}</div>
+            <div><h4>${esc(t.title)}</h4><div class="sub">${esc(t.subtitle)}</div></div>
+          </div>
+          <p class="desc">${esc(t.desc)}</p>
+          <div class="bar"><i style="width:${p}%"></i></div>
+          <div class="track-foot"><span>${d} / ${t.lessons.length} درس</span><span>${p}%</span></div>
+        </a>`;
+      }).join('')}
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>بتتعلم هنا إزاي؟</h2><p>4 خطوات في كل درس — مفيش فيديوهات تتفرج عليها وخلاص.</p></div></div>
+    <div class="grid g4">
+      <div class="card"><div class="step"><div class="sn">1</div><div><h4>اقرا الدرس</h4><p>شرح قصير بالعربي، والمصطلح الإنجليزي جنبه، وأمثلة كود بتتكتب قدامك.</p></div></div></div>
+      <div class="card"><div class="step"><div class="sn">2</div><div><h4>اكتب الكود</h4><p>محرر كود حقيقي جوه الصفحة، بتكتب فيه بنفسك من غير كوبي.</p></div></div></div>
+      <div class="card"><div class="step"><div class="sn">3</div><div><h4>شغّل وصحّح</h4><p>زر تشغيل يوريك الناتج أو الخطأ، وزر تحقق بيقولك الشرط الناقص بالظبط.</p></div></div></div>
+      <div class="card"><div class="step"><div class="sn">4</div><div><h4>خد نقاطك</h4><p>كل درس ناجح = XP وستريك. المشاريع والاختبار النهائي بيقفلوا المرحلة.</p></div></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="grid g3">
+      <div class="stat"><b>${S.xp}</b><span>نقطة XP</span></div>
+      <div class="stat"><b>${S.streak.count}</b><span>يوم متواصل</span></div>
+      <div class="stat"><b>${pct(done, all.length)}%</b><span>من المسار خلص</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>أدوات التدريب</h2><p>مشاهدة مش تعلّم — هنا بتتدرب.</p></div></div>
+    <div class="grid g4">
+      <a class="track" href="#/playground"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#FACC15,#6C2BD9)">⌨</div><div><h4>Playground</h4><div class="sub">مساحة حرة</div></div></div><p class="desc">اكتب HTML و CSS و JS وشوف الناتج فورًا.</p></a>
+      <a class="track" href="#/debug"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">🐞</div><div><h4>مختبر الأخطاء</h4><div class="sub">Debug Lab</div></div></div><p class="desc">كود مكسور ومهمتك تصلّحه.</p></a>
+      <a class="track" href="#/review"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2563EB,#6C2BD9)">👀</div><div><h4>مراجعة الكود</h4><div class="sub">Code Review</div></div></div><p class="desc">اكتشف المشاكل في أكواد حقيقية.</p></a>
+      <a class="track" href="#/interview"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2ee6a8,#2563EB)">💼</div><div><h4>محاكاة مقابلات</h4><div class="sub">Interview</div></div></div><p class="desc">أسئلة مقابلات بإجابات نموذجية.</p></a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>أوسمة بتفتحها</h2><p>${MEDALS.filter((m) => m.test()).length} من ${MEDALS.length} وسام مفتوح</p></div>
+      <a class="btn btn-ghost btn-sm" href="#/certificate">شهادتي</a></div>
+    <div class="medals">${MEDALS.map((m) => `<div class="medal ${m.test() ? 'on' : ''}"><span class="mi">${m.icon}</span>${m.name}</div>`).join('')}</div>
+  </section>`;
+  $('#app').innerHTML = html + footer();
+}
+
+function footer() {
+  return `<div class="footer">صُنعت بـ <b>MAHMOUD CODE</b> — منصة تعليم برمجة عربية. تقدّمك محفوظ على جهازك، مفيش تسجيل ولا رسوم.
+  <br>اقتراح أو مشكلة؟ قولها لمحمود في الشات.</div>`;
+}
+
+/* ---------- roadmap ---------- */
+function renderRoadmap() {
+  const cat = window.TRACK_CATALOG || CURRICULUM.map((t) => ({ id: t.id, title: t.title, ico: t.ico, desc: t.desc, level: '', n: 0 }));
+  const html = `
+  <div class="sec-head" style="margin-top:8px">
+    <div><h2>المسارات — 17 مسار</h2><p>من الصفر للاحتراف. كل مسار فيه دروس بتفتح بالترتيب، وكل مسار مبني على اللي قبله.</p></div>
+    <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${CORE().length} درس مكتمل</span>
+  </div>
+  <div class="path">
+    ${cat.map((c) => {
+      const t = trackOf(c.id);
+      const d = t ? doneCount(t) : 0, total = t ? t.lessons.length : 0;
+      const full = t && d === total && total > 0;
+      return `<div class="path-item ${full ? 'done' : ''}" style="${t ? 'cursor:pointer' : 'opacity:.6'}" ${t ? `onclick="location.hash='#/track/${c.id}'"` : ''}>
+        <div class="path-num">${full ? '✓' : String(c.n || '').padStart(2, '0')}</div>
+        <div>
+          <h4>${c.ico || ''} ${esc(c.title)} ${t ? '' : '<span class="badge-soon">قيد الإنشاء</span>'}
+            ${c.level ? `<span class="pill" style="font-size:10.5px;padding:2px 8px">${c.level}</span>` : ''}</h4>
+          <p>${esc(c.desc)}</p>
+          ${t ? `<div class="bar" style="margin-top:9px;max-width:320px"><i style="width:${pct(d, total)}%"></i></div>` : '<p style="margin-top:6px;color:var(--dim);font-size:12px">المحتوى بيتنزل مسار ورا مسار — المسار ده لسه مش منشور.</p>'}
+        </div>
+        <div class="crumb">${t ? `${d}/${total}` : '—'}</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h4 style="margin:0 0 6px">بعد المسار ده هتكون قادر على:</h4>
+    <div class="prose" style="margin:0"><ul style="margin-bottom:0">
+      <li>تبني صفحة ويب كاملة متجاوبة من الصفر بدون أطر جاهزة.</li>
+      <li>تكتب JavaScript وتتعامل مع DOM والأحداث وطلبات الشبكة.</li>
+      <li>تكتب Python وتفهم المتغيرات والدوال والملفات والأخطاء.</li>
+      <li>تبني API وتصمّم قاعدة بيانات وتوصلها بالواجهة.</li>
+      <li>تستخدم Git وترفع مشروعك على GitHub وتنشره لينك شغال.</li>
+    </ul></div>
+  </div>`;
+  $('#app').innerHTML = html + footer();
+}
+
+/* ---------- track ---------- */
+function renderTrack(id) {
+  const t = trackOf(id);
+  if (!t) return renderRoadmap();
+  const d = doneCount(t);
+  $('#app').innerHTML = `
+  <div class="sec-head" style="margin-top:8px">
+    <div>
+      <div class="crumb"><a href="#/roadmap" style="color:var(--cyan)">المسار</a> / ${esc(t.title)}</div>
+      <h2>${esc(t.title)} — ${esc(t.subtitle)}</h2>
+      <p>${esc(t.desc)}</p>
+    </div>
+    <div style="text-align:center"><div style="font-size:26px;font-weight:900">${pct(d, t.lessons.length)}%</div><div class="crumb">${d}/${t.lessons.length}</div></div>
+  </div>
+  <div class="grid g2">
+    ${t.lessons.map((l, i) => {
+      const done = !!S.done[l.id];
+      return `<a class="path-item ${done ? 'done' : ''}" href="#/lesson/${l.id}" style="grid-template-columns:52px 1fr auto">
+        <div class="path-num">${done ? '✓' : i + 1}</div>
+        <div><h4>${esc(l.title)} ${l.kind === 'project' ? '<span class="badge-soon" style="background:rgba(46,230,168,.12);color:var(--green);border-color:rgba(46,230,168,.4)">مشروع</span>' : ''}</h4>
+        <p>${esc(l.goal || '')}</p></div>
+        <div class="crumb">${l.minutes}د</div>
+      </a>`;
+    }).join('')}
+  </div>` + footer();
+}
+
+/* ---------- syntax highlight for prose code blocks ---------- */
+function hl(code) {
+  const t = esc(code);
+  const re = /(&lt;!--[\s\S]*?--&gt;|\/\/[^\n]*|#[^\n]*)|(&quot;[\s\S]*?&quot;|'[^'\n]*')|\b(const|let|var|function|return|if|else|for|while|class|new|import|from|def|print|async|await|try|catch|True|False|None|null|true|false|SELECT|FROM|WHERE|INSERT|INTO|CREATE|TABLE|export|default)\b|\b(\d+(?:\.\d+)?)\b/g;
+  return t.replace(re, (m, c, str, k, n) =>
+    c ? '<span class="c">' + c + '</span>' :
+    str ? '<span class="s">' + str + '</span>' :
+    k ? '<span class="k">' + k + '</span>' : '<span class="n">' + n + '</span>');
+}
+function blockHTML(b) {
+  if (b.h) return `<h3>${b.h}</h3>`;
+  if (b.p) return `<p>${b.p}</p>`;
+  if (b.code) return `<pre class="code" dir="ltr"><button class="copy-code">نسخ</button>${hl(b.code)}</pre>`;
+  if (b.list) return `<ul>${b.list.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+  if (b.note) return `<div class="callout"><span class="ci">◆</span><div>${b.note}</div></div>`;
+  if (b.tip) return `<div class="callout tip"><span class="ci">✓</span><div>${b.tip}</div></div>`;
+  if (b.warn) return `<div class="callout warn"><span class="ci">!</span><div>${b.warn}</div></div>`;
+  return '';
+}
+
+/* ---------- lesson ---------- */
+let CM = null, curLesson = null;
+function renderLesson(id) {
+  const L = findLesson(id);
+  if (!L) { location.hash = '#/'; return; }
+  curLesson = L;
+  const idx = ALL().findIndex((l) => l.id === id);
+  const all = ALL();
+  const prev = all[idx - 1], next = all[idx + 1];
+  const done = !!S.done[L.id];
+  const mode = L.mode || 'js';
+  const file = mode === 'html' ? 'index.html' : mode === 'js' ? 'script.js' : mode === 'python' ? 'main.py' : mode === 'sql' ? 'query.sql' : 'terminal';
+  $('#app').innerHTML = `
+  <div class="lesson-head">
+    <span class="pill">${esc(L.trackTitle)}</span>
+    <span class="pill">⏱ ${L.minutes} دقايق</span>
+    ${done ? '<span class="pill ok">✓ مكتمل</span>' : '<span class="pill">جديد</span>'}
+    ${L.kind === 'project' ? '<span class="pill warn">مشروع</span>' : ''}
+    <a href="#/track/${L.track}" class="pill" style="margin-inline-start:auto">كل دروس ${esc(L.trackTitle)}</a>
+  </div>
+  <h1 class="lesson-title">${esc(L.title)}</h1>
+  <p class="lesson-goal">${esc(L.goal || '')}</p>
+  <div class="workbench">
+    <div class="card prose" id="lessonProse">
+      ${(L.blocks || []).map(blockHTML).join('')}
+      <div class="callout tip" style="margin-top:16px"><span class="ci">▸</span><div><b>المطلوب منك:</b> ${L.task}</div></div>
+    </div>
+    <div class="editor-panel">
+      <div class="editor-top">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span class="file-name">${file}</span>
+        <div class="editor-tools">
+          <button class="icon-btn" id="edReset" title="إرجاع الكود الأصلي">↺</button>
+          <button class="icon-btn" id="edBig" title="تكبير المحرر">⤢</button>
+        </div>
+      </div>
+      <textarea id="editor"></textarea>
+      <div class="tabs">
+        <div class="tab active" data-tab="out">${mode === 'html' ? 'المعاينة' : 'الناتج'}</div>
+        <div class="tab" data-tab="checks">التحقق <span id="chkCount"></span></div>
+      </div>
+      <div class="tab-body active" id="tab-out">
+        ${mode === 'html' ? '<iframe class="preview" id="preview" sandbox="allow-same-origin" title="preview"></iframe>' : '<div class="console" id="console"><span class="muted">اضغط «تشغيل» عشان تشوف الناتج هنا.</span></div>'}
+      </div>
+      <div class="tab-body" id="tab-checks"><div class="checks" id="checks"></div></div>
+      <div class="editor-actions">
+        <button class="btn btn-sm btn-run" id="btnRun">▶ تشغيل</button>
+        <button class="btn btn-sm btn-check" id="btnCheck">✓ تحقق</button>
+        <button class="btn btn-sm btn-clear" id="btnHint">مساعدة</button>
+        <span class="kbd">Ctrl + Enter = تشغيل وتحقّق</span>
+      </div>
+      <div id="verdict"></div>
+    </div>
+  </div>
+  <div class="lesson-nav">
+    ${prev ? `<a class="btn btn-ghost btn-sm" href="#/lesson/${prev.id}">→ السابق: ${esc(prev.title)}</a>` : '<span></span>'}
+    ${next ? `<a class="btn btn-ghost btn-sm" id="nextBtn" href="#/lesson/${next.id}">التالي: ${esc(next.title)} ←</a>` : '<span></span>'}
+  </div>` + footer();
+
+  // copy buttons
+  $$('.copy-code').forEach((b) => b.onclick = () => {
+    const code = b.parentElement.innerText.replace('نسخ', '');
+    navigator.clipboard.writeText(code).then(() => toast('اتنسخ ✓', 'ok'));
+  });
+
+  initEditor(L, mode, file);
+  bindLessonButtons(L, mode);
+  if (S.done[L.id]) markChecks(L, L.checks ? L.checks.map(() => true) : []);
+}
+
+function initEditor(L, mode, file) {
+  const saved = S.code[L.id];
+  const start = saved != null ? saved : (L.starter || '');
+  const ta = $('#editor');
+  ta.value = start;
+  const cmMode = mode === 'html' ? 'htmlmixed' : mode === 'js' ? 'javascript' : mode === 'python' ? 'python' : null;
+  if (window.CodeMirror) {
+    CM = CodeMirror.fromTextArea(ta, {
+      mode: cmMode, lineNumbers: true, theme: 'default', lineWrapping: true,
+      autoCloseBrackets: true, matchBrackets: true, indentUnit: 2, tabSize: 2,
+      extraKeys: {
+        'Ctrl-Enter': () => { runAndCheck(); },
+        'Cmd-Enter': () => { runAndCheck(); },
+        Tab: (cm) => cm.replaceSelection('  ', 'end')
+      }
+    });
+    CM.setSize(null, Math.max(240, Math.min(430, (start.split('\n').length + 2) * 22)));
+    CM.on('change', () => { S.code[L.id] = CM.getValue(); save(); });
+  } else {
+    ta.style.cssText = 'width:100%;height:300px;background:#0a0a14;color:#e6e2ff;border:0;padding:14px;font-family:var(--mono);direction:ltr';
+    ta.addEventListener('input', () => { S.code[L.id] = ta.value; save(); });
+  }
+  $('#edReset').onclick = () => {
+    if (!confirm('ترجّع الكود للنسخة الأصلية؟ اللي كتبته هيتمسح.')) return;
+    setCode(L.starter || ''); runPreview();
+  };
+  $('#edBig').onclick = () => {
+    const h = CM ? CM.getWrapperElement().offsetHeight : 300;
+    if (CM) CM.setSize(null, h > 400 ? 280 : 560);
+  };
+  $$('.tab').forEach((t) => t.onclick = () => {
+    $$('.tab').forEach((x) => x.classList.toggle('active', x === t));
+    $$('.tab-body').forEach((b) => b.classList.toggle('active', b.id === 'tab-' + t.dataset.tab));
+  });
+  if (mode === 'html') setTimeout(runPreview, 60);
+}
+function getCode() { return CM ? CM.getValue() : ($('#editor') ? $('#editor').value : ''); }
+function setCode(v) { if (CM) CM.setValue(v); else $('#editor').value = v; S.code[curLesson.id] = v; save(); }
+
+/* ---------- runners ---------- */
+function runPreview() {
+  const f = $('#preview');
+  if (!f) return;
+  f.srcdoc = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;padding:14px;color:#111;background:#fff;line-height:1.6}img{max-width:100%}</style></head><body>${getCode()}</body></html>`;
+}
+function outLine(text, cls) {
+  const c = $('#console');
+  if (!c) return;
+  const d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = text;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+function clearConsole() { const c = $('#console'); if (c) c.innerHTML = ''; }
+
+function runJSInSandbox(code, exprs, fixture) {
+  return new Promise((resolve) => {
+    const id = 'sb' + Math.random().toString(36).slice(2);
+    const probes = exprs.map((ex, i) =>
+      `try{ __vals[${i}]=__ser((${ex})); }catch(e){ __errs[${i}]=String(e&&e.message||e); }`).join('\n');
+    const src = `
+      const __vals={}, __errs={}, __logs=[];
+      const __ser=(v)=>{ if(v===undefined) return '__undefined__'; try{ return JSON.stringify(v); }catch(e){ return String(v); } };
+      ['log','info','warn','error'].forEach(k=>{ console[k]=(...a)=>{ __logs.push(a.map(x=>typeof x==='string'?x:__ser(x)).join(' ')); }; });
+      let __fatal=null;
+      function __run(){
+        ${code}
+        ${probes}
+      }
+      try{ __run(); }catch(e){ __fatal=String(e&&e.message||e); }
+      parent.postMessage({__sb:'${id}', logs:__logs, vals:__vals, errs:__errs, fatal:__fatal}, '*');
+    `;
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.style.display = 'none';
+    f.srcdoc = '<!DOCTYPE html><html dir="rtl"><body>' + (fixture || '') + '<script>' + src.replace(/<\/script>/g, '<\\/script>') + '<\/script></body></html>';
+    const done = (data) => { window.removeEventListener('message', onMsg); f.remove(); resolve(data); };
+    const onMsg = (e) => { if (e.data && e.data.__sb === id) done(e.data); };
+    window.addEventListener('message', onMsg);
+    document.body.appendChild(f);
+    setTimeout(() => { if (f.isConnected) done({ logs: ['⏱ انتهى الوقت — يمكن الكود فيه لوب لا نهائي؟'], vals: {}, errs: {}, fatal: 'timeout' }); }, 4000);
+  });
+}
+
+let pyPromise = null;
+function ensurePyodide() {
+  if (pyPromise) return pyPromise;
+  pyPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload = async () => {
+      try {
+        const py = await window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+        resolve(py);
+      } catch (e) { reject(e); }
+    };
+    s.onerror = () => reject(new Error('مش قادر أحمّل Python. اتأكد إن النت شغال وجرب تاني.'));
+    document.head.appendChild(s);
+  });
+  return pyPromise;
+}
+async function runPython(code, exprs = []) {
+  const py = await ensurePyodide();
+  const out = [];
+  py.setStdout({ batched: (s) => out.push(s) });
+  py.setStderr({ batched: (s) => out.push(s) });
+  let fatal = null;
+  try { await py.runPythonAsync(code); } catch (e) { fatal = String(e.message || e).split('\n').filter(Boolean).slice(-1)[0] || String(e); }
+  const vals = {}, errs = {};
+  if (!fatal) {
+    for (let i = 0; i < exprs.length; i++) {
+      try {
+        const r = py.runPython("import json as __jm\n__jm.dumps(" + exprs[i] + ")");
+        vals[i] = String(r);
+      } catch (e) { errs[i] = String(e.message || e).split('\n').filter(Boolean).slice(-1)[0] || String(e); }
+    }
+  }
+  return { logs: out, vals, errs, fatal };
+}
+
+
+/* ---------- mini SQL engine (learning sandbox) ---------- */
+const DB = {
+  students: [
+    { id: 1, name: 'محمود', score: 92, city: 'القاهرة' },
+    { id: 2, name: 'سارة', score: 85, city: 'الإسكندرية' },
+    { id: 3, name: 'أحمد', score: 70, city: 'أسيوط' },
+    { id: 4, name: 'مريم', score: 95, city: 'القاهرة' },
+    { id: 5, name: 'يوسف', score: 60, city: 'أسيوط' },
+    { id: 6, name: 'نور', score: 78, city: 'الإسكندرية' }
+  ]
+};
+function runSQL(sql) {
+  const q = String(sql).replace(/--[^\n]*/g, '').replace(/\s+/g, ' ').trim().replace(/;+$/, '');
+  const m = q.match(/^select\s+(.+?)\s+from\s+(\w+)(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(\w+)(\s+desc|\s+asc)?)?(?:\s+limit\s+(\d+))?$/i);
+  if (!m) return { error: 'مش فاهم الاستعلام. الشكل: SELECT الأعمدة FROM الجدول WHERE شرط ORDER BY عمود' };
+  const [, colsRaw, table, where, orderCol, orderDir, limit] = m;
+  const rows = DB[table.toLowerCase()];
+  if (!rows) return { error: 'الجدول «' + table + '» مش موجود. المتاح: students' };
+  let out = rows.slice();
+  if (where) {
+    const conds = where.split(/\s+and\s+/i);
+    for (const c of conds) {
+      const mm = c.match(/^(\w+)\s*(=|>=|<=|>|<|!=|like)\s*'?([^']*)'?$/i);
+      if (!mm) return { error: 'شرط مش مفهوم: ' + c };
+      const [, col, op, rawVal] = mm;
+      const val = isNaN(Number(rawVal)) ? rawVal : Number(rawVal);
+      out = out.filter((r) => {
+        const v = r[col];
+        if (v === undefined) return false;
+        switch (op.toLowerCase()) {
+          case '=': return v == val;
+          case '!=': return v != val;
+          case '>': return v > val;
+          case '<': return v < val;
+          case '>=': return v >= val;
+          case '<=': return v <= val;
+          case 'like': return String(v).includes(String(rawVal).replace(/%/g, ''));
+          default: return false;
+        }
+      });
+    }
+  }
+  if (orderCol) {
+    out.sort((a, b) => {
+      const x = a[orderCol], y = b[orderCol];
+      const r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'ar');
+      return /desc/i.test(orderDir || '') ? -r : r;
+    });
+  }
+  if (limit) out = out.slice(0, Number(limit));
+  const isCount = /^count\s*\(\s*\*\s*\)$/i.test(colsRaw.trim());
+  if (isCount) return { cols: ['COUNT(*)'], rows: [[out.length]] };
+  let cols = colsRaw.trim() === '*' ? Object.keys(rows[0]) : colsRaw.split(',').map((c) => c.trim());
+  const bad = cols.find((c) => !(c in rows[0]));
+  if (bad) return { error: 'العمود «' + bad + '» مش موجود. الأعمدة: ' + Object.keys(rows[0]).join(', ') };
+  return { cols, rows: out.map((r) => cols.map((c) => r[c])) };
+}
+
+/* ---------- shell simulator ---------- */
+function shellRun(cmds) {
+  const lines = cmds.split('\n').map((s) => s.trim()).filter(Boolean);
+  const out = [];
+  let inited = false, staged = false, committed = false, branch = 'main';
+  for (const c of lines) {
+    const cmd = c.replace(/\s+/g, ' ');
+    if (/^git init$/i.test(cmd)) { inited = true; out.push('Initialized empty Git repository in /home/you/project/.git/'); continue; }
+    if (/^git status$/i.test(cmd)) {
+      if (!inited) { out.push('fatal: not a git repository (or any of the parent directories): .git'); continue; }
+      out.push(branch === 'main' ? 'On branch main' : `On branch ${branch}`);
+      out.push(staged ? 'Changes to be committed:\n  (use "git restore --staged <file>..." to unstage)\n\tnew file:   index.html' : 'nothing to commit, working tree clean');
+      continue;
+    }
+    if (/^git add (\.|-A|index\.html)$/i.test(cmd)) { staged = true; out.push(''); continue; }
+    if (/^git commit -m .+$/i.test(cmd)) {
+      if (!inited) { out.push('fatal: not a git repository'); continue; }
+      if (!staged) { out.push('On branch main\nnothing added to commit but untracked files present'); continue; }
+      committed = true; staged = false;
+      out.push(`[main ${Math.random().toString(16).slice(2, 9)}] ${cmd.replace(/^git commit -m\s*/i, '').replace(/^["']|["']$/g, '')}`);
+      out.push(' 1 file changed, 12 insertions(+)');
+      continue;
+    }
+    if (/^git log( --oneline)?$/i.test(cmd)) {
+      out.push(committed ? 'a1b2c3d (HEAD -> main) ' + 'أول كوميت' : 'fatal: your current branch \'main\' does not have any commits yet');
+      continue;
+    }
+    if (/^git checkout -b \w+$/i.test(cmd)) { branch = cmd.split(' ').pop(); out.push(`Switched to a new branch '${branch}'`); continue; }
+    if (/^git branch$/i.test(cmd)) { out.push('* ' + branch); continue; }
+    if (/^git remote add origin .+$/i.test(cmd)) { out.push(''); continue; }
+    if (/^git push/i.test(cmd)) { out.push('Enumerating objects: 5, done.\nTo github.com:you/project.git\n * [new branch]      main -> main'); continue; }
+    if (/^ls$/i.test(cmd)) { out.push('index.html  style.css  script.js'); continue; }
+    if (/^pwd$/i.test(cmd)) { out.push('/home/you/project'); continue; }
+    if (/^clear$/i.test(cmd)) { out.length = 0; continue; }
+    out.push(`bash: ${cmd.split(' ')[0]}: command not found`);
+  }
+  return out;
+}
+
+/* ---------- checks ---------- */
+function deepEq(a, b) {
+  if (a === b) return true;
+  try { return JSON.stringify(norm(a)) === JSON.stringify(norm(b)); } catch (e) { return false; }
+}
+function norm(v) {
+  if (Array.isArray(v)) return v.map(norm);
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).sort().forEach((k) => o[k] = norm(v[k])); return o; }
+  return v;
+}
+function htmlCtx(doc, code) {
+  const q = (s) => doc.querySelector(s);
+  const qa = (s) => Array.from(doc.querySelectorAll(s));
+  return {
+    doc, code, q, qa,
+    txt: (s) => { const e = q(s); return e ? e.textContent.trim().replace(/\s+/g, ' ') : ''; },
+    attr: (s, a) => { const e = q(s); return e ? (e.getAttribute(a) || '') : ''; },
+    css: (s, p) => { const e = q(s); return e ? getComputedStyle(e)[p] : ''; },
+    count: (s) => qa(s).length
+  };
+}
+function renderChecks(L, res) {
+  const box = $('#checks');
+  box.innerHTML = res.map((r) => `<div class="check ${r.ok ? 'pass' : 'fail'}">
+    <span class="mark">${r.ok ? '✓' : '✕'}</span>
+    <span><b>${esc(r.label)}</b>${r.msg ? `<span class="msg">${esc(r.msg)}</span>` : ''}</span></div>`).join('');
+  const passed = res.filter((r) => r.ok).length;
+  $('#chkCount').textContent = `(${passed}/${res.length})`;
+}
+function markChecks(L, arr) {
+  if (!L.checks) return;
+  renderChecks(L, L.checks.map((c, i) => ({ label: c.label, ok: !!arr[i] })));
+}
+function bindLessonButtons(L, mode) {
+  $('#btnRun').onclick = () => doRun(L, mode);
+  $('#btnCheck').onclick = () => runAndCheck(L, mode);
+  $('#btnHint').onclick = () => showHint(L);
+  if (mode === 'html') { const e = $('#editor'); if (e) e.addEventListener('input', () => { }); }
+}
+async function doRun(L, mode) {
+  const code = getCode();
+  const btn = $('#btnRun');
+  btn.disabled = true;
+  try {
+    if (mode === 'html') { runPreview(); toast('اتحدّثت المعاينة', 'ok'); }
+    else if (mode === 'js') {
+      clearConsole();
+      const r = await runJSInSandbox(code, [], L.fixture);
+      r.logs.forEach((l) => outLine(l));
+      if (r.fatal) outLine('✕ ' + r.fatal, 'err');
+      if (!r.logs.length && !r.fatal) outLine('(مفيش طباعة — استخدم console.log عشان تشوف ناتج)', 'muted');
+    } else if (mode === 'python') {
+      clearConsole();
+      outLine('⏳ بحمّل Python أول مرة (ثواني)…', 'muted');
+      const r = await runPython(code);
+      clearConsole();
+      r.logs.forEach((l) => outLine(l));
+      if (r.fatal) outLine('✕ ' + r.fatal, 'err');
+      if (!r.logs.length && !r.fatal) outLine('(مفيش طباعة — استخدم print عشان تشوف ناتج)', 'muted');
+    } else if (mode === 'sql') {
+      clearConsole();
+      const r = runSQL(code);
+      if (r.error) outLine('✕ ' + r.error, 'err');
+      else {
+        outLine(r.cols.join(' | '), 'ok');
+        outLine('-'.repeat(Math.min(50, r.cols.join(' | ').length)), 'muted');
+        r.rows.forEach((row) => outLine(row.join(' | ')));
+        outLine(`(${r.rows.length} صف)`, 'muted');
+      }
+    } else if (mode === 'shell') {
+      clearConsole();
+      shellRun(code).forEach((l) => outLine(l || ' ', l.startsWith('fatal') || l.startsWith('bash') ? 'err' : ''));
+    }
+  } catch (e) { clearConsole(); outLine('✕ ' + (e.message || e), 'err'); }
+  btn.disabled = false;
+}
+async function runAndCheck(L, mode) {
+  const code = getCode();
+  if (!code.trim()) return toast('اكتب كود الأول 🙂', 'err');
+  const btn = $('#btnCheck');
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> بتحقق…';
+  let results = [];
+  try {
+    if (mode === 'html') {
+      results = await checkHTML(L, code);
+    } else if (mode === 'js' || mode === 'python') {
+      const exprs = (L.checks || []).filter((c) => c.expr).map((c) => c.expr);
+      const r = mode === 'js' ? await runJSInSandbox(code, exprs, L.fixture) : await runPython(code, exprs);
+      if (mode === 'js') { clearConsole(); r.logs.forEach((l) => outLine(l)); if (r.fatal) outLine('✕ ' + r.fatal, 'err'); }
+      else { clearConsole(); r.logs.forEach((l) => outLine(l)); if (r.fatal) outLine('✕ ' + r.fatal, 'err'); }
+      let ei = 0;
+      results = (L.checks || []).map((c) => {
+        if (c.logs) {
+          const ok = (r.logs || []).length > 0;
+          return { label: c.label, ok, msg: ok ? '' : 'مفيش أي طباعة — استخدم console.log' };
+        }
+        if (c.stdout != null) {
+          const joined = (r.logs || []).join('\n');
+          const ok = c.mode === 'contains' ? joined.includes(c.stdout) : joined.trim() === String(c.stdout).trim();
+          return { label: c.label, ok, msg: ok ? '' : (r.fatal ? 'الكود وقع: ' + r.fatal : `المطلوب يطلع: ${c.stdout}`) };
+        }
+        const i = ei++;
+        if (r.fatal) return { label: c.label, ok: false, msg: 'الكود وقع قبل ما نوصل للاختبار: ' + r.fatal };
+        if (r.errs[i] != null) return { label: c.label, ok: false, msg: 'مش لاقي القيمة المطلوبة: ' + r.errs[i] };
+        const actual = r.vals[i];
+        const ok = typeof c.expect === 'string' && c.expect.startsWith('re:')
+          ? new RegExp(c.expect.slice(3)).test(String(actual))
+          : deepEq(actual === '__undefined__' ? undefined : safeParse(actual), c.expect);
+        return { label: c.label, ok, msg: ok ? '' : `النتيجة كانت ${fmtVal(actual)} والمطلوب ${fmtVal(typeof c.expect === 'string' ? JSON.stringify(c.expect) : JSON.stringify(c.expect))}` };
+      });
+    } else if (mode === 'sql') {
+      const r = runSQL(code);
+      results = (L.checks || []).map((c) => {
+        if (r.error) return { label: c.label, ok: false, msg: r.error };
+        const ok = JSON.stringify(r.rows) === JSON.stringify(c.expect);
+        return { label: c.label, ok, msg: ok ? '' : `النتيجة كانت ${r.rows.length} صف، والمطلوب ${c.expect.length} صف بالترتيب الصح` };
+      });
+    } else if (mode === 'shell') {
+      const outs = shellRun(code);
+      const joined = outs.join('\n');
+      results = (L.checks || []).map((c) => {
+        const ok = (c.any || []).some((p) => new RegExp(p, 'im').test(code));
+        const outOk = c.output ? new RegExp(c.output, 'i').test(joined) : true;
+        return { label: c.label, ok: ok && outOk, msg: ok ? (outOk ? '' : 'الأمر صح بس محتاج تشغّله في نفس السطر الصح') : 'الأمر لسه مش مظبوط' };
+      });
+    }
+  } catch (e) {
+    results = (L.checks || []).map((c) => ({ label: c.label, ok: false, msg: String(e.message || e) }));
+  }
+  btn.disabled = false; btn.textContent = '✓ تحقق';
+  renderChecks(L, results);
+  const allPass = results.length > 0 && results.every((r) => r.ok);
+  const v = $('#verdict');
+  if (allPass) {
+    v.className = 'verdict win show';
+    v.innerHTML = `🎉 تمام! الدرس خلص. ${S.done[L.id] ? '' : 'خدت +' + (L.xp || 25) + ' XP.'} <a href="#" id="goNext" style="color:#fff;text-decoration:underline">الدرس اللي بعده ←</a>`;
+    if (!S.done[L.id]) {
+      S.done[L.id] = { t: Date.now() };
+      if (window.Data) Data.pushProgress(L.id, L.xp || 25, true, getCode());
+      addXp(L.xp || 25, window.innerWidth / 2, window.innerHeight * 0.4);
+      touchDay();
+      toast('درس مكتمل ✓', 'ok');
+      paintStats();
+      const g = $('#goNext');
+      if (g) g.onclick = (e) => { e.preventDefault(); const nx = ALL()[ALL().findIndex((l) => l.id === L.id) + 1]; location.hash = nx ? '#/lesson/' + nx.id : '#/exam'; };
+    }
+  } else {
+    v.className = 'verdict lose show';
+    const fail = results.filter((r) => !r.ok).length;
+    v.innerHTML = `مش مكتمل لسه — ${fail} شرط محتاج تعديل. بص على الشرط الأحمر فوق، وعدّل الكود وجرب تاني.`;
+    S.tries[L.id] = (S.tries[L.id] || 0) + 1; save();
+    if (S.tries[L.id] >= 2) $('#btnHint').textContent = 'مساعدة 💡';
+  }
+}
+function safeParse(s) { try { return JSON.parse(s); } catch (e) { return s; } }
+function fmtVal(v) { const s = String(v); return s.length > 60 ? s.slice(0, 60) + '…' : s; }
+
+function checkHTML(L, code) {
+  return new Promise((resolve) => {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-same-origin');
+    f.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:700px;opacity:0';
+    f.srcdoc = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:14px}</style></head><body>${code}</body></html>`;
+    const finish = () => {
+      let res;
+      try {
+        const ctx = htmlCtx(f.contentDocument, code);
+        res = (L.checks || []).map((c) => {
+          try { const r = c.fn(ctx); return r === true ? { label: c.label, ok: true } : { label: c.label, ok: false, msg: typeof r === 'string' ? r : 'الشرط مش متحقق' }; }
+          catch (e) { return { label: c.label, ok: false, msg: 'حصل خطأ في الصفحة: ' + (e.message || e) }; }
+        });
+      } catch (e) { res = [{ label: 'الصفحة اشتغلت', ok: false, msg: 'مش قادر أقرا الصفحة: ' + (e.message || e) }]; }
+      f.remove(); resolve(res);
+    };
+    f.onload = () => setTimeout(finish, 80);
+    document.body.appendChild(f);
+    setTimeout(() => { if (f.isConnected) finish(); }, 2500);
+  });
+}
+
+function showHint(L) {
+  const hints = L.hints || [];
+  if (!hints.length) return toast('مفيش مساعدة إضافية — بص على الشرط اللي فشل وجرب تعدّل سطر واحد بس.', '');
+  const n = Math.min(hints.length, (S.tries[L.id] || 0) >= 2 ? hints.length : 1);
+  const box = $('#tab-checks');
+  $$('.tab').forEach((x) => x.classList.toggle('active', x.dataset.tab === 'checks'));
+  $$('.tab-body').forEach((b) => b.classList.toggle('active', b.id === 'tab-checks'));
+  box.querySelector('.hints')?.remove();
+  const d = document.createElement('div');
+  d.className = 'hints';
+  d.innerHTML = hints.slice(0, n).map((h) => `<div class="hint-item">💡 ${h}</div>`).join('') +
+    (n < hints.length ? '<div class="hint-item" style="opacity:.7">فيه مساعدة تانية لو جربت تاني.</div>' : '') +
+    (L.solution ? `<button class="btn btn-sm btn-ghost" id="showSol" style="margin-top:6px">شوف الحل الكامل</button>` : '');
+  box.appendChild(d);
+  const b = $('#showSol');
+  if (b) b.onclick = () => { setCode(L.solution); toast('الحل اتحط في المحرر — اقراه وافهمه وبعدين جرّب تكتبه بنفسك', 'ok'); };
+}
+
+/* ---------- exam ---------- */
+let examState = null;
+function renderExam() {
+  if (!window.EXAM) { $('#app').innerHTML = '<p>الاختبار لسه بيتجهز.</p>'; return; }
+  const E = EXAM;
+  if (S.exam && S.exam.passed && !examState) {
+    $('#app').innerHTML = `
+      <div class="sec-head" style="margin-top:8px"><div><h2>الاختبار النهائي</h2><p>خلصته بنجاح ✓</p></div></div>
+      <div class="card glow" style="text-align:center;padding:34px">
+        <div style="font-size:44px">🎓</div>
+        <h3 style="margin:8px 0">نتيجتك: ${S.exam.score}%</h3>
+        <p style="color:var(--muted)">نجحت في ${S.exam.date} — شهادتك جاهزة.</p>
+        <a class="btn btn-primary" href="#/certificate">شوف شهادتك</a>
+        <button class="btn btn-ghost" id="retake" style="margin-inline-start:8px">أعد الاختبار</button>
+      </div>` + footer();
+    $('#retake').onclick = () => { examState = { answers: {}, submitted: false }; renderExam(); };
+    return;
+  }
+  if (!examState) examState = { answers: {}, submitted: false };
+  const st = examState;
+  $('#app').innerHTML = `
+  <div class="sec-head" style="margin-top:8px"><div><h2>الاختبار النهائي</h2>
+    <p>${E.questions.length} سؤال على كل المسار. النجاح من ${E.pass}% — تقدر تعيده كذا مرة.</p></div>
+    <span class="pill">${Object.keys(st.answers).length} / ${E.questions.length} مجاوب</span></div>
+  <div id="quizWrap">
+    ${E.questions.map((q, i) => `
+      <div class="quiz-q" data-q="${i}">
+        <div class="qhead"><span class="pill">سؤال ${i + 1}</span>${q.tag ? `<span class="pill">${esc(q.tag)}</span>` : ''}</div>
+        <div class="qtext">${q.q}</div>
+        <div class="opts">${q.opts.map((o, j) => `<div class="opt" data-q="${i}" data-o="${j}"><span class="ol">${'أبجد'[j] || j + 1}</span><span>${o}</span></div>`).join('')}</div>
+      </div>`).join('')}
+  </div>
+  <button class="btn btn-primary" id="submitExam" style="width:100%;justify-content:center;margin-top:10px">سلّم الاختبار</button>
+  <div id="examResult"></div>` + footer();
+
+  $$('.opt').forEach((o) => o.onclick = () => {
+    if (st.submitted) return;
+    const qi = +o.dataset.q, oi = +o.dataset.o;
+    st.answers[qi] = oi;
+    $$(`.opt[data-q="${qi}"]`).forEach((x) => x.classList.toggle('sel', x === o));
+    $('.sec-head .pill').textContent = `${Object.keys(st.answers).length} / ${E.questions.length} مجاوب`;
+  });
+  if (st.submitted) paintExamResult();
+  $('#submitExam').onclick = submitExam;
+}
+function submitExam() {
+  const E = EXAM, st = examState;
+  const answered = Object.keys(st.answers).length;
+  if (answered < E.questions.length && !confirm(`لسه فاضل ${E.questions.length - answered} سؤال من غير إجابة. تسلّم برضه؟`)) return;
+  st.submitted = true;
+  let right = 0;
+  E.questions.forEach((q, i) => { if (st.answers[i] === q.a) right++; });
+  const score = Math.round((right / E.questions.length) * 100);
+  st.score = score; st.passed = score >= E.pass;
+  const today = new Date().toISOString().slice(0, 10);
+  const prev = S.exam && S.exam.score || 0;
+  if (score >= prev) S.exam = { score, passed: st.passed, date: today };
+  if (st.passed && !(S.exam && S.exam.rewarded)) { S.exam.rewarded = true; S.xp += 150; }
+  save(); paintStats();
+  paintExamResult();
+  $('#examResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function paintExamResult() {
+  const E = EXAM, st = examState;
+  E.questions.forEach((q, i) => {
+    $$(`.opt[data-q="${i}"]`).forEach((o) => {
+      const oi = +o.dataset.o;
+      o.classList.remove('sel');
+      if (oi === q.a) o.classList.add('right');
+      else if (st.answers[i] === oi) o.classList.add('wrong');
+    });
+  });
+  $('#examResult').innerHTML = `<div class="card ${st.passed ? 'glow' : ''}" style="margin-top:18px;text-align:center">
+    <div style="font-size:40px">${st.passed ? '🎓' : '💪'}</div>
+    <h3 style="margin:6px 0">${st.score}% — ${st.passed ? 'نجحت!' : 'مش كفاية لسه'}</h3>
+    <p style="color:var(--muted)">${st.passed ? 'شهادتك اتفعلت. ' : `محتاج ${E.pass}% على الأقل. `}راجع الإجابات الصح فوق (بالأخضر) وارجع للدروس اللي غلطت فيها.</p>
+    ${st.passed ? '<a class="btn btn-primary" href="#/certificate">شوف شهادتك</a>' : '<button class="btn btn-ghost" onclick="location.reload()">جرّب تاني</button>'}
+  </div>`;
+}
+
+/* ---------- certificate ---------- */
+function renderCertificate() {
+  const allArr = CORE(), done = allArr.filter((l) => S.done[l.id]).length, all = allArr.length, passed = S.exam && S.exam.passed;
+  if (!passed) {
+    $('#app').innerHTML = `
+    <div class="sec-head" style="margin-top:8px"><div><h2>شهادتك</h2><p>بتتفتح لما تنجح في الاختبار النهائي.</p></div></div>
+    <div class="card glow" style="text-align:center;padding:40px">
+      <div style="font-size:48px">🔒</div>
+      <h3 style="margin:10px 0 6px">الشهادة لسه مقفولة</h3>
+      <p style="color:var(--muted);max-width:520px;margin:0 auto 18px">خلصت ${done} من ${all} درس. لما تخلص المسار وتنجح في الاختبار النهائي، هنا هتلاقي شهادة باسمك تقدر تحمّلها وتشاركها.</p>
+      <div class="bar" style="max-width:320px;margin:0 auto 18px"><i style="width:${pct(done, all)}%"></i></div>
+      <a class="btn btn-primary" href="#/exam">ادخل الاختبار</a>
+      <a class="btn btn-ghost" href="#/lesson/${nextLesson().id}" style="margin-inline-start:8px">كمّل الدروس</a>
+    </div>` + footer();
+    return;
+  }
+  const name = S.name || 'طالب MAHMOUD CODE';
+  $('#app').innerHTML = `
+  <div class="sec-head" style="margin-top:8px"><div><h2>شهادتك</h2><p>مبارك! دي شهادة إتمام مسار البرمجة.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" id="editName">تعديل الاسم</button>
+    <button class="btn btn-primary btn-sm" id="printCert">تحميل / طباعة</button></div></div>
+  <div class="cert-wrap"><div class="cert" id="cert">
+    <div class="seal">MAHMOUD<br>CODE<br>✓</div>
+    <div>
+      <div class="crumb" style="letter-spacing:3px">MAHMOUD CODE — CERTIFICATE OF COMPLETION</div>
+      <h2>شهادة إتمام مسار تعلم البرمجة</h2>
+      <div class="cname">${esc(name)}</div>
+      <p style="color:var(--muted);margin:0;font-size:14px">أكمل مسار «من الصفر للاحتراف»: HTML، CSS، JavaScript، Python، الباك اند وقواعد البيانات، Git، والمشاريع التطبيقية — ونجح في الاختبار النهائي.</p>
+    </div>
+    <div class="cmeta">
+      <div>التاريخ<b>${S.exam.date}</b></div>
+      <div>النتيجة<b>${S.exam.score}%</b></div>
+      <div>الدروس<b>${done} / ${all}</b></div>
+      <div>الخبرة<b>${S.xp} XP</b></div>
+      <div>رقم التحقق<b style="font-family:var(--mono);font-size:13px">${certCode()}</b></div>
+    </div>
+  </div></div>
+  <p style="text-align:center;color:var(--dim);font-size:12.5px;margin-top:14px">للتأكيد: الشهادة مرتبطة بتقدمك المحفوظ على هذا الجهاز.</p>` + footer();
+  $('#editName').onclick = () => askName(() => renderCertificate());
+  $('#printCert').onclick = () => window.print();
+}
+
+/* ---------- init ---------- */
+function init() {
+  paintStats();
+  route();
+  window.addEventListener('hashchange', route);
+  $('#menuBtn').onclick = () => $('#mainnav').classList.toggle('open');
+  $('#chipUser').onclick = () => { location.hash = '#/account'; };
+  $('#chipXp').onclick = () => {
+    const lv = levelInfo();
+    modal(`<h3>مستواك: ${lv.name}</h3>
+      <p>عندك <b>${S.xp} XP</b>. ${lv.next ? `فاضل ${lv.next.xp - S.xp} نقطة توصل لمستوى «${lv.next.name}».` : 'وصلت لأعلى مستوى 🏆'}</p>
+      <div class="bar" style="margin-bottom:14px"><i style="width:${lv.progress}%"></i></div>
+      <p style="font-size:13px">كل درس مكتمل = 25 XP، المشروع = 60 XP، والاختبار النهائي = 150 XP.</p>`);
+  };
+  $('#chipStreak').onclick = () => modal(`<h3>ستريك ${S.streak.count} يوم 🔥</h3>
+    <p>أفضل ستريك ليك: <b>${S.streak.best} يوم</b>. ادخل كل يوم وخلّص درس واحد على الأقل عشان السلسلة متتقطعش.</p>`);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (curLesson && location.hash.startsWith('#/lesson/')) runAndCheck(curLesson, curLesson.mode || 'js'); }
+    if (e.key === 'Escape') closeModal();
+  });
+  touchDay();
+  paintStats();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+document.addEventListener('DOMContentLoaded', init);
+
+/* ---------- playground ---------- */
+let PG = { html: '<h1>مرحبًا 👋</h1>\n<p>اكتب أي HTML هنا وشوف الناتج.</p>', css: 'body{font-family:sans-serif;padding:16px;background:#0b0b16;color:#fff}\nh1{color:#FACC15}', js: 'console.log("جاهز!");' };
+function renderPlayground() {
+  $('#app').innerHTML = `
+  <div class="sec-head" style="margin-top:8px"><div><h2>Playground</h2><p>مساحة حرة: اكتب HTML و CSS و JavaScript وشوف الناتج فورًا. مساحة تجاربك بتتحفظ على جهازك.</p></div>
+    <button class="btn btn-primary btn-sm" id="pgRun">▶ تشغيل</button></div>
+  <div class="pg">
+    <div class="pg-editors">
+      <div class="pg-tabs">
+        <button class="tab active" data-pg="html">HTML</button>
+        <button class="tab" data-pg="css">CSS</button>
+        <button class="tab" data-pg="js">JS</button>
+      </div>
+      <textarea id="pgHtml" class="pg-ta" data-lang="html"></textarea>
+      <textarea id="pgCss" class="pg-ta hidden" data-lang="css"></textarea>
+      <textarea id="pgJs" class="pg-ta hidden" data-lang="js"></textarea>
+    </div>
+    <div class="pg-preview">
+      <div class="editor-top"><div class="dots"><i></i><i></i><i></i></div><span class="file-name">preview</span></div>
+      <iframe id="pgFrame" class="pg-frame" sandbox="allow-scripts allow-modals" title="playground"></iframe>
+      <div class="console" id="pgConsole" style="height:110px"></div>
+    </div>
+  </div>` + footer();
+  const saved = JSON.parse(localStorage.getItem('mcode.pg') || 'null') || PG;
+  $('#pgHtml').value = saved.html; $('#pgCss').value = saved.css; $('#pgJs').value = saved.js;
+  $$('.pg-tabs .tab').forEach((t) => t.onclick = () => {
+    $$('.pg-tabs .tab').forEach((x) => x.classList.toggle('active', x === t));
+    ['html', 'css', 'js'].forEach((k) => $('#pg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== t.dataset.pg));
+  });
+  $('#pgRun').onclick = runPlayground;
+  ['pgHtml', 'pgCss', 'pgJs'].forEach((id) => $('#' + id).addEventListener('input', () => {
+    localStorage.setItem('mcode.pg', JSON.stringify({ html: $('#pgHtml').value, css: $('#pgCss').value, js: $('#pgJs').value }));
+  }));
+  runPlayground();
+}
+function runPlayground() {
+  const html = $('#pgHtml').value, css = $('#pgCss').value, js = $('#pgJs').value;
+  const con = $('#pgConsole'); con.innerHTML = '';
+  const hook = `<script>
+    (function(){ const send=(t)=>{ parent.postMessage({__pg:1, text:t}, '*'); };
+      ['log','info','warn','error'].forEach(k=>{ console[k]=(...a)=>{ send(a.map(x=>{try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')); }; });
+      window.onerror=(m)=>{ send('✕ '+m); };
+    })();
+  <\/script>`;
+  $('#pgFrame').srcdoc = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>${css}</style>${hook}</head><body>${html}<script>${js.replace(/<\/script>/g, '<\\/script>')}<\/script></body></html>`;
+}
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.__pg) {
+    const c = $('#pgConsole');
+    if (!c) return;
+    const d = document.createElement('div');
+    d.textContent = e.data.text;
+    if (String(e.data.text).startsWith('✕')) d.className = 'err';
+    c.appendChild(d); c.scrollTop = c.scrollHeight;
+  }
+});
+
+/* ---------- lists ---------- */
+function listTrack(id) {
+  const t = trackOf(id);
+  if (!t) return '';
+  return `<div class="grid g2">${t.lessons.map((l, i) => {
+    const done = !!S.done[l.id];
+    return `<a class="path-item ${done ? 'done' : ''}" href="#/lesson/${l.id}" style="grid-template-columns:48px 1fr auto">
+      <div class="path-num">${done ? '✓' : i + 1}</div>
+      <div><h4>${esc(l.title)}</h4><p>${esc(l.goal || '')}</p></div>
+      <div class="crumb">${l.xp || 25} XP</div></a>`;
+  }).join('')}</div>`;
+}
+function renderChallenges() {
+  const t = trackOf('challenges');
+  const done = t.lessons.filter((l) => S.done[l.id]).length;
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>تحديات 🎯</h2>
+    <p>تحديات قصيرة بتست كيسز. كل تحدي بيديك XP وبيحسّن ترتيبك.</p></div>
+    <span class="pill">${done} / ${t.lessons.length} خلصت</span></div>` + listTrack('challenges') + footer();
+}
+function renderDebug() {
+  const t = trackOf('debuglab');
+  const done = t.lessons.filter((l) => S.done[l.id]).length;
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>مختبر الأخطاء 🐞</h2>
+    <p>كود مكسور ومهمتك تصلّحه. كل تمرين بيعلّمك نوع خطأ حقيقي هتقابله في شغل.</p></div>
+    <span class="pill">${done} / ${t.lessons.length} خلصت</span></div>` + listTrack('debuglab') + footer();
+}
+
+/* ---------- code review ---------- */
+function renderReviewPage() {
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>مراجعة الكود 👀</h2>
+    <p>8 أكواد فيها مشاكل حقيقية. اختار المشكلة — ده تمرين على عين المراجع اللي الشركات بتدور عليها.</p></div></div>
+    <div id="revWrap">${REVIEW.map((r, i) => `<div class="quiz-q" data-q="${i}">
+      <div class="qhead"><span class="pill">${i + 1}</span></div>
+      <pre class="code" dir="ltr" style="margin-bottom:12px">${hl(r.code)}</pre>
+      <div class="qtext">${r.q}</div>
+      <div class="opts">${r.opts.map((o, j) => `<div class="opt" data-q="${i}" data-o="${j}"><span class="ol">${'أبجد'[j] || j + 1}</span><span>${o}</span></div>`).join('')}</div>
+      <div class="why" id="why${i}" style="display:none;margin-top:10px;color:var(--green);font-size:13px"></div>
+    </div>`).join('')}</div>` + footer();
+  $$('.opt').forEach((o) => o.onclick = () => {
+    const qi = +o.dataset.q, oi = +o.dataset.o;
+    $$(`.opt[data-q="${qi}"]`).forEach((x) => { x.classList.remove('right', 'wrong'); });
+    o.classList.add(oi === REVIEW[qi].a ? 'right' : 'wrong');
+    if (oi !== REVIEW[qi].a) $(`.opt[data-q="${qi}"][data-o="${REVIEW[qi].a}"]`).classList.add('right');
+    const w = $('#why' + qi);
+    w.style.display = 'block';
+    w.textContent = REVIEW[qi].why;
+  });
+}
+
+/* ---------- interview ---------- */
+function renderInterview() {
+  const saved = S.interview || {};
+  const known = Object.values(saved).filter((v) => v === 'know').length;
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>محاكاة المقابلات 💼</h2>
+    <p>${INTERVIEW.length} سؤال مقابلة حقيقية مع الإجابة النموذجية. قيّم نفسك بصراحة — التقييم بيتحفظ وبيوريك جاهزيتك.</p></div>
+    <span class="pill">${known} / ${INTERVIEW.length} متمكن</span></div>
+    ${INTERVIEW.map((q, i) => `<div class="card" style="margin-bottom:12px">
+      <div class="qhead"><span class="pill">${esc(q.tag)}</span><span class="crumb">سؤال ${i + 1}</span></div>
+      <h4 style="margin:6px 0 10px;font-size:16px">${q.q}</h4>
+      <button class="btn btn-ghost btn-sm" data-ans="${i}">شوف الإجابة النموذجية</button>
+      <div class="ans hidden" id="ans${i}" style="margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(46,230,168,.07);border:1px solid rgba(46,230,168,.25);font-size:14px;color:#c9ffe9">${q.a}</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-sm ${saved[i] === 'know' ? 'btn-primary' : 'btn-ghost'}" data-rate="know" data-i="${i}">أعرفها</button>
+        <button class="btn btn-sm ${saved[i] === 'meh' ? 'btn-primary' : 'btn-ghost'}" data-rate="meh" data-i="${i}">مش متأكد</button>
+        <button class="btn btn-sm ${saved[i] === 'no' ? 'btn-primary' : 'btn-ghost'}" data-rate="no" data-i="${i}">مش عارف</button>
+      </div></div>`).join('')}` + footer();
+  $$('[data-ans]').forEach((b) => b.onclick = () => $('#ans' + b.dataset.ans).classList.toggle('hidden'));
+  $$('[data-rate]').forEach((b) => b.onclick = () => {
+    S.interview = S.interview || {};
+    S.interview[b.dataset.i] = b.dataset.rate;
+    save(); renderInterview();
+    if (Object.values(S.interview).filter((v) => v === 'know').length === INTERVIEW.length) {
+      if (!S.done['interview-all']) { S.done['interview-all'] = { t: Date.now() }; addXp(80); toast('كل أسئلة المقابلة متمكن منها 💼 +80 XP', 'ok'); }
+    }
+  });
+}
+
+/* ---------- mentor ---------- */
+function renderMentor() {
+  const all = CORE(), done = all.filter((l) => S.done[l.id]).length, lv = levelInfo();
+  const weak = all.filter((l) => S.tries[l.id] && !S.done[l.id]).sort((a, b) => S.tries[b.id] - S.tries[a.id]).slice(0, 4);
+  const next = nextLesson();
+  const ch = trackOf('challenges').lessons.filter((l) => !S.done[l.id]).slice(0, 2);
+  const pctDone = pct(done, all.length);
+  $('#app').innerHTML = `
+  <div class="sec-head" style="margin-top:8px"><div><h2>المدرّس الذكي 🧠</h2>
+    <p>بيقرا سجل تعلمك الحقيقي على الجهاز ده، ويبني عليه خطة.</p></div>
+    <span class="pill">${lv.name} · ${S.xp} XP</span></div>
+  <div class="grid g2">
+    <div class="card glow">
+      <div class="crumb">قراءة سجلك</div>
+      <h3 style="margin:6px 0 10px">${S.name ? 'أهلاً ' + esc(S.name) : 'أهلاً بيك'} 👋</h3>
+      <p style="color:var(--muted);font-size:14px">خلصت <b>${done}</b> من <b>${all.length}</b> درس (${pctDone}%)، وستريكك <b>${S.streak.count}</b> يوم. ${weak.length ? `فيه ${weak.length} درس جربتهم ولسه مش مكتملين.` : 'مفيش دروس واقفة — تمام.'}</p>
+      <div class="bar" style="margin:12px 0"><i style="width:${pctDone}%"></i></div>
+      <a class="btn btn-primary btn-sm" href="#/lesson/${next.id}">خطوتك الجاية: ${esc(next.title)}</a>
+    </div>
+    <div class="card">
+      <div class="crumb">خطتك النهاردة</div>
+      <div class="step" style="margin-top:10px"><div class="sn">1</div><div><h4>${esc(next.title)}</h4><p>الدرس الجاي في ${esc(next.trackTitle)} — ${next.minutes} دقايق.</p></div></div>
+      ${ch.map((c, i) => `<div class="step" style="margin-top:12px"><div class="sn">${i + 2}</div><div><h4>تحدي: ${esc(c.title)}</h4><p>${esc(c.goal)}</p></div></div>`).join('')}
+    </div>
+  </div>
+  ${weak.length ? `<div class="sec" ><div class="sec-head"><div><h2>نقاط محتاجة شغل</h2><p>دروس جربتها ولسه مش مكتملة — دي أولويتك.</p></div></div>
+    <div class="grid g2">${weak.map((l) => `<a class="path-item" href="#/lesson/${l.id}" style="grid-template-columns:48px 1fr auto">
+      <div class="path-num" style="background:rgba(255,84,112,.14);color:var(--red);border-color:rgba(255,84,112,.4)">!</div>
+      <div><h4>${esc(l.title)}</h4><p>جربته ${S.tries[l.id]} مرة</p></div><div class="crumb">${esc(l.trackTitle)}</div></a>`).join('')}</div></div>` : ''}
+  <div class="sec"><div class="sec-head"><div><h2>اسأل عن أي مفهوم</h2><p>بيدور في محتوى المنصة ويرجعلك الدرس والشرح. (النسخة اللي بترد بحوار حر هتتفعل مع الـ Worker.)</p></div></div>
+    <div class="card"><div style="display:flex;gap:8px"><input id="mentorQ" placeholder="مثال: إيه الفرق بين let و const؟" style="flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit">
+      <button class="btn btn-primary" id="mentorAsk">اسأل</button></div>
+      <div id="mentorOut" style="margin-top:14px"></div></div></div>` + footer();
+  $('#mentorAsk').onclick = askMentor;
+  $('#mentorQ').onkeydown = (e) => { if (e.key === 'Enter') askMentor(); };
+}
+function askMentor() {
+  const q = ($('#mentorQ').value || '').trim();
+  if (!q) return;
+  const words = q.replace(/[؟?.,،]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  const scored = ALL().map((l) => {
+    const text = [l.title, l.goal, (l.blocks || []).map((b) => (b.p || b.h || b.note || b.tip || b.warn || b.code || '')).join(' '), l.task].join(' ');
+    const score = words.reduce((s, w) => s + (text.includes(w) ? 1 : 0), 0);
+    return { l, score };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+  const out = $('#mentorOut');
+  if (!scored.length) { out.innerHTML = `<div class="callout warn">ملقتش حاجة مطابقة في المنصة. جرّب كلمة أبسط (مثال: «حلقة»، «دالة»، «flex»).</div>`; return; }
+  out.innerHTML = scored.map(({ l }) => `<div class="card" style="margin-bottom:10px">
+    <div class="crumb">${esc(l.trackTitle)} · ${l.minutes} دقايق</div>
+    <h4 style="margin:6px 0">${esc(l.title)}</h4>
+    <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">${esc(l.goal || '')}</p>
+    <a class="btn btn-ghost btn-sm" href="#/lesson/${l.id}">افتح الدرس</a></div>`).join('');
+}
+
+/* ---------- verify ---------- */
+function renderVerify(code) {
+  const mine = S.exam && S.exam.passed ? certCode() : null;
+  const ok = code && mine && code.toUpperCase() === mine;
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>تحقق من شهادة</h2><p>كل شهادة ليها رقم تحقق.</p></div></div>
+  <div class="card" style="text-align:center;padding:34px">
+    ${!code ? '<p style="color:var(--muted)">اكتب رقم التحقق في آخر اللينك: <code>#/verify/الرقم</code></p>' :
+      ok ? `<div style="font-size:44px">✅</div><h3>شهادة صحيحة</h3><p style="color:var(--muted)">الرقم ${esc(code)} مسجل على هذا الجهاز.</p>` :
+        `<div style="font-size:44px">❌</div><h3>مفيش شهادة بالرقم ده</h3><p style="color:var(--muted)">التحقق الشامل بين الأجهزة هيتفعل مع الباك اند.</p>`}
+  </div>` + footer();
+}
+function certCode() {
+  const base = (S.name || 'student') + '|' + (S.exam ? S.exam.date : '') + '|' + S.xp;
+  let h = 0;
+  for (let i = 0; i < base.length; i++) h = (h * 31 + base.charCodeAt(i)) >>> 0;
+  return 'MC-' + h.toString(36).toUpperCase().padStart(6, '0');
+}
+
+/* ---------- account ---------- */
+function renderAccount() {
+  const u = Data.user();
+  const online = Data.online();
+  $('#app').innerHTML = `
+  <div class="sec-head" style="margin-top:8px"><div><h2>حسابي</h2>
+    <p>${online ? 'حسابك متصل — تقدمك بيتزامن مع السيرفر.' : 'التقدّم محفوظ على الجهاز. الحساب بيخلي تقدّمك يفضل معاك على أي جهاز.'}</p></div>
+    <span class="pill ${online ? 'ok' : ''}">${online ? 'متصل' : 'محلي'}</span></div>
+  <div class="grid g2">
+    <div class="card glow">
+      <div class="crumb">بياناتك</div>
+      <h3 style="margin:8px 0">${esc(S.name || 'ضيف')}</h3>
+      <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">${u ? esc(u.phone) : 'من غير حساب'}</p>
+      <div class="grid g3" style="gap:8px">
+        <div class="stat" style="padding:10px"><b>${S.xp}</b><span>XP</span></div>
+        <div class="stat" style="padding:10px"><b>${CORE().filter((l) => S.done[l.id]).length}</b><span>درس</span></div>
+        <div class="stat" style="padding:10px"><b>${S.streak.count}</b><span>ستريك</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="editName">تعديل الاسم</button>
+        ${online ? '<button class="btn btn-ghost btn-sm" id="logoutBtn">خروج</button>' : ''}
+      </div>
+    </div>
+    <div class="card">
+      ${online ? `<div class="crumb">متصل</div><h3 style="margin:8px 0">تقدّمك بيتزامن</h3>
+        <p style="color:var(--muted);font-size:13.5px">أي درس تخلصه بيتسجل على السيرفر، وبيظهر في الليدربورد والمنتدى.</p>
+        <a class="btn btn-primary btn-sm" href="#/leaderboard">الليدربورد</a>
+        <a class="btn btn-ghost btn-sm" href="#/forum" style="margin-inline-start:6px">المنتدى</a>` :
+        `<div class="crumb">إنشاء حساب</div>
+        <h3 style="margin:8px 0">كمّل من أي جهاز</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:12px">الحسابات بتفتح الليدربورد والمنتدى والشهادة الموثقة. محتاجة السيرفر — لو مش متاح، كل حاجة شغالة محليًا زي دلوقتي.</p>
+        <label class="field"><span>الاسم</span><input id="accName" value="${esc(S.name)}" maxlength="40"></label>
+        <label class="field"><span>رقم الموبايل</span><input id="accPhone" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11"></label>
+        <label class="field"><span>كلمة السر (8 حروف على الأقل)</span><input id="accPass" type="password"></label>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" id="doSignup">إنشاء حساب</button>
+          <button class="btn btn-ghost btn-sm" id="doLogin">عندي حساب</button>
+        </div>
+        <div id="accMsg" style="margin-top:10px;font-size:13px"></div>`}
+    </div>
+  </div>` + footer();
+
+  if ($('#editName')) $('#editName').onclick = () => askName(() => renderAccount());
+  if ($('#logoutBtn')) $('#logoutBtn').onclick = async () => { await Data.logout(); toast('خرجت من الحساب', 'ok'); renderAccount(); };
+  const msg = (t, bad) => { const m = $('#accMsg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--red)' : 'var(--green)'; } };
+  const creds = () => ({ name: ($('#accName').value || '').trim(), phone: ($('#accPhone').value || '').trim(), password: $('#accPass').value || '' });
+  if ($('#doSignup')) $('#doSignup').onclick = async () => {
+    const c = creds();
+    if (!Data.apiBase()) return msg('السيرفر لسه مش متوصل. تقدّمك محفوظ على الجهاز ومش هيتأثر.', true);
+    try { await Data.signup(c.name, c.phone, c.password); toast('اتعمل الحساب ✓', 'ok'); renderAccount(); }
+    catch (e) { msg(e.message, true); }
+  };
+  if ($('#doLogin')) $('#doLogin').onclick = async () => {
+    const c = creds();
+    if (!Data.apiBase()) return msg('السيرفر لسه مش متوصل.', true);
+    try { await Data.login(c.phone, c.password); toast('دخلت ✓', 'ok'); renderAccount(); }
+    catch (e) { msg(e.message, true); }
+  };
+}
+
+/* ---------- leaderboard ---------- */
+async function renderLeaderboard() {
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>الليدربورد</h2>
+    <p>ترتيب حقيقي من بيانات الطلاب المسجلين — مفيش أرقام مزيفة.</p></div></div>
+    <div id="lbBox" class="card"><span class="loader"></span> بجيب البيانات…</div>` + footer();
+  const box = $('#lbBox');
+  if (!Data.online()) {
+    box.innerHTML = `<div style="text-align:center;padding:20px">
+      <div style="font-size:34px">📊</div>
+      <h3 style="margin:8px 0">الليدربورد بيتفعل مع الحسابات</h3>
+      <p style="color:var(--muted);font-size:13.5px;max-width:460px;margin:0 auto 14px">دلوقتي تقدّمك على جهازك بس. لما تسجل حساب، نقاطك بتظهر هنا مع باقي الطلاب.</p>
+      <a class="btn btn-primary btn-sm" href="#/account">اعمل حساب</a></div>`;
+    return;
+  }
+  try {
+    const rows = await Data.leaderboard();
+    if (!rows.length) { box.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px">مفيش طلاب عندهم نقاط لسه — كن أول واحد.</p>'; return; }
+    box.innerHTML = `<div class="grid" style="gap:8px">${rows.map((r, i) => `<div class="path-item" style="grid-template-columns:52px 1fr auto;padding:12px 16px">
+      <div class="path-num">${i + 1}</div><div><h4>${esc(r.name)}</h4></div><div class="crumb">${r.xp} XP · ${r.streak}🔥</div></div>`).join('')}</div>`;
+  } catch (e) { box.innerHTML = `<p style="color:var(--red)">مش قادر أجيب البيانات: ${esc(e.message)}</p>`; }
+}
+
+/* ---------- forum ---------- */
+async function renderForum() {
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>المنتدى</h2>
+    <p>اسأل، جاوب، وشارك اللي بتتعلمه.</p></div></div>
+    ${Data.online() ? `<div class="card" style="margin-bottom:14px"><textarea id="postBody" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:14px" placeholder="اكتب سؤالك أو مشاركتك…"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary btn-sm" id="postBtn">انشر</button></div></div>` : ''}
+    <div id="forumBox" class="card"><span class="loader"></span> بجيب المشاركات…</div>` + footer();
+  const box = $('#forumBox');
+  if (!Data.online()) {
+    box.innerHTML = `<div style="text-align:center;padding:20px"><div style="font-size:34px">💬</div>
+      <h3 style="margin:8px 0">المنتدى بيتفعل مع الحسابات</h3>
+      <p style="color:var(--muted);font-size:13.5px;max-width:460px;margin:0 auto 14px">المنتدى محتاج سيرفر عشان الناس تشوف مشاركات بعض. لحد ما يتوصل، اسأل المدرّس الذكي في صفحة «المدرّس».</p>
+      <a class="btn btn-primary btn-sm" href="#/account">اعمل حساب</a></div>`;
+    return;
+  }
+  const draw = async () => {
+    try {
+      const posts = await Data.forum();
+      box.innerHTML = posts.length ? posts.map((p) => `<div style="padding:12px 0;border-bottom:1px solid var(--line)">
+        <div class="crumb">${esc(p.name)} · ${new Date(p.created_at).toLocaleString('ar-EG')}</div>
+        <p style="margin:6px 0 0;font-size:14px">${esc(p.body)}</p></div>`).join('') :
+        '<p style="text-align:center;color:var(--muted);padding:18px">مفيش مشاركات لسه — ابدأ انت.</p>';
+    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+  };
+  await draw();
+  if ($('#postBtn')) $('#postBtn').onclick = async () => {
+    const body = ($('#postBody').value || '').trim();
+    if (body.length < 2) return toast('اكتب حاجة الأول', 'err');
+    try { await Data.postForum(body); $('#postBody').value = ''; toast('اتنشر ✓', 'ok'); draw(); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}

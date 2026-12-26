@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAHMOUD CODE — ابدأ من الصفر.. واصنع مستقبلك بالكود</title>
+<meta name="description" content="منصة عربية لتعلّم البرمجة من الصفر للاحتراف: HTML و CSS و JavaScript و Python والباك اند وقواعد البيانات و Git، بمحرر كود داخل الصفحة يصحح إجابتك فورًا.">
+<meta name="theme-color" content="#07070d">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="bg-layer" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-lines"></div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark">&lt;/&gt;</span>
+    <span class="brand-text">MAHMOUD<em>CODE</em></span>
+  </a>
+  <nav class="mainnav" id="mainnav">
+    <a href="#/" data-nav="home">الرئيسية</a>
+    <a href="#/roadmap" data-nav="roadmap">المسارات</a>
+    <a href="#/playground" data-nav="playground">Playground</a>
+    <a href="#/challenges" data-nav="challenges">تحديات</a>
+    <a href="#/mentor" data-nav="mentor">المدرّس</a>
+    <a href="#/leaderboard" data-nav="leaderboard">الليدربورد</a>
+    <a href="#/forum" data-nav="forum">المنتدى</a>
+    <a href="#/exam" data-nav="exam">الاختبار</a>
+    <a href="#/certificate" data-nav="certificate">شهادتي</a>
+  </nav>
+  <div class="topstats" id="topstats">
+    <button class="chip chip-xp" id="chipXp" title="نقاط الخبرة"><span class="ico">⚡</span><b id="xpVal">0</b><span class="lbl">XP</span></button>
+    <button class="chip chip-streak" id="chipStreak" title="ستريك الأيام"><span class="ico">🔥</span><b id="streakVal">0</b></button>
+    <button class="chip chip-user" id="chipUser" title="اسمك"><span class="ico">👤</span><b id="userVal">ضيف</b></button>
+  </div>
+  <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+</header>
+
+<main id="app" class="app"></main>
+
+<div class="modal-root" id="modalRoot" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-x" data-close="1" aria-label="إغلاق">✕</button>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="xp-burst" id="xpBurst" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/html/html.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript/js.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python/py.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/close/close.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/match/match.min.js"></script>
+<script src="data.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="data.js"></script>
+<script src="l1.js"></script>
+<script src="l2.js"></script>
+<script src="l3.js"></script>
+<script src="l4.js"></script>
+<script src="app2.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

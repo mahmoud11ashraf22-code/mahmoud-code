@@ -1,0 +1,11 @@
+{
+  "name": "MAHMOUD CODE — تعلّم البرمجة من الصفر للاحتراف",
+  "short_name": "MAHMOUD CODE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07070d",
+  "theme_color": "#07070d",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{"src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
