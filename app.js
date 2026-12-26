@@ -228,8 +228,8 @@ function renderHome() {
       <a class="track" href="#/debug"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">🐞</div><div><h4>مختبر الأخطاء</h4><div class="sub">تصليح أكواد</div></div></div><p class="desc">كود مكسور ومهمتك تصلّحه.</p></a>
       <a class="track" href="#/review"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2563EB,#6C2BD9)">👀</div><div><h4>مراجعة الكود</h4><div class="sub">Code Review</div></div></div><p class="desc">اكتشف المشاكل في أكواد حقيقية.</p></a>
       <a class="track" href="#/interview"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2ee6a8,#2563EB)">💼</div><div><h4>محاكاة مقابلات</h4><div class="sub">مقابلات عمل</div></div></div><p class="desc">أسئلة مقابلات بإجابات نموذجية.</p></a>
-      <a class="track" href="#/gallery"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#FACC15,#ff3ea5)">🖼</div><div><h4>المعرض</h4><div class="sub">Gallery</div></div></div><p class="desc">أعمال الطلاب — كود بيشتغل.</p></a>
-      <a class="track" href="#/focus"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#6C2BD9,#2ee6a8)">⏱</div><div><h4>جلسة تركيز</h4><div class="sub">Pomodoro</div></div></div><p class="desc">25 دقيقة تركيز بتتسجل على حسابك.</p></a>
+      <a class="track" href="#/gallery"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#FACC15,#ff3ea5)">🖼</div><div><h4>المعرض</h4><div class="sub">أعمال الطلاب</div></div></div><p class="desc">أعمال الطلاب — كود بيشتغل.</p></a>
+      <a class="track" href="#/focus"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#6C2BD9,#2ee6a8)">⏱</div><div><h4>جلسة تركيز</h4><div class="sub">25 دقيقة تركيز</div></div></div><p class="desc">25 دقيقة تركيز بتتسجل على حسابك.</p></a>
       <a class="track" href="#/battles"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">⚔</div><div><h4>تحديات 1 ضد 1</h4><div class="sub">مبارزات</div></div></div><p class="desc">نفس التحدي، أول واحد ينجح ياخد النقاط.</p></a>
     </div>
   </section>
@@ -991,7 +991,7 @@ function renderPlayground() {
       <textarea id="pgJs" class="pg-ta hidden" data-lang="js"></textarea>
     </div>
     <div class="pg-preview">
-      <div class="editor-top"><div class="dots"><i></i><i></i><i></i></div><span class="file-name">preview</span></div>
+      <div class="editor-top"><div class="dots"><i></i><i></i><i></i></div><span class="file-name">الناتج</span></div>
       <iframe id="pgFrame" class="pg-frame" sandbox="allow-scripts allow-modals" title="playground"></iframe>
       <div class="console" id="pgConsole" style="height:110px"></div>
     </div>

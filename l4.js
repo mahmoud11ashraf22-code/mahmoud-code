@@ -260,7 +260,7 @@ window.CURRICULUM.push({
 });
 
 window.CURRICULUM.push({
-  id: 'fullstack', title: 'Full Stack', subtitle: 'اربط الواجهة بالباك اند', ico: '🧩', color: '#2ee6a8',
+  id: 'fullstack', title: 'فول ستاك', subtitle: 'اربط الواجهة بالباك اند', ico: '🧩', color: '#2ee6a8',
   desc: 'الجزء اللي بيخلي المشروع «تطبيق»: الواجهة بتكلم الـ API، وبتتعامل مع التحميل والأخطاء والحالة.',
   lessons: [
     {
@@ -319,7 +319,7 @@ window.CURRICULUM.push({
 
 ;
 window.CURRICULUM.push({
-  id: 'projects', title: 'مشاريع عملية', subtitle: 'Projects Lab', ico: '🛠️', color: '#ff3ea5',
+  id: 'projects', title: 'مشاريع عملية', subtitle: 'مختبر المشاريع', ico: '🛠️', color: '#ff3ea5',
   desc: 'مشاريع حقيقية بتبنيها بنفسك من غير كوبي، وكل مشروع بيتقيّم على الناتج. دي الحاجة اللي بتحطها في الـ CV.',
   lessons: [
     {
