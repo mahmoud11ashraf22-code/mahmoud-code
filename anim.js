@@ -196,7 +196,7 @@
     const nav = document.getElementById('mainnav');
     if (nav && !nav.querySelector('[data-nav="anim"]')) {
       const a = document.createElement('a');
-      a.href = '#/anim'; a.dataset.nav = 'anim'; a.textContent = 'حركة الخوارزميات';
+      a.href = '#/anim'; a.dataset.nav = 'anim'; a.textContent = 'الخوارزميات';
       nav.insertBefore(a, nav.querySelector('[data-nav="pricing"]'));
     }
     handle();
