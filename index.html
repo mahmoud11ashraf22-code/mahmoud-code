@@ -2,25 +2,26 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script src="data.js?v=my51ty5m"></script>
-<script src="l1.js?v=my51ty5m"></script>
-<script src="l2.js?v=my51ty5m"></script>
-<script src="l3.js?v=my51ty5m"></script>
-<script src="l7.js?v=my51ty5m"></script>
-<script src="l5.js?v=my51ty5m"></script>
-<script src="l8.js?v=my51ty5m"></script>
-<script src="l9.js?v=my51ty5m"></script>
-<script src="app2.js?v=my51ty5m"></script>
-<script src="cat2.js?v=my51ty5m"></script>
-<script src="app.js?v=my51ty5m"></script>
-<script src="capstone.js?v=my51ty5m"></script>
-<script src="trace.js?v=my51ty5m"></script>
-<script src="glossary.js?v=my51ty5m"></script>
-<script src="explain.js?v=my51ty5m"></script>
-<script src="anim.js?v=my51ty5m"></script>
-<script src="audio.js?v=my51ty5m"></script>
-<script src="pay.js?v=my51ty5m"></script>
-<script src="tools.js?v=my51ty5m"></script>
+<script src="data.js?v=my51xj23"></script>
+<script src="l1.js?v=my51xj23"></script>
+<script src="l2.js?v=my51xj23"></script>
+<script src="l3.js?v=my51xj23"></script>
+<script src="l7.js?v=my51xj23"></script>
+<script src="l5.js?v=my51xj23"></script>
+<script src="l8.js?v=my51xj23"></script>
+<script src="l9.js?v=my51xj23"></script>
+<script src="app2.js?v=my51xj23"></script>
+<script src="cat2.js?v=my51xj23"></script>
+<script src="app.js?v=my51xj23"></script>
+<script src="capstone.js?v=my51xj23"></script>
+<script src="trace.js?v=my51xj23"></script>
+<script src="glossary.js?v=my51xj23"></script>
+<script src="explain.js?v=my51xj23"></script>
+<script src="anim.js?v=my51xj23"></script>
+<script src="video.js?v=my51xj23"></script>
+<script src="audio.js?v=my51xj23"></script>
+<script src="pay.js?v=my51xj23"></script>
+<script src="tools.js?v=my51xj23"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MAHMOUD CODE — ابدأ من الصفر.. واصنع مستقبلك بالكود</title>
 <meta name="description" content="منصة عربية لتعلّم البرمجة من الصفر للاحتراف: HTML و CSS و JavaScript و Python والباك اند وقواعد البيانات و Git، بمحرر كود داخل الصفحة يصحح إجابتك فورًا.">
@@ -31,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="app.css?v=my51ty5m">
+<link rel="stylesheet" href="app.css?v=my51xj23">
 <style>
 /* zero-confusion trace panel */
 .trace-code{background:#0a0a14;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:12.5px;direction:ltr;text-align:left;max-height:320px;overflow:auto}
@@ -69,6 +70,29 @@
 .pr-name{flex:1;font-size:13.5px}
 .pr-name span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .pr-price{font-weight:800;font-size:14px;color:#c9b8ff;white-space:nowrap}
+/* smart video tutor */
+.tutor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tutor-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.tutor-stage{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:260px}
+.tutor-code{background:#0a0a14;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tc-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.tutor-code pre{margin:0;padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.9;direction:ltr;text-align:left;color:#d8d3f5;white-space:pre-wrap;min-height:210px}
+.tk-kw{color:#c792ea}.tk-str{color:#a5e075}.tk-num{color:#f7a15c}.tk-cm{color:#6b6b8a}
+.tu-caret{display:inline-block;width:8px;height:15px;background:#a78bfa;vertical-align:-2px;animation:tuc 1s steps(1) infinite}
+@keyframes tuc{50%{opacity:0}}
+.tutor-text{background:linear-gradient(160deg,#141026,#0c0a16);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:17px;line-height:2.1}
+.tu-w{color:#6f6a8a;transition:color .15s}
+.tu-w.on{color:#f4f1ff}
+.tutor-ctrl{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tutor-ctrl input[type=range]{flex:1;min-width:120px}
+.tu-meta{font-size:12px;color:var(--muted);white-space:nowrap}
+.tutor-end{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.tutor-end ul{margin:8px 0 14px;padding-inline-start:18px;color:var(--muted);font-size:13.5px;line-height:1.9}
+.tu-quiz b{font-size:14px}
+.tu-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tu-ans{margin-top:8px;font-size:13px}
+.tu-ans .ok{color:#4ade80}.tu-ans .no{color:#fbbf24}
+@media(max-width:900px){.tutor-stage{grid-template-columns:1fr}.tutor-text{font-size:16px}}
 /* mobile menu must sit above hero content */
 @media(max-width:900px){.mainnav{z-index:60;background:#0c0c16}}
 </style>
