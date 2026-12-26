@@ -243,9 +243,15 @@
         const j = await r.json().catch(() => ({}));
         return { locked: true, track: (j && j.error && j.error.track_id) || trackOf(id) };
       }
-      if (r.ok) return { locked: false };
+      if (r.ok) { const j = await r.json().catch(() => null); return { locked: false, content: j && j.content }; }
     } catch (e) { /* offline: keep the page working from local data */ }
     return { locked: false };
+  }
+  function injectContent(html) {
+    const prose = document.getElementById('lessonProse');
+    if (!prose || !html) return;
+    const callout = prose.querySelector('.callout');
+    prose.innerHTML = html + (callout ? callout.outerHTML : '');
   }
   function trackOf(id) {
     const t = (window.CURRICULUM || []).filter(function (x) {
@@ -267,7 +273,9 @@
       if (window.isLessonLocked(trackOf(arg), arg)) { lockScreen(trackOf(arg)); return; }
       gateLesson(arg).then(function (g) {
         const cur = (location.hash || '').match(/lesson\/([a-z0-9-]+)/i);
-        if (g.locked && cur && cur[1].toLowerCase() === arg) lockScreen(g.track);
+        if (!cur || cur[1].toLowerCase() !== arg) return;
+        if (g.locked) { lockScreen(g.track); return; }
+        if (g.content) injectContent(g.content);
       });
     }
   }
