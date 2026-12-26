@@ -175,3 +175,24 @@ window.EXPLAIN5 = [
     tech: 'المقابلة بتقيس التفكير والتواصل: تسمع السؤال، تسأل توضيح، تفكر بصوت عالي، وتختبر الحل.',
     mistake: 'غلطة شائعة: تجاوب على طول من غير ما تسأل عن المدخلات وحالات الحدود.' } },
 ];
+
+window.LESSON_CONCEPTS = {
+  'js-02': ['loop', 'variable'],
+  'js-03': ['condition'],
+  'js-05': ['function'],
+  'js-07': ['array'],
+  'js-09': ['object'],
+  'js-11': ['event', 'dom'],
+  'py-02': ['variable', 'condition'],
+  'py-04': ['loop', 'function'],
+  'css-03': ['css-box'],
+  'css-05': ['flex'],
+  'alg-02': ['complexity'],
+  'alg-03': ['search'],
+  'alg-04': ['sort'],
+  'cpp-04': ['pointer'],
+  'react-02': ['component', 'state'],
+  'backend-02': ['api'],
+  'databases-02': ['database'],
+  'git-02': ['git']
+};
