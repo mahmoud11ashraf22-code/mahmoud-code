@@ -231,7 +231,7 @@
 
 
   /* ---------- review sheet ---------- */
-  function strip(html) { return String(html || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+  function strip(html) { return String(html || '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim(); }
   function sheetText(track) {
     const lines = [];
     lines.push('# ' + track.title + ' — شيت مراجعة');
