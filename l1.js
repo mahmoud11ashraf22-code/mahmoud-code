@@ -7,13 +7,7 @@ window.CURRICULUM.push({
     {
       id: 'fun-01', title: 'الخوارزمية: من المشكلة للخطوات', minutes: 6, mode: 'js',
       goal: 'تحوّل مشكلة مكتوبة لكلام عادي لخطوات ينفذها الكمبيوتر.',
-      blocks: [
-        { p: '<b>الخوارزمية</b> هي سلسلة خطوات محددة وواضحة بتحل مشكلة. الكمبيوتر مش بيفهم «احسب المتوسط» — محتاج الخطوات بالترتيب.' },
-        { p: 'مثال: عايز تحسب متوسط درجتين. الخطوات:' },
-        { list: ['اقرا الدرجة الأولى.', 'اقرا الدرجة التانية.', 'اجمعهم.', 'اقسم المجموع على 2.', 'اطلع الناتج.'] },
-        { code: 'function average(a, b) {\n  const sum = a + b;\n  return sum / 2;\n}' },
-        { note: 'كل خطوة لازم تكون <b>واضحة</b> و<b>قابلة للتنفيذ</b> وملهاش أكتر من معنى. «حسّن الدرجة» مش خطوة.' }
-      ],
+      blocks: [],
       task: 'اكتب دالة <code>average3(a, b, c)</code> بترجع متوسط 3 درجات.',
       starter: 'function average3(a, b, c) {\n\n}\n',
       solution: 'function average3(a, b, c) {\n  const sum = a + b + c;\n  return sum / 3;\n}\nconsole.log(average3(60, 70, 80));',
@@ -26,12 +20,7 @@ window.CURRICULUM.push({
     {
       id: 'fun-02', title: 'المتغيرات: ذاكرة البرنامج', minutes: 6, mode: 'js',
       goal: 'تعرف إمتى تحتاج متغير وإزاي تسميه.',
-      blocks: [
-        { p: 'المتغير مكان في الذاكرة ليه اسم. الاسم الكويس بيشرح نفسه:' },
-        { code: 'const price = 250;\nconst quantity = 3;\nconst total = price * quantity;' },
-        { list: ['اسم واضح: <code>total</code> مش <code>x</code>.', 'camelCase للاسم المركب: <code>finalPrice</code>.', 'متغير واحد لغرض واحد — ما تعيدش استخدامه لأكتر من معنى.'] },
-        { tip: 'لو محتاج تكتب تعليق يشرح المتغير، يبقى الاسم مش واضح كفاية.' }
-      ],
+      blocks: [],
       task: 'عندك سعر المنتج 250 وعدد القطع 3. احسب <code>subtotal</code>، وبعدين <code>total</code> بعد ضريبة 14% (اضرب في 1.14).',
       starter: 'const price = 250;\nconst quantity = 3;\n\n',
       solution: 'const price = 250;\nconst quantity = 3;\nconst subtotal = price * quantity;\nconst total = subtotal * 1.14;',
@@ -44,12 +33,7 @@ window.CURRICULUM.push({
     {
       id: 'fun-03', title: 'القرارات: if بالتفكير', minutes: 7, mode: 'js',
       goal: 'تكتب كل الاحتمالات قبل ما تكتب كود.',
-      blocks: [
-        { p: 'قبل ما تكتب <code>if</code>، اسأل: إيه كل الحالات الممكنة؟' },
-        { code: '// الحالات: أقل من 0 / من 0 لـ 49 / 50 لـ 100 / أكبر من 100\nfunction checkScore(s) {\n  if (s < 0 || s > 100) return "غير صحيح";\n  if (s >= 50) return "ناجح";\n  return "راسب";\n}' },
-        { list: ['ابدأ بالحالات الشاذة (قيم غلط) الأول.', 'كل حالة لازم تكون ليها إجابة واحدة واضحة.', 'الحالة الافتراضية (else / return الأخير) لازم تكون منطقية.'] },
-        { warn: 'أشهر خطأ: تنسى الحالة اللي القيمة فيها غلط (سالب، فاضي، null) فينهار البرنامج.' }
-      ],
+      blocks: [],
       task: 'اكتب <code>checkAge(age)</code>: "غير صحيح" لو السن أقل من 0 أو أكبر من 120، "طفل" أقل من 13، "مراهق" أقل من 20، "بالغ" غير كده.',
       starter: 'function checkAge(age) {\n\n}\n',
       solution: 'function checkAge(age) {\n  if (age < 0 || age > 120) return "غير صحيح";\n  if (age < 13) return "طفل";\n  if (age < 20) return "مراهق";\n  return "بالغ";\n}',
@@ -64,12 +48,7 @@ window.CURRICULUM.push({
     {
       id: 'fun-04', title: 'التكرار: أتمتة الشغل المتكرر', minutes: 7, mode: 'js',
       goal: 'تلاقي النمط المتكرر وتحوّله حلقة.',
-      blocks: [
-        { p: 'لو كتبت نفس السطر 5 مرات بأرقام مختلفة، ده نمط — يتحول لحلقة:' },
-        { code: '// بدل ده\nconsole.log(1 * 2);\nconsole.log(2 * 2);\nconsole.log(3 * 2);\n\n// اكتب ده\nfor (let i = 1; i <= 3; i++) {\n  console.log(i * 2);\n}' },
-        { list: ['حدد المتغير اللي بيتغير (i).', 'حدد من فين لفين.', 'حدد اللي بيتكرر (جسم الحلقة).'] },
-        { note: 'قاعدة: لو نسخت سطر كود مرتين وعدّلت رقم، اسأل نفسك: ينفع حلقة؟' }
-      ],
+      blocks: [],
       task: 'اكتب دالة <code>table(n)</code> بترجع مصفوفة فيها جدول ضرب الرقم n من 1 لـ 5 (مثال: table(3) = [3,6,9,12,15]).',
       starter: 'function table(n) {\n\n}\n',
       solution: 'function table(n) {\n  const out = [];\n  for (let i = 1; i <= 5; i++) {\n    out.push(n * i);\n  }\n  return out;\n}',
@@ -82,12 +61,7 @@ window.CURRICULUM.push({
     {
       id: 'fun-05', title: 'تفكيك المشكلة', minutes: 8, mode: 'js',
       goal: 'تقسم مشكلة كبيرة لدوال صغيرة.',
-      blocks: [
-        { p: 'المشكلة الكبيرة بتتحل لما تتقسم. مثال: حساب فاتورة فيها خصم وضريبة:' },
-        { code: 'function subtotal(items) { /* ... */ }\nfunction discount(amount, percent) { /* ... */ }\nfunction withTax(amount) { /* ... */ }\nfunction invoice(items, percent) {\n  const s = subtotal(items);\n  const d = discount(s, percent);\n  return withTax(d);\n}' },
-        { list: ['كل دالة بتعمل حاجة واحدة.', 'الدالة الكبيرة بتجمّع الصغار.', 'لو الدالة بقت طويلة، فيها حاجة تتفصل.'] },
-        { tip: 'ده اسمه <b>Divide and Conquer</b> — وهو أساس أي كود محترف.' }
-      ],
+      blocks: [],
       task: 'كمّل الدوال: subtotal (مجموع الأسعار)، discount (يخصم نسبة %)، withTax (يضيف 14%).',
       starter: 'function subtotal(items) {\n\n}\nfunction discount(amount, percent) {\n\n}\nfunction withTax(amount) {\n\n}\n',
       solution: 'function subtotal(items) {\n  return items.reduce((s, x) => s + x, 0);\n}\nfunction discount(amount, percent) {\n  return amount - (amount * percent / 100);\n}\nfunction withTax(amount) {\n  return amount * 1.14;\n}',
@@ -101,13 +75,7 @@ window.CURRICULUM.push({
     {
       id: 'fun-06', title: 'تصحيح الأخطاء', minutes: 8, mode: 'js',
       goal: 'تلاقي الغلطة في كود مكتوب وتصلّحها.',
-      blocks: [
-        { p: 'الكود ده المفروض يجمع أرقام ويطلع المتوسط، بس فيه غلط:' },
-        { code: 'function avg(nums) {\n  let sum = 0;\n  for (let i = 0; i <= nums.length; i++) {  // ← الغلط هنا\n    sum += nums[i];\n  }\n  return sum / nums.length;\n}' },
-        { p: 'المشكلة: <code>i &lt;= nums.length</code> بيعدي آخر عنصر (اللي مش موجود) فبيجمع <code>undefined</code> والناتج يبقى NaN.' },
-        { list: ['اقرا رسالة الخطأ الأول — بتقول السطر.', 'اطبع القيم بـ console.log قبل الغلط.', 'اختبر بأصغر مثال ممكن (مصفوفة عنصرين).'] },
-        { note: 'التصحيح مش موهبة — ده عملية: خمّن، اختبر، ضيّق، صلّح.' }
-      ],
+      blocks: [],
       task: 'صلّح دالة <code>avg</code> اللي في المحرر عشان ترجع المتوسط صح.',
       starter: 'function avg(nums) {\n  let sum = 0;\n  for (let i = 0; i <= nums.length; i++) {\n    sum += nums[i];\n  }\n  return sum / nums.length;\n}\n\nconsole.log(avg([10, 20, 30]));',
       solution: 'function avg(nums) {\n  let sum = 0;\n  for (let i = 0; i < nums.length; i++) {\n    sum += nums[i];\n  }\n  return sum / nums.length;\n}\n\nconsole.log(avg([10, 20, 30]));',
@@ -127,12 +95,7 @@ window.CURRICULUM.push({
     {
       id: 'git-01', title: 'git init و status', minutes: 6, mode: 'shell',
       goal: 'تنشئ مستودع وتعرف حالة الملفات.',
-      blocks: [
-        { p: '<b>Git</b> بيحفظ نسخ من مشروعك. أول خطوة: تحوّل المجلد لمستودع.' },
-        { code: 'git init\ngit status' },
-        { list: ['<code>git init</code> بينشئ مجلد مخفي <code>.git</code> فيه تاريخ المشروع.', '<code>git status</code> بيقولك إيه المتغير واللي مستعد للكوميت.', 'المحرر هنا محاكي — بيفهم أوامر Git الأساسية ويرد زي الطرفية.'] },
-        { note: 'من هنا ورايح، أي تعديل في ملفات المشروع هيتسجل في الـ status.' }
-      ],
+      blocks: [],
       task: 'نشّئ مستودع جديد وشوف حالته.',
       starter: '# اكتب الأوامر هنا\n',
       solution: 'git init\ngit status',
@@ -145,12 +108,7 @@ window.CURRICULUM.push({
     {
       id: 'git-02', title: 'add و commit', minutes: 8, mode: 'shell',
       goal: 'تحفظ تغييراتك في كوميت.',
-      blocks: [
-        { p: 'دورة الشغل في Git:' },
-        { code: 'git add .\ngit commit -m "أول نسخة من الصفحة"' },
-        { list: ['<code>git add .</code> بيجهّز كل التغييرات (staging).', '<code>git commit -m "..."</code> بيحفظهم كنسخة ليهم رسالة.', 'الرسالة بتوصف <b>ليه</b> عملت التغيير، مش إيه هو.'] },
-        { tip: 'كوميت صغير وواضح كل ما تخلص حاجة — مش كوميت واحد ضخم آخر اليوم.' }
-      ],
+      blocks: [],
       task: 'جهّز الملفات واعمل كوميت رسالته «أول نسخة».',
       starter: '# اكتب الأوامر هنا\n',
       solution: 'git init\ngit add .\ngit commit -m "أول نسخة"',
@@ -163,12 +121,7 @@ window.CURRICULUM.push({
     {
       id: 'git-03', title: 'الفروع (branches)', minutes: 8, mode: 'shell',
       goal: 'تشتغل على نسخة تجريبية من غير ما تلمس الأصل.',
-      blocks: [
-        { p: 'الفرع نسخة من مشروعك بتقدر تجرب فيها بأمان:' },
-        { code: 'git checkout -b feature-login\ngit branch' },
-        { list: ['<code>checkout -b</code> ينشئ فرع وينقلك له.', '<code>git branch</code> يعرض الفروع.', 'بعد ما تخلص، بترجع للفرع الأساسي وتعمل merge.'] },
-        { note: 'ده اللي بيخلي فريق كامل يشتغل على نفس المشروع من غير ما يدوسوا على شغل بعض.' }
-      ],
+      blocks: [],
       task: 'اعمل فرع اسمه feature-login وشوف قائمة الفروع.',
       starter: '# اكتب الأوامر هنا\n',
       solution: 'git init\ngit checkout -b feature-login\ngit branch',
@@ -181,12 +134,7 @@ window.CURRICULUM.push({
     {
       id: 'git-04', title: 'remote و push', minutes: 7, mode: 'shell',
       goal: 'ترفع شغلك على GitHub.',
-      blocks: [
-        { p: 'GitHub مكان المشروع على الإنترنت:' },
-        { code: 'git remote add origin https://github.com/user/repo.git\ngit push -u origin main' },
-        { list: ['<code>remote add</code> بيربط مشروعك بالمستودع الأونلاين.', '<code>push</code> بيرفع الكوميتات.', 'بعد كده أي حد يقدر يشوف مشروعك — وده أول خطوة في السي في بتاعك.'] },
-        { tip: 'مشروع حقيقي على GitHub أهم من 10 شهادات.' }
-      ],
+      blocks: [],
       task: 'اربط المستودع بـ GitHub وارفع الفرع main.',
       starter: '# اكتب الأوامر هنا\n',
       solution: 'git init\ngit remote add origin https://github.com/you/project.git\ngit push -u origin main',
