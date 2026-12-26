@@ -407,7 +407,7 @@ function initEditor(L, mode, file) {
   const start = saved != null ? saved : (L.starter || '');
   const ta = $('#editor');
   ta.value = start;
-  const cmMode = mode === 'html' ? 'htmlmixed' : mode === 'js' ? 'javascript' : mode === 'python' ? 'python' : null;
+  const cmMode = mode === 'html' ? 'htmlmixed' : mode === 'js' ? 'javascript' : mode === 'python' ? 'python' : mode === 'cpp' ? 'clike' : null;
   if (window.CodeMirror) {
     CM = CodeMirror.fromTextArea(ta, {
       mode: cmMode, lineNumbers: true, theme: 'default', lineWrapping: true,
@@ -680,6 +680,16 @@ async function doRun(L, mode) {
       r.logs.forEach((l) => outLine(l));
       if (r.fatal) outLine('✕ ' + r.fatal, 'err');
       if (!r.logs.length && !r.fatal) outLine('(مفيش طباعة — استخدم print عشان تشوف ناتج)', 'muted');
+    } else if (mode === 'cpp' || mode === 'text') {
+      results = (L.checks || []).map((c) => {
+        const missing = (c.must || []).filter((pat) => !new RegExp(pat, 'm').test(code));
+        const banned = (c.not || []).filter((pat) => new RegExp(pat, 'm').test(code));
+        const ok = missing.length === 0 && banned.length === 0;
+        return {
+          label: c.label, ok,
+          msg: ok ? '' : (missing.length ? 'ناقص في كودك: ' + missing.join(' / ') : 'شيل من كودك: ' + banned.join(' / '))
+        };
+      });
     } else if (mode === 'sql') {
       clearConsole();
       const r = runSQL(code);

@@ -10,11 +10,11 @@ window.TRACK_CATALOG = [
   { id: 'databases', n: 8, level: 'متقدم', title: 'قواعد البيانات', ico: '🧮', desc: 'SQL وتصميم الجداول.' },
   { id: 'git', n: 9, level: 'مبتدئ', title: 'Git و GitHub', ico: '🌿', desc: 'حفظ الشغل والعمل الجماعي.' },
   { id: 'projects', n: 10, level: 'احترافي', title: 'مختبر المشاريع', ico: '🛠️', desc: 'مشاريع حقيقية بتقييم.' },
-  { id: 'cpp', n: 11, level: 'متقدم', title: 'C++', ico: '➕', desc: 'الأداء والأنظمة — قيد الإنشاء.' },
+  { id: 'cpp', n: 11, level: 'متقدم', title: 'C++', ico: '➕', desc: 'الأداء والأنظمة: المتغيرات، الدوال، vector، والمؤشرات.' },
   { id: 'fullstack', n: 12, level: 'احترافي', title: 'فول ستاك', ico: '🧩', desc: 'دورة البيانات وحالات الواجهة.' },
   { id: 'apis', n: 13, level: 'متقدم', title: 'APIs والتكامل', ico: '🔌', desc: 'fetch وأخطاء وتصميم endpoints.' },
   { id: 'security', n: 14, level: 'احترافي', title: 'الأمان السيبراني', ico: '🛡️', desc: 'الثغرات الأشهر وإزاي تسدها.' },
-  { id: 'ai', n: 15, level: 'احترافي', title: 'الذكاء الاصطناعي', ico: '🤖', desc: 'بناء تطبيقات AI — قيد الإنشاء.' },
+  { id: 'ai', n: 15, level: 'احترافي', title: 'الذكاء الاصطناعي', ico: '🤖', desc: 'ابنِ موديل من الصفر: خطأ، تدريب، تصنيف، وتقييم.' },
   { id: 'algorithms', n: 16, level: 'متقدم', title: 'الخوارزميات وهياكل البيانات', ico: '🧩', desc: 'التفكير الخوارزمي للمقابلات — قيد الإنشاء.' },
   { id: 'uiux', n: 17, level: 'متوسط', title: 'UI/UX', ico: '✏️', desc: 'تصميم تجربة المستخدم — قيد الإنشاء.' }
 ];

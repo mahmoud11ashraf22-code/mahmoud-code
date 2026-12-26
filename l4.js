@@ -96,6 +96,250 @@ window.CURRICULUM.push({
 
 ;
 window.CURRICULUM.push({
+  id: 'cpp', title: 'C++', subtitle: 'الأداء والأنظمة من تحت', ico: '➕', color: '#5b8cff',
+  desc: 'اللغة اللي الأنظمة ومحركات الألعاب مبنية بيها. هتتعلم الشكل الصحيح للكود، إدارة الذاكرة، وإزاي تكتب برنامج سريع من غير ما يقع.',
+  lessons: [
+    {
+      id: 'cpp-01', title: 'أول برنامج C++', minutes: 7, mode: 'cpp',
+      goal: 'تعرف هيكل أي برنامج C++ وتكتب أول واحد.',
+      blocks: [
+        { p: 'كل برنامج C++ بيبدأ من دالة اسمها <code>main</code>. الكمبيوتر بينفّذ اللي جواها بالترتيب.' },
+        { code: '#include <iostream>\n\nint main() {\n    std::cout << "أهلاً يا محمود" << std::endl;\n    return 0;\n}' },
+        { list: ['<code>#include &lt;iostream&gt;</code> بتجيب أدوات الطباعة (input/output stream).', '<code>std::cout</code> هو المخرج، و<code>&lt;&lt;</code> بتحط القيمة جواه.', '<code>return 0;</code> معناها البرنامج خلص بنجاح.'] },
+        { warn: 'نسيان <code>;</code> في آخر السطر أشهر خطأ في C++ — المترجم هيقف عند السطر ده.' }
+      ],
+      task: 'اكتب برنامج كامل يطبع <b>أهلاً يا محمود</b> باستخدام <code>std::cout</code>، وجوّه <code>main</code>، وبيرجع 0.',
+      starter: '// اكتب البرنامج كامل\n',
+      solution: '#include <iostream>\n\nint main() {\n    std::cout << "أهلاً يا محمود" << std::endl;\n    return 0;\n}',
+      hints: ['ابدأ بـ #include <iostream>', 'الدالة int main() { } وبعدين cout.'],
+      checks: [
+        { label: 'جبت مكتبة الإدخال والإخراج', must: ['#include\\s*<iostream>'] },
+        { label: 'في دالة main', must: ['int\\s+main\\s*\\('] },
+        { label: 'بتطبع بـ std::cout', must: ['std::cout|using\\s+namespace\\s+std'] },
+        { label: 'البرنامج بيرجع 0', must: ['return\\s+0\\s*;'] }
+      ]
+    },
+    {
+      id: 'cpp-02', title: 'المتغيرات والأنواع', minutes: 8, mode: 'cpp',
+      goal: 'تخزن قيم بأنواعها الصح في C++.',
+      blocks: [
+        { p: 'C++ لغة <b>ثابتة النوع</b>: كل متغير ليه نوع معروف وقت الترجمة ومش بيتغير.' },
+        { code: 'int age = 26;\ndouble price = 249.5;\nbool is_dev = true;\nstd::string name = "محمود";\nauto total = price * 2;  // double' },
+        { list: ['<code>int</code> رقم صحيح، <code>double</code> عشري، <code>bool</code> صح/غلط.', '<code>std::string</code> نص — محتاج <code>#include &lt;string&gt;</code>.', '<code>auto</code> بيستنتج النوع من القيمة (C++11).'] },
+        { tip: 'القسمة بين int و int بترمي الكسر: <code>7 / 2 = 3</code>. عايز كسر؟ اعمل واحد منهم double.' }
+      ],
+      task: 'اعمل متغيرات: <code>price</code> = 250.0 من نوع double، و<code>qty</code> = 3 من نوع int، و<code>total</code> = حاصل ضربهم باستخدام <code>auto</code>.',
+      starter: '#include <iostream>\n\nint main() {\n    // المتغيرات\n    return 0;\n}',
+      solution: '#include <iostream>\n\nint main() {\n    double price = 250.0;\n    int qty = 3;\n    auto total = price * qty;\n    std::cout << total << std::endl;\n    return 0;\n}',
+      hints: ['double price = 250.0;', 'auto total = price * qty;'],
+      checks: [
+        { label: 'price نوعه double', must: ['double\\s+price'] },
+        { label: 'qty نوعه int', must: ['int\\s+qty'] },
+        { label: 'total محسوب بـ auto', must: ['auto\\s+total\\s*=\\s*price\\s*\\*\\s*qty'] }
+      ]
+    },
+    {
+      id: 'cpp-03', title: 'الشروط والحلقات', minutes: 9, mode: 'cpp',
+      goal: 'تتحكم في مسار البرنامج وتلف على القيم.',
+      blocks: [
+        { p: 'نفس منطق أي لغة، بس بالشكل بتاع C++:' },
+        { code: 'if (score >= 90) {\n    std::cout << "ممتاز";\n} else if (score >= 75) {\n    std::cout << "جيد";\n} else {\n    std::cout << "محتاج تحسّن";\n}\n\nfor (int i = 1; i <= 5; i++) {\n    std::cout << i << " ";\n}' },
+        { list: ['<code>if / else if / else</code> للأقواس المعقوصة إجبارية لو أكتر من سطر.', '<code>for (بداية; شرط; خطوة)</code> للحلقات المعدودة.', '<code>while (شرط)</code> لما مش عارف عدد اللفات.'] },
+        { warn: 'حلقة من غير تحديث للعداد = حلقة لا نهائية، والبرنامج هيعلّق.' }
+      ],
+      task: 'اكتب حلقة <code>for</code> تطبع الأرقام من 1 لـ 5، وجوّه الحلقة شرط <code>if</code> يطبع «زوجي» لما الرقم يقبل القسمة على 2.',
+      starter: '#include <iostream>\n\nint main() {\n    // الحلقة\n    return 0;\n}',
+      solution: '#include <iostream>\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        std::cout << i;\n        if (i % 2 == 0) {\n            std::cout << " زوجي";\n        }\n        std::cout << std::endl;\n    }\n    return 0;\n}',
+      hints: ['for (int i = 1; i <= 5; i++)', 'if (i % 2 == 0)'],
+      checks: [
+        { label: 'في حلقة for من 1 لـ 5', must: ['for\\s*\\(\\s*int\\s+i\\s*=\\s*1\\s*;\\s*i\\s*<=\\s*5'] },
+        { label: 'في شرط للزوجي', must: ['i\\s*%\\s*2\\s*==\\s*0'] },
+        { label: 'الطباعة جوه الحلقة', must: ['std::cout'] }
+      ]
+    },
+    {
+      id: 'cpp-04', title: 'الدوال', minutes: 9, mode: 'cpp',
+      goal: 'تقسّم البرنامج لدوال بنوع رجوع واضح.',
+      blocks: [
+        { p: 'الدالة في C++ بتعلن نوع القيمة اللي بترجعها قبل اسمها:' },
+        { code: 'int add(int a, int b) {\n    return a + b;\n}\n\ndouble average(double a, double b) {\n    return (a + b) / 2;\n}\n\nvoid greet() {\n    std::cout << "أهلاً" << std::endl;\n}' },
+        { list: ['<code>int</code> قبل الاسم = الدالة بترجع رقم صحيح.', '<code>void</code> = مش بترجع حاجة.', 'لو الدالة معرّفة بعد <code>main</code>، لازم تعريف مسبق (prototype).'] },
+        { tip: 'الدالة اللي بتعمل حاجة واحدة بس أسهل في الاختبار والتعديل.' }
+      ],
+      task: 'اكتب دالة <code>int average3(int a, int b, int c)</code> بترجع المتوسط، ونداء ليها جوه <code>main</code> واطبع الناتج.',
+      starter: '#include <iostream>\n\n// الدالة هنا\n\nint main() {\n    return 0;\n}',
+      solution: '#include <iostream>\n\nint average3(int a, int b, int c) {\n    return (a + b + c) / 3;\n}\n\nint main() {\n    std::cout << average3(60, 70, 80) << std::endl;\n    return 0;\n}',
+      hints: ['int average3(int a, int b, int c) { return (a+b+c)/3; }', 'جوه main اطبع average3(60,70,80)'],
+      checks: [
+        { label: 'الدالة اسمها average3 وبترجع int', must: ['int\\s+average3\\s*\\(\\s*int\\s+a\\s*,\\s*int\\s+b\\s*,\\s*int\\s+c\\s*\\)'] },
+        { label: 'بترجع المتوسط', must: ['return\\s*\\(\\s*a\\s*\\+\\s*b\\s*\\+\\s*c\\s*\\)\\s*/\\s*3'] },
+        { label: 'بتنادي الدالة جوه main', must: ['average3\\s*\\(\\s*60'] }
+      ]
+    },
+    {
+      id: 'cpp-05', title: 'المصفوفات و vector', minutes: 9, mode: 'cpp',
+      goal: 'تحفظ مجموعة قيم وتلف عليها بأمان.',
+      blocks: [
+        { p: 'المصفوفة الثابتة حجمها معروف، أما <code>std::vector</code> بيكبر ويصغر في وقت التشغيل — وده اللي بتستخدمه في الشغل الحقيقي.' },
+        { code: '#include <vector>\n\nstd::vector<int> scores = {60, 70, 80};\nscores.push_back(90);\n\nint sum = 0;\nfor (int s : scores) {\n    sum += s;\n}\nstd::cout << sum << " من " << scores.size();' },
+        { list: ['<code>push_back</code> بتضيف في الآخر.', '<code>size()</code> عدد العناصر.', 'حلقة <code>for (int s : scores)</code> بتلف على كل عنصر.', 'الوصول بمؤشر: <code>scores[0]</code> — أول عنصر مؤشره 0.'] },
+        { warn: 'الوصول لمؤشر بره الحجم (مثلاً <code>scores[10]</code>) مش بيرمي خطأ — بيقرا ذاكرة عشوائية. استخدم <code>.at()</code> لو عايز حماية.' }
+      ],
+      task: 'اعمل <code>std::vector&lt;int&gt; nums = {5, 10, 15}</code>، ضيف عليها 20 بـ <code>push_back</code>، واطبع مجموعها باستخدام حلقة.',
+      starter: '#include <iostream>\n#include <vector>\n\nint main() {\n    return 0;\n}',
+      solution: '#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {5, 10, 15};\n    nums.push_back(20);\n    int sum = 0;\n    for (int n : nums) {\n        sum += n;\n    }\n    std::cout << sum << std::endl;\n    return 0;\n}',
+      hints: ['std::vector<int> nums = {5,10,15};', 'nums.push_back(20);'],
+      checks: [
+        { label: 'جبت مكتبة vector', must: ['#include\\s*<vector>'] },
+        { label: 'عرّفت vector<int> باسم nums', must: ['std::vector\\s*<\\s*int\\s*>\\s+nums'] },
+        { label: 'ضفت 20 بـ push_back', must: ['nums\\.push_back\\s*\\(\\s*20\\s*\\)'] },
+        { label: 'لفيت على العناصر بجمع', must: ['sum\\s*\\+=\\s*n'] }
+      ]
+    },
+    {
+      id: 'cpp-06', title: 'المؤشرات والمراجع', minutes: 10, mode: 'cpp',
+      goal: 'تفهم مكان القيمة في الذاكرة، وتعدّل متغير من جوه دالة.',
+      blocks: [
+        { p: 'المؤشر بيحمل <b>عنوان</b> متغير في الذاكرة. المرجع اسم تاني لنفس المتغير.' },
+        { code: 'int x = 10;\nint* p = &x;      // p فيه عنوان x\n*p = 20;          // غيّرنا x من خلال المؤشر\n\nvoid addOne(int& n) { n++; }  // مرجع: بيعدّل الأصل\n\nint* empty = nullptr;' },
+        { list: ['<code>&amp;x</code> تجيب عنوان x.', '<code>*p</code> تجيب القيمة اللي المؤشر بيشاور عليها.', 'المرجع <code>int&amp;</code> في باراميتر الدالة بيمنع النسخ ويعدّل الأصل.', '<code>nullptr</code> مؤشر فاضي — استخدمه بدل 0.'] },
+        { warn: 'مؤشر بيشاور على ذاكرة اتحررت (dangling) أخطر باج في C++: البرنامج ممكن يشتغل صح مرة ويقع مرة.' }
+      ],
+      task: 'اكتب دالة <code>void doubleIt(int&amp; n)</code> بتضاعف القيمة، واستخدمها على متغير <code>v = 21</code> جوه <code>main</code>.',
+      starter: '#include <iostream>\n\n// الدالة هنا\n\nint main() {\n    int v = 21;\n    return 0;\n}',
+      solution: '#include <iostream>\n\nvoid doubleIt(int& n) {\n    n = n * 2;\n}\n\nint main() {\n    int v = 21;\n    doubleIt(v);\n    std::cout << v << std::endl;\n    return 0;\n}',
+      hints: ['void doubleIt(int& n) { n = n * 2; }', 'نادي doubleIt(v) واطبع v'],
+      checks: [
+        { label: 'الدالة بتاخد مرجع int&', must: ['void\\s+doubleIt\\s*\\(\\s*int\\s*&\\s*n\\s*\\)'] },
+        { label: 'بتضاعف القيمة', must: ['n\\s*=\\s*n\\s*\\*\\s*2|n\\s*\\*=\\s*2'] },
+        { label: 'بتحط ناتج الدالة في v', must: ['doubleIt\\s*\\(\\s*v\\s*\\)'] }
+      ]
+    }
+  ]
+});
+
+;
+window.CURRICULUM.push({
+  id: 'ai', title: 'الذكاء الاصطناعي', subtitle: 'ابنِ موديل من الصفر بالكود', ico: '🤖', color: '#22e1ff',
+  desc: 'مش هتستخدم مكتبة جاهزة وتقول أنا بعرف AI. هنا هتبني الموديل بنفسك: بيانات، خطأ، تدريب، تقييم — بكود Python حقيقي بيشتغل جوه الصفحة.',
+  lessons: [
+    {
+      id: 'ai-01', title: 'إيه اللي بيعمله الموديل فعلًا', minutes: 8, mode: 'python',
+      goal: 'تفهم إن الموديل دالة بتتعلم من أمثلة، مش سحر.',
+      blocks: [
+        { p: 'أي موديل ذكاء اصطناعي هو <b>دالة</b> بتاخد مدخلات وترجع توقع. الفرق إنك مش بتكتب القواعد بنفسك — بتدّي أمثلة والموديل يستنتج القواعد.' },
+        { code: '# أبسط موديل في الدنيا: توقّع بمتوسط الأمثلة\nprices = [100, 120, 130]\n\ndef predict():\n    return sum(prices) / len(prices)\n\nprint(predict())   # 116.66' },
+        { list: ['<b>التدريب</b> = إن الموديل يشوف أمثلة ويحسب منها أرقامه.', '<b>التوقع</b> = يستخدم الأرقام دي على مدخل جديد.', '<b>الخطأ</b> = الفرق بين توقعه والحقيقة — وده اللي بيوجهه يتحسن.'] },
+        { note: 'كل اللي جاي في المسار ده هتكتبه بنفسك من غير أي مكتبة — عشان تفهم اللي بيحصل جوه.' }
+      ],
+      task: 'اكتب دالة <code>predict_price(sizes)</code> بترجع متوسط الأسعار في القائمة.',
+      starter: 'def predict_price(sizes):\n    # اكتب الحساب\n    pass\n',
+      solution: 'def predict_price(sizes):\n    return sum(sizes) / len(sizes)\n\nprint(predict_price([100, 120, 130]))',
+      hints: ['sum(sizes) / len(sizes)'],
+      checks: [
+        { label: 'المتوسط صح', expr: 'round(predict_price([100,120,130]), 2)', expect: 116.67 },
+        { label: 'بيشتغل مع قائمة تانية', expr: 'predict_price([10, 20])', expect: 15 }
+      ]
+    },
+    {
+      id: 'ai-02', title: 'البيانات والأخطاء', minutes: 9, mode: 'python',
+      goal: 'تقيس خطأ التوقع برقم واحد.',
+      blocks: [
+        { p: 'قبل ما تحسّن موديل، لازم تعرف تقيسه. أشهر مقياس للانحدار هو <b>متوسط مربع الخطأ</b> (MSE):' },
+        { code: 'actual = [100, 120, 130]\npredicted = [110, 115, 135]\n\ndef mse(a, p):\n    total = 0\n    for i in range(len(a)):\n        diff = a[i] - p[i]\n        total += diff * diff\n    return total / len(a)\n\nprint(mse(actual, predicted))   # 50.0' },
+        { list: ['بنربّع الفرق عشان الإشارة تختفي، والخطأ الكبير يتضخم.', 'بنقسم على عدد العناصر عشان الرقم ميعتمدش على حجم البيانات.', 'MSE = 0 معناه توقعاتك مطابقة تمامًا.'] },
+        { tip: 'لو جذرنا الرقم النهائي (RMSE) بيرجع بنفس وحدة البيانات — أسهل في الشرح.' }
+      ],
+      task: 'اكتب <code>mse(actual, predicted)</code> بترجع متوسط مربع الخطأ.',
+      starter: 'def mse(actual, predicted):\n    # اكتب الحساب\n    pass\n',
+      solution: 'def mse(actual, predicted):\n    total = 0\n    for i in range(len(actual)):\n        diff = actual[i] - predicted[i]\n        total += diff * diff\n    return total / len(actual)\n\nprint(mse([100,120,130], [110,115,135]))',
+      hints: ['diff = actual[i] - predicted[i]', 'total += diff * diff'],
+      checks: [
+        { label: 'MSE = 50 للحالة دي', expr: 'mse([100,120,130], [110,115,135])', expect: 50 },
+        { label: 'توقع مطابق = صفر خطأ', expr: 'mse([5, 5], [5, 5])', expect: 0 },
+        { label: 'طبعت الناتج', stdout: '50', mode: 'contains' }
+      ]
+    },
+    {
+      id: 'ai-03', title: 'الانحدار الخطي', minutes: 10, mode: 'python',
+      goal: 'تبني أول موديل بيتعلم علاقة بين مدخل ومخرج.',
+      blocks: [
+        { p: 'الانحدار الخطي بيفترض إن العلاقة خط: <code>y = w * x + b</code>. التدريب = إيجاد <code>w</code> و<code>b</code> اللي يقللوا الخطأ.' },
+        { code: '# المساحة (م²) → السعر (ألف)\nxs = [50, 80, 100, 120]\nys = [300, 480, 600, 720]\n\n# نموذج مبدئي\nw, b = 5, 50\n\ndef predict(x):\n    return w * x + b\n\nprint(predict(100))   # 550' },
+        { list: ['<code>w</code> هو الميل: كل متر بيضيف كام.', '<code>b</code> هو الثابت: سعر البداية.', 'التعلم = تعديل w و b خطوة صغيرة عكس اتجاه الخطأ.'] },
+        { note: 'لو البيانات مش خطية، نفس الفكرة بتشتغل لكن بخط متعدد أو منحنى.' }
+      ],
+      task: 'اكتب دالة <code>predict(x, w, b)</code> بترجع التوقع، و<code>error(x, y, w, b)</code> بترجع الفرق (الحقيقي ناقص المتوقع).',
+      starter: 'def predict(x, w, b):\n    pass\n\ndef error(x, y, w, b):\n    pass\n',
+      solution: 'def predict(x, w, b):\n    return w * x + b\n\ndef error(x, y, w, b):\n    return y - predict(x, w, b)\n\nprint(predict(100, 5, 50))\nprint(error(100, 600, 5, 50))',
+      hints: ['return w * x + b', 'return y - predict(x, w, b)'],
+      checks: [
+        { label: 'التوقع صح', expr: 'predict(100, 5, 50)', expect: 550 },
+        { label: 'الخطأ صح', expr: 'error(100, 600, 5, 50)', expect: 50 },
+        { label: 'الخطأ بيبقى صفر لو التوقع مطابق', expr: 'error(10, 100, 10, 0)', expect: 0 }
+      ]
+    },
+    {
+      id: 'ai-04', title: 'التدريب: نزول التدرج', minutes: 11, mode: 'python',
+      goal: 'تخلي الموديل يحسّن نفسه بنفسه.',
+      blocks: [
+        { p: 'نزول التدرج (Gradient Descent) بيمشي عكس اتجاه الخطأ خطوة صغيرة كل مرة، لحد ما الخطأ يقل خالص.' },
+        { code: 'xs = [1, 2, 3, 4]\nys = [3, 5, 7, 9]     # العلاقة الحقيقية: y = 2x + 1\n\nw, b = 0.0, 0.0\nlr = 0.01\n\nfor epoch in range(2000):\n    dw = db = 0\n    for i in range(len(xs)):\n        e = (w * xs[i] + b) - ys[i]\n        dw += e * xs[i]\n        db += e\n    w -= lr * dw / len(xs)\n    b -= lr * db / len(xs)\n\nprint(round(w, 2), round(b, 2))   # قريب من 2 و 1' },
+        { list: ['<code>lr</code> معدل التعلم: كبير = بيقفز ويضيع، صغير = بطيء جدًا.', 'كل لفة (epoch) بتحسب التدرج وتعدّل w و b.', '2000 لفة كفاية لمسألة صغيرة زي دي.'] },
+        { warn: 'لو lr كبير جدًا، الخطأ هيكبر بدل ما يقل — وده أشهر سبب لتدريب فاشل.' }
+      ],
+      task: 'كمّل دالة <code>train(xs, ys, epochs, lr)</code> ترجع <code>(w, b)</code> بعد التدريب.',
+      starter: 'def train(xs, ys, epochs, lr):\n    w, b = 0.0, 0.0\n    for _ in range(epochs):\n        dw = db = 0\n        # اكتب حساب التدرج والتعديل\n        pass\n    return w, b\n',
+      solution: 'def train(xs, ys, epochs, lr):\n    w, b = 0.0, 0.0\n    n = len(xs)\n    for _ in range(epochs):\n        dw = db = 0\n        for i in range(n):\n            e = (w * xs[i] + b) - ys[i]\n            dw += e * xs[i]\n            db += e\n        w -= lr * dw / n\n        b -= lr * db / n\n    return w, b\n\nw, b = train([1,2,3,4], [3,5,7,9], 2000, 0.01)\nprint(round(w, 1), round(b, 1))',
+      hints: ['e = (w*x + b) - y', 'w -= lr * dw / len(xs)'],
+      checks: [
+        { label: 'اتعلم الميل قريب من 2', expr: 'round(train([1,2,3,4],[3,5,7,9],2000,0.01)[0], 1)', expect: 2 },
+        { label: 'اتعلم الثابت قريب من 1', expr: 'round(train([1,2,3,4],[3,5,7,9],2000,0.01)[1], 1)', expect: 1 }
+      ]
+    },
+    {
+      id: 'ai-05', title: 'التصنيف', minutes: 10, mode: 'python',
+      goal: 'تصنّف بيانات لفئتين بقاعدة اتعلمتها من الأمثلة.',
+      blocks: [
+        { p: 'في التصنيف المخرج فئة مش رقم. أبسط مصنّف: قارن بعتبة (threshold) اتعلمتها من البيانات.' },
+        { code: 'scores = [30, 45, 60, 75, 90]\nlabels = [0, 0, 1, 1, 1]     # 0 = راسب، 1 = ناجح\n\n# نتعلم العتبة: متوسط أقل قيمة ناجح وأعلى قيمة راسب\nthreshold = (45 + 60) / 2\n\ndef classify(score):\n    return 1 if score >= threshold else 0\n\nprint(classify(70), classify(40))   # 1 0' },
+        { list: ['العتبة بتتقسم بين آخر راسب وأول ناجح.', '<code>classify</code> بترجع 0 أو 1.', 'الدقة (accuracy) = عدد التصنيفات الصح ÷ العدد الكلي.'] },
+        { tip: 'لو الفئتين متداخلتين، العتبة المثالية هي اللي بتقلل الأخطاء — وده اللي بيتحسب بالبحث على كل العتبات.' }
+      ],
+      task: 'اكتب <code>accuracy(xs, ys, threshold)</code> بترجع نسبة التصنيفات الصح.',
+      starter: 'def classify(score, threshold):\n    return 1 if score >= threshold else 0\n\ndef accuracy(xs, ys, threshold):\n    # اكتب الحساب\n    pass\n',
+      solution: 'def classify(score, threshold):\n    return 1 if score >= threshold else 0\n\ndef accuracy(xs, ys, threshold):\n    correct = 0\n    for i in range(len(xs)):\n        if classify(xs[i], threshold) == ys[i]:\n            correct += 1\n    return correct / len(xs)\n\nprint(accuracy([30,45,60,75], [0,0,1,1], 52.5))',
+      hints: ['قارن classify(xs[i], threshold) بـ ys[i]', 'اقسم عدد الصح على len(xs)'],
+      checks: [
+        { label: 'الدقة 1.0 لما العتبة مثالية', expr: 'accuracy([30,45,60,75], [0,0,1,1], 52.5)', expect: 1 },
+        { label: 'الدقة 0.5 لما العتبة غلط', expr: 'accuracy([30,45,60,75], [0,0,1,1], 10)', expect: 0.5 },
+        { label: 'طبعت الناتج', stdout: '1.0', mode: 'contains' }
+      ]
+    },
+    {
+      id: 'ai-06', title: 'التقييم: متثقش في نفسك', minutes: 10, mode: 'python',
+      goal: 'تقسّم بياناتك تدريب/اختبار وتقيس أداء حقيقي.',
+      blocks: [
+        { p: 'موديل بيتحفظ الأمثلة وبيجيب 100% عليها مش ذكي — هو حافظ. عشان كده بنقسّم البيانات: جزء للتدريب وجزء مشافهوش خالص للاختبار.' },
+        { code: 'def split(data, ratio=0.8):\n    cut = int(len(data) * ratio)\n    return data[:cut], data[cut:]\n\ntrain, test = split([10, 20, 30, 40, 50])\nprint(len(train), len(test))   # 4 1' },
+        { list: ['التدريب على جزء والاختبار على جزء تاني بيكشف الحفظ الزايد (overfitting).', 'قيس <b>precision</b>: من اللي قلت عليهم ناجحين، كام فعلًا ناجح؟', 'وقيس <b>recall</b>: من الناجحين الحقيقيين، كام لقيتهم؟'] },
+        { warn: 'لو دقة الاختبار أعلى بكتير من التدريب، في حاجة غلط في التقسيم أو البيانات مسرّبة.' }
+      ],
+      task: 'اكتب <code>precision(pred, actual)</code> بترجع نسبة التوقعات الصح من إجمالي اللي توقعته 1.',
+      starter: 'def precision(pred, actual):\n    # اكتب الحساب\n    pass\n',
+      solution: 'def precision(pred, actual):\n    tp = 0\n    fp = 0\n    for i in range(len(pred)):\n        if pred[i] == 1:\n            if actual[i] == 1:\n                tp += 1\n            else:\n                fp += 1\n    return tp / (tp + fp) if (tp + fp) else 0\n\nprint(precision([1,1,0,1], [1,0,0,1]))',
+      hints: ['tp = توقع 1 والحقيقة 1', 'fp = توقع 1 والحقيقة 0'],
+      checks: [
+        { label: 'الدقة 2/3 في الحالة دي', expr: 'round(precision([1,1,0,1], [1,0,0,1]), 2)', expect: 0.67 },
+        { label: 'مفيش توقعات = صفر مش خطأ', expr: 'precision([0,0], [1,0])', expect: 0 },
+        { label: 'كل التوقعات صح = 1.0', expr: 'precision([1,1], [1,1])', expect: 1 }
+      ]
+    }
+  ]
+});
+
+;
+window.CURRICULUM.push({
   id: 'security', title: 'الأمان', subtitle: 'احمي تطبيقك ومستخدميك', ico: '🛡️', color: '#ff5470',
   desc: 'أشهر 5 ثغرات بتضرب أي تطبيق، وإزاي تسدها في الكود — مش نظري، بتمارين.',
   lessons: [
