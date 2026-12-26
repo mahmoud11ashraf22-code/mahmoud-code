@@ -28,6 +28,11 @@
     { id: 'career', title: 'المسار الوظيفي', price: 40 }
   ];
   const BUNDLE = 250;
+  const ORDER = ['basics','html','css','js','react','backend','fullstack','apis','python','cpp','git','databases','ai','security','data','algorithms','gamedev','mobile','uiux','projects','career'];
+  function byOrder(a, b) {
+    const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  }
 
   window.PAY = {
     ready: false,
@@ -227,6 +232,28 @@
     </section>`;
   }
 
+  /* ---------- lesson gate: ask the server before showing a lesson ---------- */
+  async function gateLesson(id) {
+    try {
+      const r = await fetch(API + '/lessons/' + id + '?cb=' + Date.now(), {
+        cache: 'no-store',
+        headers: token() ? { authorization: 'Bearer ' + token() } : {}
+      });
+      if (r.status === 403) {
+        const j = await r.json().catch(() => ({}));
+        return { locked: true, track: (j && j.error && j.error.track_id) || trackOf(id) };
+      }
+      if (r.ok) return { locked: false };
+    } catch (e) { /* offline: keep the page working from local data */ }
+    return { locked: false };
+  }
+  function trackOf(id) {
+    const t = (window.CURRICULUM || []).filter(function (x) {
+      return (x.lessons || []).some(function (l) { return l.id === id; });
+    })[0];
+    return t ? t.id : '';
+  }
+
   /* ---------- router hook ---------- */
   function mine(page) { return page === 'pricing' || page === 'pay' || page === 'admin-pay'; }
   function handle() {
@@ -237,8 +264,11 @@
     if (page === 'pay') return renderPay(arg);
     if (page === 'admin-pay') return renderAdminPay();
     if (page === 'lesson') {
-      const tr = (window.CURRICULUM || []).filter((t) => (t.lessons || []).some((l) => l.id === arg))[0];
-      if (tr && window.isLessonLocked(tr.id, arg)) lockScreen(tr.id);
+      if (window.isLessonLocked(trackOf(arg), arg)) { lockScreen(trackOf(arg)); return; }
+      gateLesson(arg).then(function (g) {
+        const cur = (location.hash || '').match(/lesson\/([a-z0-9-]+)/i);
+        if (g.locked && cur && cur[1].toLowerCase() === arg) lockScreen(g.track);
+      });
     }
   }
   window.addEventListener('hashchange', () => setTimeout(handle, 0));
@@ -257,7 +287,8 @@
     try {
       const [pr, acc] = await Promise.all([call('/pricing'), token() ? call('/me/access') : Promise.resolve(null)]);
       if (pr && pr.tracks && pr.tracks.length) {
-        window.PRICING = pr.tracks.map(function (t) { return { id: t.id, title: t.title, price: t.price }; });
+        window.PRICING = pr.tracks.map(function (t) { return { id: t.id, title: t.title, price: t.price }; }).sort(byOrder);
+        if (window.TRACK_CATALOG) window.TRACK_CATALOG.sort(byOrder);
         if (pr.bundle) window.PAY.bundle = Number(pr.bundle) || window.PAY.bundle;
         if (pr.wallet) window.PAY.wallet = pr.wallet;
         window.PAY.ready = true;
