@@ -365,7 +365,7 @@ window.CURRICULUM.push({
 
 ;
 window.CURRICULUM.push({
-  id: 'datasci', title: 'علم البيانات', subtitle: 'حوّل أرقام لفهم وقرار', ico: '📊', color: '#b6ff3c',
+  id: 'data', title: 'علم البيانات', subtitle: 'حوّل أرقام لفهم وقرار', ico: '📊', color: '#b6ff3c',
   desc: 'البيانات مش جداول بس: تنظيف، تلخيص، اكتشاف شذوذ، وعلاقة بين متغيرين. كله بكود Python حقيقي بيشتغل قدامك.',
   lessons: [
     {
