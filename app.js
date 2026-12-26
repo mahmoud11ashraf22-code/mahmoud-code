@@ -1123,7 +1123,7 @@ function renderMentor() {
   const pctDone = pct(done, all.length);
   $('#app').innerHTML = `
   <div class="sec-head" style="margin-top:8px"><div><h2>المدرّس الذكي 🧠</h2>
-    <p>بيقرا سجل تعلمك الحقيقي على الجهاز ده، ويبني عليه خطة.</p></div>
+    <p>${Data.online() ? "بيقرا سجلك على السيرفر — مستواك، دروسك، وأخطاءك المتكررة — ويبني عليه خطة." : "بيقرا سجل تعلمك على الجهاز ده، ويبني عليه خطة."}</p></div>
     <span class="pill">${lv.name} · ${S.xp} XP</span></div>
   <div class="grid g2">
     <div class="card glow">
@@ -1422,7 +1422,7 @@ async function renderAdmin() {
     const c = o.counts || o;
     $('#admBox').innerHTML = `
       <div class="grid g4" style="margin-bottom:16px">
-        <div class="stat"><b>${c.students ?? c.users ?? 0}</b><span>طالب</span></div>
+        <div class="stat"><b>${c.users ?? c.students ?? 0}</b><span>مستخدم</span></div>
         <div class="stat"><b>${c.lessons_completed ?? 0}</b><span>درس مكتمل</span></div>
         <div class="stat"><b>${c.certificates ?? 0}</b><span>شهادة</span></div>
         <div class="stat"><b>${c.forum_threads ?? 0}</b><span>موضوع</span></div>
