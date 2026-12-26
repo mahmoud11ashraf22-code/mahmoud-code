@@ -240,12 +240,13 @@ window.MCTrace = (function () {
   Scope.prototype.has = function (n) { return (n in this.vars) || (this.parent ? this.parent.has(n) : false); };
   Scope.prototype.define = function (n, v) { this.vars[n] = v; };
 
+  const BUILTINS = { console: 1, Math: 1, JSON: 1, parseInt: 1, parseFloat: 1, Number: 1, String: 1, Boolean: 1, Array: 1, Object: 1, isNaN: 1, push: 1 };
   function snap(scope) {
     const out = {};
     let s = scope;
     const chain = [];
     while (s) { chain.unshift(s); s = s.parent; }
-    chain.forEach((sc) => Object.keys(sc.vars).forEach((k) => { if (k[0] !== '_') out[k] = sc.vars[k]; }));
+    chain.forEach((sc) => Object.keys(sc.vars).forEach((k) => { if (k[0] !== '_' && !BUILTINS[k]) out[k] = sc.vars[k]; }));
     return out;
   }
 
