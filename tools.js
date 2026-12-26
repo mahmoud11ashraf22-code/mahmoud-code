@@ -229,8 +229,52 @@
       <span class="pill">${Object.keys(done).length} درس مكتمل</span></div>${parts}`;
   }
 
+
+  /* ---------- review sheet ---------- */
+  function strip(html) { return String(html || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); }
+  function sheetText(track) {
+    const lines = [];
+    lines.push('# ' + track.title + ' — شيت مراجعة');
+    lines.push('');
+    lines.push('> ' + strip(track.desc || track.subtitle || ''));
+    lines.push('');
+    (track.lessons || []).forEach((l, i) => {
+      lines.push('## ' + (i + 1) + '. ' + l.title + '  (' + (l.minutes || 8) + ' دقايق)');
+      lines.push('**الهدف:** ' + strip(l.goal));
+      (l.blocks || []).forEach((b) => {
+        if (b.p) lines.push('- ' + strip(b.p));
+        else if (b.list) b.list.forEach((x) => lines.push('  - ' + strip(x)));
+        else if (b.code) { lines.push('```'); lines.push(b.code); lines.push('```'); }
+        else if (b.tip) lines.push('* نصيحة: ' + strip(b.tip));
+        else if (b.warn) lines.push('* خد بالك: ' + strip(b.warn));
+        else if (b.note) lines.push('* ملاحظة: ' + strip(b.note));
+      });
+      lines.push('**التمرين:** ' + strip(l.task));
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+  function renderSheet(trackId) {
+    const t = trackOf(trackId) || (window.CURRICULUM || [])[0];
+    const app = document.getElementById('app');
+    if (!t) { app.innerHTML = '<div class="card"><p>المسار مش موجود.</p></div>'; return; }
+    const text = sheetText(t);
+    app.innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>شيت مراجعة — ${esc(t.title)}</h2>
+      <p>كل دروس المسار مختصرة في صفحة واحدة: الهدف، الفكرة، والتمرين. نزّله أو اطبعه.</p></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="dl">نزّل الملف</button><button class="btn btn-ghost btn-sm" id="pr">طباعة</button></div></div>
+      <div class="card" style="white-space:pre-wrap;font-size:13.5px;line-height:1.9">${esc(text)}</div>`;
+    document.getElementById('dl').onclick = () => {
+      const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mahmoud-code-' + t.id + '-review.md';
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    document.getElementById('pr').onclick = () => window.print();
+  }
+
   /* ---------- routing ---------- */
-  const pages = { cards: renderCards, quiz: renderQuiz, glossary: renderGlossary, map: renderMap };
+  const pages = { cards: renderCards, quiz: renderQuiz, glossary: renderGlossary, map: renderMap, sheet: renderSheet };
   const origRoute = window.route;
   window.route = function () {
     const h = (location.hash || '#/').slice(2);
@@ -241,6 +285,20 @@
   };
 
   /* ---------- lesson extras: quiz link + notes ---------- */
+  function trackHook() {
+    const h = (location.hash || '').slice(2);
+    if (h.indexOf('track/') !== 0) return;
+    const id = h.split('/')[1];
+    const app = document.getElementById('app');
+    if (!app || app.querySelector('#sheetLink')) return;
+    const head = app.querySelector('.sec-head') || app;
+    const a = document.createElement('a');
+    a.id = 'sheetLink'; a.className = 'btn btn-ghost btn-sm'; a.href = '#/sheet/' + id;
+    a.textContent = 'شيت مراجعة المسار';
+    a.style.marginInlineStart = '8px';
+    head.appendChild(a);
+  }
+
   function lessonHook() {
     const h = (location.hash || '').slice(2);
     if (h.indexOf('lesson/') !== 0) return;
@@ -298,7 +356,7 @@
       nav.appendChild(a);
     });
   }
-  function boot() { addNav(); setTimeout(lessonHook, 150); }
+  function boot() { addNav(); setTimeout(lessonHook, 150); setTimeout(trackHook, 180); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 60));
   else setTimeout(boot, 60);
   window.addEventListener('hashchange', () => setTimeout(boot, 150));
