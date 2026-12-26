@@ -1143,23 +1143,44 @@ function renderMentor() {
     <div class="grid g2">${weak.map((l) => `<a class="path-item" href="#/lesson/${l.id}" style="grid-template-columns:48px 1fr auto">
       <div class="path-num" style="background:rgba(255,84,112,.14);color:var(--red);border-color:rgba(255,84,112,.4)">!</div>
       <div><h4>${esc(l.title)}</h4><p>جربته ${S.tries[l.id]} مرة</p></div><div class="crumb">${esc(l.trackTitle)}</div></a>`).join('')}</div></div>` : ''}
-  <div class="sec"><div class="sec-head"><div><h2>اسأل عن أي مفهوم</h2><p>بيدور في محتوى المنصة ويرجعلك الدرس والشرح. (النسخة اللي بترد بحوار حر هتتفعل مع الـ Worker.)</p></div></div>
+  <div class="sec"><div class="sec-head"><div><h2>اسأل عن أي مفهوم</h2><p>${Data.online() ? 'المدرّس بيجاوب من سجلك على السيرفر — مستوى، دروسك الأخيرة، والدروس اللي بتتكرر فيها الأخطاء.' : 'بيدور في محتوى المنصة ويرجعلك الدرس والشرح. سجّل حساب عشان المدرّس الذكي يجاوبك بحوار حر.'}</p></div>
+    ${Data.online() ? '<span class="pill" id="mentorQuota">— رسالة النهاردة</span>' : '<a class="btn btn-ghost btn-sm" href="#/account">سجّل حساب</a>'}</div>
     <div class="card"><div style="display:flex;gap:8px"><input id="mentorQ" placeholder="مثال: إيه الفرق بين let و const؟" style="flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit">
       <button class="btn btn-primary" id="mentorAsk">اسأل</button></div>
       <div id="mentorOut" style="margin-top:14px"></div></div></div>` + footer();
   $('#mentorAsk').onclick = askMentor;
   $('#mentorQ').onkeydown = (e) => { if (e.key === 'Enter') askMentor(); };
+  if (Data.online() && Data.mentorUsage) Data.mentorUsage().then((u) => { const qp = $('#mentorQuota'); if (qp && u && u.remaining_today != null) qp.textContent = u.remaining_today + ' رسالة متبقية النهاردة'; }).catch(() => {});
 }
-function askMentor() {
+async function askMentor() {
   const q = ($('#mentorQ').value || '').trim();
   if (!q) return;
+  const out = $('#mentorOut');
+  const btn = $('#mentorAsk');
+  if (Data.online()) {
+    if (q.length < 2) { out.innerHTML = '<div class="callout warn">اكتب سؤالك كامل.</div>'; return; }
+    btn.disabled = true; btn.textContent = 'بيفكر…';
+    out.innerHTML = '<div class="card"><span class="loader"></span> بجهز الرد…</div>';
+    try {
+      const r = await Data.mentor(q.slice(0, 1200), { lesson_id: nextLesson().id });
+      const local = r.engine === 'local' || r.remaining_today === 0;
+      out.innerHTML = `<div class="card"><div class="crumb">المدرّس الذكي${r.engine ? ' · ' + esc(r.engine) : ''}</div>
+        <p style="white-space:pre-wrap;margin:10px 0 0;font-size:14.5px;line-height:1.9">${esc(r.reply || '')}</p></div>` +
+        (local ? '<div class="callout warn" style="margin-top:10px">كوتة الذكاء الاصطناعي خلصت النهاردة، فالرد ده جاي من المحرك المحلي المبني على سجلك. هترجع تتجدد بكرة.</div>' : '');
+      const qp = $('#mentorQuota'); if (qp && r.remaining_today != null) qp.textContent = r.remaining_today + ' رسالة متبقية النهاردة';
+    } catch (e) {
+      const msg = String(e.message || '');
+      out.innerHTML = `<div class="callout warn">${esc(/rate|limit|429/i.test(msg) ? 'وصلت لحد الرسايل المسموح (12 في الساعة / 30 في اليوم). جرّب بعد شوية.' : 'مش قادر أوصل للمدرّس دلوقتي: ' + msg)}</div>`;
+    }
+    btn.disabled = false; btn.textContent = 'اسأل';
+    return;
+  }
   const words = q.replace(/[؟?.,،]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
   const scored = ALL().map((l) => {
     const text = [l.title, l.goal, (l.blocks || []).map((b) => (b.p || b.h || b.note || b.tip || b.warn || b.code || '')).join(' '), l.task].join(' ');
     const score = words.reduce((s, w) => s + (text.includes(w) ? 1 : 0), 0);
     return { l, score };
   }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
-  const out = $('#mentorOut');
   if (!scored.length) { out.innerHTML = `<div class="callout warn">ملقتش حاجة مطابقة في المنصة. جرّب كلمة أبسط (مثال: «حلقة»، «دالة»، «flex»).</div>`; return; }
   out.innerHTML = scored.map(({ l }) => `<div class="card" style="margin-bottom:10px">
     <div class="crumb">${esc(l.trackTitle)} · ${l.minutes} دقايق</div>
