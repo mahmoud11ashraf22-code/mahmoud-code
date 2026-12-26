@@ -1,6 +1,6 @@
 /* MAHMOUD CODE — extra pages: playground, challenges, debug lab, review, interview, mentor, verify */
 window.TRACK_CATALOG = [
-  { id: 'fundamentals', n: 1, level: 'مبتدئ', title: 'أساسيات البرمجة', ico: '🧠', desc: 'التفكير المنطقي والخوارزميات قبل أي لغة.' },
+  { id: 'basics', n: 1, level: 'مبتدئ', title: 'أساسيات البرمجة', ico: '🧠', desc: 'التفكير المنطقي والخوارزميات قبل أي لغة.' },
   { id: 'html', n: 2, level: 'مبتدئ', title: 'HTML', ico: '🧱', desc: 'هيكل صفحات الويب.' },
   { id: 'css', n: 3, level: 'مبتدئ', title: 'CSS', ico: '🎨', desc: 'التصميم والتجاوب.' },
   { id: 'js', n: 4, level: 'متوسط', title: 'JavaScript', ico: '⚙️', desc: 'المنطق والتفاعل.' },
