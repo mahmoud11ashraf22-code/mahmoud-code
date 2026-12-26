@@ -105,6 +105,9 @@ window.Data = (function () {
     async newThread(title, body, category) { return call('/forum/threads', { method: 'POST', body: { title, body, category } }); },
     async reply(id, body) { return call('/forum/threads/' + id + '/replies', { method: 'POST', body: { body } }); },
     async gallery(sort) { return call('/gallery?sort=' + (sort || 'new')); },
+    async galleryItem(id) { return call('/gallery/' + id); },
+    async likeGallery(id) { return call('/gallery/' + id + '/like', { method: 'POST', body: {} }); },
+    async publishGallery(title, description, language, code) { return call('/gallery', { method: 'POST', body: { title, description, language, code } }); },
     async challenges() { return call('/challenges'); },
 
     // ---- mistakes / study / portfolio / referral / battles ----

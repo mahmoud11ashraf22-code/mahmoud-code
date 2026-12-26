@@ -140,6 +140,10 @@ function route() {
   if (page === 'certificate') return renderCertificates();
   if (page === 'thread') return renderThread(arg);
   if (page === 'admin') return renderAdmin();
+  if (page === 'gallery') return renderGallery();
+  if (page === 'focus') return renderFocus();
+  if (page === 'battles') return renderBattles();
+  if (page === 'portfolio') return renderPortfolio(arg);
   renderHome();
 }
 
@@ -224,6 +228,9 @@ function renderHome() {
       <a class="track" href="#/debug"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">🐞</div><div><h4>مختبر الأخطاء</h4><div class="sub">Debug Lab</div></div></div><p class="desc">كود مكسور ومهمتك تصلّحه.</p></a>
       <a class="track" href="#/review"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2563EB,#6C2BD9)">👀</div><div><h4>مراجعة الكود</h4><div class="sub">Code Review</div></div></div><p class="desc">اكتشف المشاكل في أكواد حقيقية.</p></a>
       <a class="track" href="#/interview"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2ee6a8,#2563EB)">💼</div><div><h4>محاكاة مقابلات</h4><div class="sub">Interview</div></div></div><p class="desc">أسئلة مقابلات بإجابات نموذجية.</p></a>
+      <a class="track" href="#/gallery"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#FACC15,#ff3ea5)">🖼</div><div><h4>المعرض</h4><div class="sub">Gallery</div></div></div><p class="desc">أعمال الطلاب — كود بيشتغل.</p></a>
+      <a class="track" href="#/focus"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#6C2BD9,#2ee6a8)">⏱</div><div><h4>جلسة تركيز</h4><div class="sub">Pomodoro</div></div></div><p class="desc">25 دقيقة تركيز بتتسجل على حسابك.</p></a>
+      <a class="track" href="#/battles"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">⚔</div><div><h4>تحديات 1 ضد 1</h4><div class="sub">Battles</div></div></div><p class="desc">نفس التحدي، أول واحد ينجح ياخد النقاط.</p></a>
     </div>
   </section>
 
@@ -1433,4 +1440,128 @@ async function renderCertificates() {
       `<div style="text-align:center;padding:20px"><div style="font-size:34px">🎓</div><h3 style="margin:8px 0">مفيش شهادات لسه</h3>
        <p style="color:var(--muted);font-size:13.5px">خلّص مسار كامل وهتاخد شهادته، أو خلّص الاختبار النهائي لشهادة الأكاديمية.</p></div>`;
   } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+}
+
+/* ---------- gallery ---------- */
+async function renderGallery() {
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>المعرض</h2><p>أعمال حقيقية من الطلاب — كود بيشتغل.</p></div>
+    ${Data.online() ? '<button class="btn btn-primary btn-sm" id="galNew">انشر عملك</button>' : '<a class="btn btn-ghost btn-sm" href="#/account">سجّل عشان تنشر</a>'}</div>
+    <div id="galBox" class="card"><span class="loader"></span></div>` + footer();
+  const box = $('#galBox');
+  const draw = async (sort) => {
+    try {
+      const r = await Data.gallery(sort || 'new');
+      const items = r.entries || r.gallery || [];
+      box.innerHTML = items.length ? `<div class="grid g2">${items.map((g) => `<div class="card">
+        <div class="crumb">${esc(g.language || '')} · ${esc(g.author_name || '')}</div>
+        <h4 style="margin:6px 0">${esc(g.title)}</h4>
+        <p style="color:var(--muted);font-size:13px;margin:0 0 10px">${esc((g.description || '').slice(0, 120))}</p>
+        <div style="display:flex;gap:8px;align-items:center"><button class="btn btn-ghost btn-sm" data-like="${esc(g.id)}">♥ ${g.likes || 0}</button>
+        <button class="btn btn-ghost btn-sm" data-code="${esc(g.id)}">شوف الكود</button></div></div>`).join('')}</div>` :
+        '<p style="text-align:center;color:var(--muted);padding:20px">المعرض فاضي — كن أول واحد ينشر عمله.</p>';
+      $$('[data-like]').forEach((b) => b.onclick = async () => {
+        if (!Data.online()) return toast('سجّل عشان تعمل لايك', 'err');
+        try { await Data.likeGallery(b.dataset.like); draw(sort); } catch (e) { toast(e.message, 'err'); }
+      });
+      $$('[data-code]').forEach((b) => b.onclick = async () => {
+        try {
+          const one = await Data.galleryItem(b.dataset.code);
+          const g = one.entry || one;
+          modal(`<h3>${esc(g.title)}</h3><pre class="code" dir="ltr" style="max-height:320px;overflow:auto">${esc(g.code)}</pre>`);
+        } catch (e) { toast(e.message, 'err'); }
+      });
+    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+  };
+  await draw('new');
+  if ($('#galNew')) $('#galNew').onclick = () => {
+    const pg = JSON.parse(localStorage.getItem('mcode.pg') || '{}');
+    modal(`<h3>انشر عملك</h3>
+      <label class="field"><span>العنوان</span><input id="gTitle" maxlength="80"></label>
+      <label class="field"><span>وصف قصير</span><input id="gDesc" maxlength="200"></label>
+      <label class="field"><span>اللغة</span><select id="gLang"><option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option><option value="python">Python</option></select></label>
+      <label class="field"><span>الكود</span><textarea id="gCode" rows="6" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.3);color:#fff;font-family:var(--mono);direction:ltr">${esc((pg.html || '') + '\n' + (pg.css ? '<style>' + pg.css + '</style>\n' : '') + (pg.js ? '<script>' + pg.js + '<\/script>' : ''))}</textarea></label>
+      <button class="btn btn-primary" id="gSend" style="width:100%;justify-content:center">انشر</button>`);
+    $('#gSend').onclick = async () => {
+      try { await Data.publishGallery($('#gTitle').value.trim(), $('#gDesc').value.trim(), $('#gLang').value, $('#gCode').value); closeModal(); toast('اتنشر ✓', 'ok'); draw('new'); }
+      catch (e) { toast(e.message, 'err'); }
+    };
+  };
+}
+
+/* ---------- focus (pomodoro) ---------- */
+let focusTimer = null, focusLeft = 25 * 60;
+function renderFocus() {
+  const study = (Data.user() && Data.user().study) || {};
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>جلسة تركيز</h2><p>بومودورو 25 دقيقة، وكل جلسة بتتسجل على حسابك.</p></div></div>
+    <div class="grid g2">
+      <div class="card glow" style="text-align:center;padding:30px">
+        <div id="focusClock" style="font-size:56px;font-weight:900;font-family:var(--mono);letter-spacing:2px">25:00</div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="fStart">ابدأ</button>
+          <button class="btn btn-ghost" id="fPause">إيقاف مؤقت</button>
+          <button class="btn btn-ghost" id="fDone">خلصت الجلسة</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="crumb">إحصائياتك</div>
+        <div class="grid g3" style="gap:8px;margin-top:10px">
+          <div class="stat" style="padding:10px"><b>${study.today_minutes || 0}</b><span>دقيقة النهاردة</span></div>
+          <div class="stat" style="padding:10px"><b>${study.week_minutes || 0}</b><span>هذا الأسبوع</span></div>
+          <div class="stat" style="padding:10px"><b>${study.total_minutes || 0}</b><span>الإجمالي</span></div>
+        </div>
+        <p style="color:var(--muted);font-size:13px;margin-top:14px">${Data.online() ? 'الجلسات بتتحفظ على السيرفر.' : 'سجّل حساب عشان جلساتك تتحفظ.'}</p>
+      </div>
+    </div>` + footer();
+  const paint = () => { const m = Math.floor(focusLeft / 60), s = focusLeft % 60; $('#focusClock').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); };
+  paint();
+  $('#fStart').onclick = () => {
+    if (focusTimer) return;
+    focusTimer = setInterval(() => { focusLeft = Math.max(0, focusLeft - 1); paint(); if (!focusLeft) { clearInterval(focusTimer); focusTimer = null; toast('خلصت 25 دقيقة 🎉', 'ok'); } }, 1000);
+  };
+  $('#fPause').onclick = () => { clearInterval(focusTimer); focusTimer = null; };
+  $('#fDone').onclick = async () => {
+    clearInterval(focusTimer); focusTimer = null;
+    const done = Math.max(1, Math.round((25 * 60 - focusLeft) / 60));
+    if (Data.online()) { try { await Data.session(done, 'pomodoro'); toast('اتسجلت ' + done + ' دقيقة', 'ok'); renderFocus(); } catch (e) { toast(e.message, 'err'); } }
+    else toast('سجّل حساب عشان الجلسة تتحفظ', 'err');
+    focusLeft = 25 * 60; paint();
+  };
+}
+
+/* ---------- battles ---------- */
+async function renderBattles() {
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>تحديات 1 ضد 1</h2><p>نفس التحدي، أول واحد ينجح ياخد النقاط كاملة والتاني نصها.</p></div></div>
+    <div id="btBox" class="card"><span class="loader"></span></div>` + footer();
+  const box = $('#btBox');
+  try {
+    const r = await Data.battles();
+    const list = r.battles || [];
+    box.innerHTML = (list.length ? list.map((b) => `<div class="path-item" style="grid-template-columns:1fr auto;padding:12px 16px;margin-bottom:8px">
+      <div><h4>${esc(b.challenge_title || b.challenge_id)}</h4><p>${(b.players || []).map((p) => esc(p.name || '')).join(' ضد ')} · ${esc(b.status || '')}</p></div>
+      <div style="display:flex;gap:6px">${Data.online() && b.status === 'open' ? `<button class="btn btn-ghost btn-sm" data-join="${esc(b.id)}">انضم</button>` : ''}</div></div>`).join('')
+      : '<p style="text-align:center;color:var(--muted);padding:20px">مفيش تحديات مفتوحة.</p>') +
+      (Data.online() ? `<div style="margin-top:14px"><button class="btn btn-primary btn-sm" id="btNew">اعمل تحدي</button></div>` : '');
+    $$('[data-join]').forEach((b) => b.onclick = async () => { try { await Data.joinBattle(b.dataset.join); toast('انضممت', 'ok'); renderBattles(); } catch (e) { toast(e.message, 'err'); } });
+    if ($('#btNew')) $('#btNew').onclick = async () => {
+      try { const ch = await Data.challenges(); const list2 = ch.challenges || []; if (!list2.length) return toast('مفيش تحديات متاحة', 'err');
+        await Data.createBattle(list2[0].id); toast('اتعمل', 'ok'); renderBattles(); } catch (e) { toast(e.message, 'err'); }
+    };
+  } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+}
+
+/* ---------- portfolio ---------- */
+async function renderPortfolio(username) {
+  $('#app').innerHTML = `<div id="pfBox" class="card"><span class="loader"></span></div>` + footer();
+  try {
+    const p = await Data.portfolio(username);
+    const pf = p.portfolio || p;
+    $('#pfBox').innerHTML = `<div style="text-align:center;padding:12px">
+      <div style="font-size:40px">👤</div>
+      <h2 style="margin:8px 0 4px">${esc(pf.name)}</h2>
+      <div class="crumb">@${esc(pf.username)} · ${esc(pf.level_name || '')} · ${pf.xp || 0} XP</div>
+      ${pf.bio ? `<p style="color:var(--muted);margin-top:10px">${esc(pf.bio)}</p>` : ''}
+      ${pf.stats ? `<div class="grid g3" style="gap:8px;margin-top:16px"><div class="stat"><b>${pf.stats.lessons_completed || 0}</b><span>درس</span></div><div class="stat"><b>${pf.stats.certificates || 0}</b><span>شهادة</span></div><div class="stat"><b>${pf.xp || 0}</b><span>XP</span></div></div>` : ''}
+      ${(pf.certificates || []).length ? `<div style="margin-top:16px"><div class="crumb">الشهادات</div>${pf.certificates.map((c) => `<div class="pill" style="margin:6px 4px">${esc(c.id)}</div>`).join('')}</div>` : ''}
+    </div>`;
+  } catch (e) { $('#pfBox').innerHTML = `<p style="color:var(--red);text-align:center;padding:20px">${esc(e.message)}</p>`; }
 }
