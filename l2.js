@@ -5,13 +5,7 @@ window.CURRICULUM.push({
     {
       id: 'js-01', title: 'أول كود JavaScript', minutes: 5, mode: 'js',
       goal: 'تطبع أول رسالة في الكونسول.',
-      blocks: [
-        { p: '<b>JavaScript</b> هي لغة البرمجة اللي المتصفح بيفهمها. بتكتبها في ملف <code>.js</code> أو جوه <code>&lt;script&gt;</code>.' },
-        { code: 'console.log("أهلاً بالعالم");' },
-        { p: 'الـ <code>console.log</code> هي أداة المبرمج رقم 1: بتطبع أي قيمة عشان تشوفها.' },
-        { list: ['النص بين علامات تنصيص: <code>"كده"</code>.', 'كل سطر بيقف بـ <code>;</code> (اختياري في JS بس متعوّد عليها).', 'التعليق بسطرين: <code>// تعليق</code>.'] },
-        { tip: 'أي مشكلة في الكود؟ أول حاجة تعملها: <code>console.log</code> للقيمة اللي شاكك فيها.' }
-      ],
+      blocks: [],
       task: 'اطبع في الكونسول: <b>أنا بتعلم JavaScript</b>',
       starter: '// اكتب الكود هنا\n',
       solution: 'console.log("أنا بتعلم JavaScript");',
@@ -21,12 +15,7 @@ window.CURRICULUM.push({
     {
       id: 'js-02', title: 'المتغيرات', minutes: 7, mode: 'js',
       goal: 'تخزن قيم في متغيرات وتستخدمها.',
-      blocks: [
-        { p: 'المتغير صندوق بنحط فيه قيمة ونستخدمه بعدين:' },
-        { code: 'let age = 25;\nconst name = "محمود";\nconsole.log(name, age);' },
-        { list: ['<code>let</code> قيمة ممكن تتغير.', '<code>const</code> قيمة ثابتة مش هتتغير.', 'ممنوع تبدأ اسم المتغير برقم أو مسافة.'] },
-        { warn: 'استخدم <code>const</code> افتراضيًا، و<code>let</code> بس لما تحتاج تغيّر القيمة. ده بيمنع أخطاء كتير.' }
-      ],
+      blocks: [],
       task: 'اعمل متغير <code>name</code> فيه اسمك، ومتغير <code>age</code> فيه سنك، واطبع الاتنين في الكونسول.',
       starter: '// عرّف المتغيرات\n\n',
       solution: 'const name = "محمود";\nlet age = 26;\nconsole.log(name, age);',
@@ -40,13 +29,7 @@ window.CURRICULUM.push({
     {
       id: 'js-03', title: 'الأنواع والنصوص', minutes: 8, mode: 'js',
       goal: 'تتعامل مع النصوص والأرقام ودمجهم.',
-      blocks: [
-        { p: 'أهم 3 أنواع في JS:' },
-        { list: ['<code>string</code> نص: "أحمد"', '<code>number</code> رقم: 42 أو 3.14', '<code>boolean</code> صح/غلط: true أو false'] },
-        { p: 'دمج نصين أو نص ورقم:' },
-        { code: 'const first = "محمود";\nconst last = "أشرف";\nconst full = first + " " + last;\n\n// الطريقة الأحلى (template literal):\nconst msg = `أهلاً ${full}`;\nconsole.log(msg);' },
-        { note: 'الـ template literal بعلامة <code>`</code> (الزر اللي فوق Tab) وبيحط أي متغير جوه <code>${}</code>.' }
-      ],
+      blocks: [],
       task: 'اعمل متغير <code>full</code> فيه اسمك الكامل مدموج من <code>first</code> و<code>last</code>، واطبع جملة فيها اسمك باستخدام template literal.',
       starter: 'const first = "محمود";\nconst last = "أشرف";\n\n',
       solution: 'const first = "محمود";\nconst last = "أشرف";\nconst full = first + " " + last;\nconst msg = `أهلاً ${full}`;\nconsole.log(msg);',
@@ -59,11 +42,7 @@ window.CURRICULUM.push({
     {
       id: 'js-04', title: 'الحساب والمقارنة', minutes: 7, mode: 'js',
       goal: 'تعمل عمليات حسابية ومقارنات.',
-      blocks: [
-        { code: 'const a = 10, b = 3;\nconsole.log(a + b);  // 13\nconsole.log(a - b);  // 7\nconsole.log(a * b);  // 30\nconsole.log(a / b);  // 3.33\nconsole.log(a % b);  // 1 (الباقي)\nconsole.log(a > b);  // true' },
-        { list: ['<code>+ - * /</code> العمليات الأساسية.', '<code>%</code> باقي القسمة — مفيد لمعرفة الزوجي/الفردي.', '<code>&gt; &lt; &gt;= &lt;=</code> مقارنة بترجع true أو false.', '<code>===</code> يساوي تمامًا (استخدمها دايمًا بدل <code>==</code>).'] },
-        { warn: '<code>==</code> بتقارن بعد تحويل النوع، فـ <code>"5" == 5</code> بترجع true. <code>===</code> بتقارن النوع والقيمة، فبترجع false. الصح دايمًا <code>===</code>.' }
-      ],
+      blocks: [],
       task: 'احسب متوسط 3 أرقام: 80 و 90 و 70 في متغير اسمه <code>avg</code>، واطبع هل <code>avg >= 80</code> في متغير <code>passed</code>.',
       starter: 'const s1 = 80, s2 = 90, s3 = 70;\n\n',
       solution: 'const s1 = 80, s2 = 90, s3 = 70;\nconst avg = (s1 + s2 + s3) / 3;\nconst passed = avg >= 80;\nconsole.log(avg, passed);',
@@ -77,12 +56,7 @@ window.CURRICULUM.push({
     {
       id: 'js-05', title: 'الشروط if / else', minutes: 8, mode: 'js',
       goal: 'تخلي الكود ياخد قرار.',
-      blocks: [
-        { code: 'const score = 85;\n\nif (score >= 90) {\n  console.log("ممتاز");\n} else if (score >= 75) {\n  console.log("جيد");\n} else {\n  console.log("محتاج تحسّن");\n}' },
-        { p: 'الشرط بيتقري كده: لو <code>score &gt;= 90</code> اعمل الأول، وإلا لو <code>&gt;= 75</code> اعمل التاني، وإلا اعمل التالت.' },
-        { list: ['<code>&amp;&amp;</code> = و (الاتنين لازم يتحققوا).', '<code>||</code> = أو (واحد يكفي).', '<code>!</code> = نفي.'] },
-        { tip: 'الترتيب مهم: ابدأ بالشرط الأصعب/الأعلى. لو بدأت بـ <code>&gt;= 75</code> الأول، الـ 95 هيدخل فيه وهتغلط.' }
-      ],
+      blocks: [],
       task: 'اعمل دالة <code>grade(score)</code> بترجع "ممتاز" لو 90+، "جيد" لو 75+، "ضعيف" غير كده.',
       starter: 'function grade(score) {\n  // اكتب الشروط\n}\n\nconsole.log(grade(95));\n',
       solution: 'function grade(score) {\n  if (score >= 90) return "ممتاز";\n  if (score >= 75) return "جيد";\n  return "ضعيف";\n}\nconsole.log(grade(95));',
@@ -96,12 +70,7 @@ window.CURRICULUM.push({
     {
       id: 'js-06', title: 'الحلقات for', minutes: 8, mode: 'js',
       goal: 'تكرر كود على مجموعة أرقام.',
-      blocks: [
-        { code: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}' },
-        { p: 'الحلقة بتتكوّن من 3 أجزاء: البداية <code>let i = 1</code>، الشرط <code>i &lt;= 5</code>، والزيادة <code>i++</code>.' },
-        { list: ['<code>i++</code> معناها زوّد 1.', '<code>i += 2</code> زوّد 2.', 'الحلقة بتقف أول ما الشرط يبقى false.'] },
-        { note: 'لو الشرط فضل true للأبد، الحلقة مش هتقف — ده الـ <b>infinite loop</b>، وهو أشهر سبب لتجميد الصفحة.' }
-      ],
+      blocks: [],
       task: 'اكتب حلقة تطبع الأرقام من 1 لـ 10، ومتغير <code>sum</code> فيه مجموعهم (55).',
       starter: 'let sum = 0;\n\n',
       solution: 'let sum = 0;\nfor (let i = 1; i <= 10; i++) {\n  console.log(i);\n  sum += i;\n}\nconsole.log("المجموع", sum);',
@@ -114,12 +83,7 @@ window.CURRICULUM.push({
     {
       id: 'js-07', title: 'الدوال', minutes: 9, mode: 'js',
       goal: 'تكتب دالة بتاخد مدخلات وترجع نتيجة.',
-      blocks: [
-        { p: 'الدالة قطعة كود ليها اسم، بتاخد مدخلات (<b>parameters</b>) وبترجع نتيجة (<b>return</b>):' },
-        { code: 'function add(a, b) {\n  return a + b;\n}\n\nconst total = add(3, 4);\nconsole.log(total); // 7' },
-        { list: ['<code>return</code> بترجع القيمة وتوقف الدالة.', 'لو نسيت <code>return</code>، الدالة بترجع <code>undefined</code>.', 'الدوال السهمية: <code>const add = (a, b) =&gt; a + b;</code> — نفس المعنى وأقصر.'] },
-        { warn: '<code>console.log</code> مش <code>return</code>. الطباعة بتوريك القيمة، بس الدالة بترجع <code>undefined</code> لو مفيش return.' }
-      ],
+      blocks: [],
       task: 'اكتب دالة <code>area(w, h)</code> بترجع مساحة المستطيل، ودالة <code>isBig(w, h)</code> بترجع true لو المساحة أكبر من 100.',
       starter: 'function area(w, h) {\n\n}\n\nfunction isBig(w, h) {\n\n}\n',
       solution: 'function area(w, h) {\n  return w * h;\n}\n\nfunction isBig(w, h) {\n  return area(w, h) > 100;\n}\n\nconsole.log(area(10, 5), isBig(10, 5));',
@@ -133,11 +97,7 @@ window.CURRICULUM.push({
     {
       id: 'js-08', title: 'المصفوفات', minutes: 9, mode: 'js',
       goal: 'تخزن مجموعة قيم وتلف عليها.',
-      blocks: [
-        { code: 'const skills = ["HTML", "CSS", "JS"];\nconsole.log(skills.length);   // 3\nconsole.log(skills[0]);       // HTML\nskills.push("Python");        // زوّد في الآخر\n\nskills.forEach((s) => console.log(s));' },
-        { list: ['<code>[]</code> المصفوفة، والعناصر بتبدأ من <b>0</b>.', '<code>length</code> عدد العناصر.', '<code>push</code> يضيف، <code>pop</code> يشيل من الآخر.', '<code>map</code> بتحوّل كل عنصر، <code>filter</code> بتختار عناصر.'] },
-        { note: 'أول عنصر رقمه 0 مش 1 — ده أكتر حاجة بتغلّط المبتدئين.' }
-      ],
+      blocks: [],
       task: 'اعمل مصفوفة <code>nums</code> فيها 1,2,3,4,5، واعمل <code>doubled</code> بتحتوي كل رقم مضروب في 2 باستخدام map، و<code>evens</code> فيها الأرقام الزوجية باستخدام filter.',
       starter: 'const nums = [1, 2, 3, 4, 5];\n\n',
       solution: 'const nums = [1, 2, 3, 4, 5];\nconst doubled = nums.map((n) => n * 2);\nconst evens = nums.filter((n) => n % 2 === 0);\nconsole.log(doubled, evens);',
@@ -151,11 +111,7 @@ window.CURRICULUM.push({
     {
       id: 'js-09', title: 'الكائنات (Objects)', minutes: 8, mode: 'js',
       goal: 'تمثل بيانات حقيقية بمفتاح وقيمة.',
-      blocks: [
-        { code: 'const student = {\n  name: "محمود",\n  age: 26,\n  skills: ["HTML", "JS"],\n  greet() {\n    return `أهلاً ${this.name}`;\n  }\n};\n\nconsole.log(student.name);\nconsole.log(student.greet());' },
-        { list: ['الكائن بيتكتب بـ <code>{ key: value }</code>.', 'الوصول بـ <code>obj.key</code> أو <code>obj["key"]</code>.', '<code>this</code> جوه الكائن بيرجع للكائن نفسه.'] },
-        { tip: 'الكائنات هي أساس JSON، وهي اللي بتروح وتيجي من أي API على الإنترنت.' }
-      ],
+      blocks: [],
       task: 'اعمل كائن <code>user</code> فيه name و age و skills (مصفوفة فيها عنصرين)، ودالة <code>intro()</code> بترجع جملة فيها الاسم.',
       starter: 'const user = {\n\n};\n',
       solution: 'const user = {\n  name: "محمود",\n  age: 26,\n  skills: ["HTML", "JS"],\n  intro() {\n    return `أنا ${this.name} وعندي ${this.skills.length} مهارات`;\n  }\n};\nconsole.log(user.intro());',
@@ -169,12 +125,7 @@ window.CURRICULUM.push({
     {
       id: 'js-10', title: 'التعامل مع DOM', minutes: 10, mode: 'js',
       goal: 'تغيّر محتوى الصفحة بالكود.',
-      blocks: [
-        { p: '<b>DOM</b> هو تمثيل الصفحة في الذاكرة. JS بتقدر تقرا وتغيّر أي عنصر فيه.' },
-        { code: 'const title = document.querySelector("h1");\ntitle.textContent = "عنوان جديد";\ntitle.style.color = "#22e1ff";\n\nconst box = document.createElement("p");\nbox.textContent = "فقرة جديدة";\ndocument.body.appendChild(box);' },
-        { list: ['<code>querySelector</code> بيجيب أول عنصر مطابق (زي CSS selector).', '<code>querySelectorAll</code> بيجيب كل العناصر.', '<code>textContent</code> النص، <code>innerHTML</code> الـ HTML.', '<code>createElement</code> + <code>appendChild</code> لإضافة عنصر.'] },
-        { warn: 'لو الـ script اشتغل قبل ما الصفحة تتحمّل، العنصر هيكون <code>null</code>. الحل: حط السكربت آخر الـ body أو استخدم <code>DOMContentLoaded</code>.' }
-      ],
+      blocks: [],
       task: 'في الصفحة عنصر <code>&lt;h1 id="title"&gt;قديم&lt;/h1&gt;</code>. غيّر نصه لـ «جديد» ولونه للأحمر، وأضف فقرة فيها «مرحبًا» في آخر الصفحة.',
       fixture: '<h1 id="title">قديم</h1>',
       starter: '// h1 موجود في الصفحة قبل تشغيل الكود\n\n',
@@ -189,11 +140,7 @@ window.CURRICULUM.push({
     {
       id: 'js-11', title: 'الأحداث (Events)', minutes: 9, mode: 'js',
       goal: 'تخلي زر يعمل حاجة لما تدوس عليه.',
-      blocks: [
-        { code: 'const btn = document.querySelector("#go");\n\nbtn.addEventListener("click", () => {\n  document.querySelector("#out").textContent = "اتداس!";\n});' },
-        { list: ['<code>addEventListener("click", fn)</code> بيسمع للحدث.', 'أشهر الأحداث: <code>click</code>، <code>input</code>، <code>submit</code>، <code>keydown</code>.', 'جوه الدالة بنعمل اللي عايزينه.'] },
-        { tip: 'كل تطبيق ويب بتستخدمه (واتساب، يوتيوب) هو في الأساس أحداث + تغيير في الـ DOM.' }
-      ],
+      blocks: [],
       task: 'في الصفحة زر <code>#go</code> و<div id="out">. لما تدوس على الزر، خلي نص <code>#out</code> يبقى «اتداس» وزوّد عدّاد <code>clicks</code> بواحد.',
       fixture: '<button id="go">اضغط</button><div id="out"></div>',
       starter: 'let clicks = 0;\nconst btn = document.querySelector("#go");\n\n',
@@ -207,12 +154,7 @@ window.CURRICULUM.push({
     {
       id: 'js-12', title: 'الأخطاء والتصحيح', minutes: 8, mode: 'js',
       goal: 'تقرا رسالة الخطأ وتتعامل معاه.',
-      blocks: [
-        { p: 'أشهر 3 أخطاء هتشوفها:' },
-        { list: ['<code>ReferenceError</code> — بتستخدم متغير مش موجود (غالبًا غلطة إملائية).', '<code>TypeError</code> — بتعمل عملية على نوع غلط (زي <code>null.name</code>).', '<code>SyntaxError</code> — قوس أو علامة ناقصة.'] },
-        { code: 'try {\n  const data = JSON.parse("نص مش JSON");\n} catch (err) {\n  console.log("فيه مشكلة:", err.message);\n} finally {\n  console.log("ده بيتنفذ دايمًا");\n}' },
-        { note: '<code>try/catch</code> بيمنع الكود إنه يقف تمامًا لما يحصل خطأ متوقع (زي بيانات جاية من المستخدم).' }
-      ],
+      blocks: [],
       task: 'اكتب دالة <code>safeParse(text)</code> بتحاول تعمل JSON.parse، وبترجع الكائن لو نجحت، أو <code>null</code> لو فشلت.',
       starter: 'function safeParse(text) {\n\n}\n',
       solution: 'function safeParse(text) {\n  try {\n    return JSON.parse(text);\n  } catch (err) {\n    return null;\n  }\n}\nconsole.log(safeParse(\'{"a":1}\'), safeParse("غلط"));',
@@ -226,12 +168,7 @@ window.CURRICULUM.push({
     {
       id: 'js-13', title: 'غير المتزامن (async)', minutes: 10, mode: 'js',
       goal: 'تفهم ليه الكود بيستنى البيانات من النت.',
-      blocks: [
-        { p: 'لما تطلب بيانات من سيرفر، الرد مش بييجي فورًا. عشان كده JS بتستخدم <b>Promise</b> و <b>async/await</b>.' },
-        { code: 'async function getData() {\n  const res = await fakeFetch();\n  return res;\n}\n\n// fakeFetch بترجع Promise بتحل بعد لحظة' },
-        { list: ['<code>async</code> قبل الدالة معناها إنها بترجع Promise.', '<code>await</code> بتوقف الدالة لحد ما النتيجة توصل (من غير ما توقف الصفحة).', '<code>then</code> الطريقة القديمة.'] },
-        { tip: 'في المشاريع الحقيقية هتستخدم <code>fetch</code> مع <code>await</code> لجلب البيانات من API.' }
-      ],
+      blocks: [],
       task: 'اكتب دالة <code>loadUser()</code> بتعمل await لـ <code>fakeFetch()</code> وبترجع <code>res.name</code>.',
       starter: 'function fakeFetch() {\n  return new Promise((resolve) => setTimeout(() => resolve({ name: "محمود" }), 50));\n}\n\n',
       solution: 'function fakeFetch() {\n  return new Promise((resolve) => setTimeout(() => resolve({ name: "محمود" }), 50));\n}\n\nasync function loadUser() {\n  const res = await fakeFetch();\n  return res.name;\n}',
@@ -243,11 +180,7 @@ window.CURRICULUM.push({
     {
       id: 'js-14', title: 'مشروع: قائمة مهام', minutes: 16, mode: 'js', kind: 'project', xp: 60,
       goal: 'تبني منطق تطبيق مهام كامل.',
-      blocks: [
-        { p: 'هتكتب منطق تطبيق مهام: إضافة، حذف، وعدّ. الواجهة موجودة، وانت بتكتب الدوال.' },
-        { list: ['<code>addTask(title)</code> تضيف مهمة للستة.', '<code>removeTask(index)</code> تشيل مهمة.', '<code>pending()</code> ترجع عدد المهام اللي لسه متعملتش.'] },
-        { tip: 'ده أول تطبيق بمنطق حقيقي. ركّز في أسماء الدوال والمدخلات.' }
-      ],
+      blocks: [],
       task: 'كمّل الدوال: addTask تضيف {title, done:false}، removeTask تحذف بالترتيب، pending تعد المهام اللي done = false.',
       starter: 'const tasks = [];\n\nfunction addTask(title) {\n\n}\n\nfunction removeTask(index) {\n\n}\n\nfunction pending() {\n\n}\n',
       solution: 'const tasks = [];\n\nfunction addTask(title) {\n  tasks.push({ title, done: false });\n  return tasks.length;\n}\n\nfunction removeTask(index) {\n  tasks.splice(index, 1);\n}\n\nfunction pending() {\n  return tasks.filter((t) => !t.done).length;\n}',
