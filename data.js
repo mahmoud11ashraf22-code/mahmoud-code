@@ -51,6 +51,30 @@ window.Data = (function () {
     persist();
   }
 
+  const ERR = {
+    invalid_email: 'الإيميل مش صحيح',
+    email_taken: 'الإيميل ده مستخدم بالفعل — جرّب تدخل بدل ما تعمل حساب جديد',
+    weak_password: 'كلمة السر ضعيفة — 8 حروف على الأقل',
+    invalid_credentials: 'الإيميل أو كلمة السر غلط',
+    invalid_code: 'الكود مش صح',
+    unauthorized: 'جلستك انتهت — سجّل دخول تاني',
+    forbidden: 'مش مسموح بالعملية دي',
+    not_found: 'الحاجة دي مش موجودة',
+    rate_limited: 'جرّب بعد شوية — في حد أقصى للطلبات',
+    quota_exceeded: 'الكوتة خلصت النهاردة'
+  };
+  function arErr(e) {
+    const code = (e && e.code) || '';
+    if (ERR[code]) return ERR[code];
+    const st = e && e.status;
+    if (st === 401) return 'جلستك انتهت — سجّل دخول تاني';
+    if (st === 403) return 'مش مسموح بالعملية دي';
+    if (st === 404) return 'الحاجة دي مش موجودة';
+    if (st === 429) return 'جرّب بعد شوية — في حد أقصى للطلبات';
+    if (st >= 500) return 'السيرفر فيه مشكلة دلوقتي — جرّب تاني بعد شوية';
+    return 'حصلت مشكلة — جرّب تاني';
+  }
+
   return {
     BASE,
     get state() { return state; },
@@ -58,6 +82,7 @@ window.Data = (function () {
     user() { return user; },
     token() { return token; },
     online() { return !!token; },
+    err(e) { return arErr(e); },
 
     // ---- auth ----
     async register(name, email, password) {
@@ -73,7 +98,10 @@ window.Data = (function () {
     async logout() { try { await call('/auth/logout', { method: 'POST' }); } catch (e) { } setSession('', null); },
     async me() {
       try { const r = await call('/me'); applyUser(r.user); return r; }
-      catch (e) { if (e.status === 401) setSession('', null); throw e; }
+      catch (e) {
+        if (e.status === 401) { setSession('', null); state.name = ''; persist(); try { localStorage.setItem('mcode.expired', '1'); } catch (x) { } }
+        throw e;
+      }
     },
     async resetStart(email, code) { return call('/auth/reset/start', { method: 'POST', body: { email, code } }); },
     async resetFinish(reset_token, password) { return call('/auth/reset/finish', { method: 'POST', body: { reset_token, password } }); },

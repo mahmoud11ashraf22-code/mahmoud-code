@@ -224,13 +224,13 @@ function renderHome() {
   <section class="sec">
     <div class="sec-head"><div><h2>أدوات التدريب</h2><p>مشاهدة مش تعلّم — هنا بتتدرب.</p></div></div>
     <div class="grid g4">
-      <a class="track" href="#/playground"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#FACC15,#6C2BD9)">⌨</div><div><h4>Playground</h4><div class="sub">مساحة حرة</div></div></div><p class="desc">اكتب HTML و CSS و JS وشوف الناتج فورًا.</p></a>
-      <a class="track" href="#/debug"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">🐞</div><div><h4>مختبر الأخطاء</h4><div class="sub">Debug Lab</div></div></div><p class="desc">كود مكسور ومهمتك تصلّحه.</p></a>
+      <a class="track" href="#/playground"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#FACC15,#6C2BD9)">⌨</div><div><h4>مساحة التجربة</h4><div class="sub">مساحة حرة</div></div></div><p class="desc">اكتب HTML و CSS و JS وشوف الناتج فورًا.</p></a>
+      <a class="track" href="#/debug"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">🐞</div><div><h4>مختبر الأخطاء</h4><div class="sub">تصليح أكواد</div></div></div><p class="desc">كود مكسور ومهمتك تصلّحه.</p></a>
       <a class="track" href="#/review"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2563EB,#6C2BD9)">👀</div><div><h4>مراجعة الكود</h4><div class="sub">Code Review</div></div></div><p class="desc">اكتشف المشاكل في أكواد حقيقية.</p></a>
-      <a class="track" href="#/interview"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2ee6a8,#2563EB)">💼</div><div><h4>محاكاة مقابلات</h4><div class="sub">Interview</div></div></div><p class="desc">أسئلة مقابلات بإجابات نموذجية.</p></a>
+      <a class="track" href="#/interview"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#2ee6a8,#2563EB)">💼</div><div><h4>محاكاة مقابلات</h4><div class="sub">مقابلات عمل</div></div></div><p class="desc">أسئلة مقابلات بإجابات نموذجية.</p></a>
       <a class="track" href="#/gallery"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#FACC15,#ff3ea5)">🖼</div><div><h4>المعرض</h4><div class="sub">Gallery</div></div></div><p class="desc">أعمال الطلاب — كود بيشتغل.</p></a>
       <a class="track" href="#/focus"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#6C2BD9,#2ee6a8)">⏱</div><div><h4>جلسة تركيز</h4><div class="sub">Pomodoro</div></div></div><p class="desc">25 دقيقة تركيز بتتسجل على حسابك.</p></a>
-      <a class="track" href="#/battles"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">⚔</div><div><h4>تحديات 1 ضد 1</h4><div class="sub">Battles</div></div></div><p class="desc">نفس التحدي، أول واحد ينجح ياخد النقاط.</p></a>
+      <a class="track" href="#/battles"><div class="track-top"><div class="track-ico" style="background:linear-gradient(135deg,#ff5470,#6C2BD9)">⚔</div><div><h4>تحديات 1 ضد 1</h4><div class="sub">مبارزات</div></div></div><p class="desc">نفس التحدي، أول واحد ينجح ياخد النقاط.</p></a>
     </div>
   </section>
 
@@ -947,6 +947,9 @@ function renderCertificate() {
 async function init() {
   paintStats();
   if (Data.online()) { try { await Data.me(); paintStats(); } catch (e) { } }
+  try {
+    if (localStorage.getItem('mcode.expired')) { localStorage.removeItem('mcode.expired'); toast('جلستك انتهت — سجّل دخول تاني', 'err'); }
+  } catch (e) { }
   route();
   window.addEventListener('hashchange', route);
   $('#menuBtn').onclick = () => $('#mainnav').classList.toggle('open');
@@ -974,7 +977,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 let PG = { html: '<h1>مرحبًا 👋</h1>\n<p>اكتب أي HTML هنا وشوف الناتج.</p>', css: 'body{font-family:sans-serif;padding:16px;background:#0b0b16;color:#fff}\nh1{color:#FACC15}', js: 'console.log("جاهز!");' };
 function renderPlayground() {
   $('#app').innerHTML = `
-  <div class="sec-head" style="margin-top:8px"><div><h2>Playground</h2><p>مساحة حرة: اكتب HTML و CSS و JavaScript وشوف الناتج فورًا. مساحة تجاربك بتتحفظ على جهازك.</p></div>
+  <div class="sec-head" style="margin-top:8px"><div><h2>مساحة التجربة</h2><p>مساحة حرة: اكتب HTML و CSS و JavaScript وشوف الناتج فورًا. مساحة تجاربك بتتحفظ على جهازك.</p></div>
     <button class="btn btn-primary btn-sm" id="pgRun">▶ تشغيل</button></div>
   <div class="pg">
     <div class="pg-editors">
@@ -1054,7 +1057,7 @@ async function renderChallenges() {
           <div><h4>${esc(c.title)}</h4><p>${esc((c.description || '').slice(0, 90))} · ${c.points || 0} XP</p></div>
           <a class="btn btn-ghost btn-sm" href="#/playground">حلّها</a></div>`).join('')}`
       : `<div class="crumb">تحديات الأسبوع</div><p style="color:var(--muted);font-size:13px;margin:8px 0 0">مفيش تحدي نشط دلوقتي — التحديات تحت شغالة على جهازك.</p>`;
-  } catch (e) { $('#liveCh').innerHTML = `<p style="color:var(--muted);font-size:13px">تحديات السيرفر مش متاحة دلوقتي (${esc(e.message)}).</p>`; }
+  } catch (e) { $('#liveCh').innerHTML = `<p style="color:var(--muted);font-size:13px">تحديات السيرفر مش متاحة دلوقتي (${esc(Data.err(e))}).</p>`; }
 }
 function renderDebug() {
   const t = trackOf('debuglab');
@@ -1202,7 +1205,7 @@ async function renderVerify(code) {
         ${r.valid ? `<p style="color:var(--muted)">${esc(r.certificate.student_name)} — ${esc(r.certificate.title)}<br>${new Date(r.certificate.issued_at).toLocaleDateString('ar-EG')} · ${esc(r.certificate.id)}</p>` : `<p style="color:var(--muted)">السبب: ${esc(r.reason || '')}</p>`}
       </div>` + footer();
     } catch (e) {
-      $('#app').innerHTML = `<div class="card" style="text-align:center;padding:30px"><h3>مش قادر أتحقق</h3><p style="color:var(--muted)">${esc(e.message)}</p></div>`;
+      $('#app').innerHTML = `<div class="card" style="text-align:center;padding:30px"><h3>مش قادر أتحقق</h3><p style="color:var(--muted)">${esc(Data.err(e))}</p></div>`;
     }
     return;
   }
@@ -1316,7 +1319,7 @@ function renderAccount() {
   if ($('#editName')) $('#editName').onclick = () => askName(() => { if (Data.online()) Data.me().catch(() => { }); renderAccount(); });
   if ($('#recBtn')) $('#recBtn').onclick = async () => {
     try { const r = await Data.newRecovery(); modal(`<h3>كود الاسترجاع الجديد</h3><p>الكود القديم اتبطل. احفظ ده:</p><div class="card" style="text-align:center;font-family:var(--mono);font-size:20px">${esc(r.recovery_code)}</div>`); }
-    catch (e) { toast(e.message, 'err'); }
+    catch (e) { toast(Data.err(e), 'err'); }
   };
   if ($('#sessBtn')) $('#sessBtn').onclick = async () => {
     try {
@@ -1324,8 +1327,8 @@ function renderAccount() {
       modal(`<h3>أجهزتك</h3>${list.map((x) => `<div class="path-item" style="grid-template-columns:1fr auto;padding:10px 12px;margin-bottom:8px">
         <div><b>${esc((x.user_agent || 'جهاز').slice(0, 40))}</b><div class="crumb">${new Date(x.created_at).toLocaleString('ar-EG')}${x.current ? ' · الجلسة الحالية' : ''}</div></div>
         ${x.current ? '' : `<button class="btn btn-ghost btn-sm" data-kill="${esc(x.id)}">خروج</button>`}</div>`).join('')}`);
-      $$('[data-kill]').forEach((b) => b.onclick = async () => { try { await Data.killSession(b.dataset.kill); toast('اتقفلت', 'ok'); closeModal(); } catch (e) { toast(e.message, 'err'); } });
-    } catch (e) { toast(e.message, 'err'); }
+      $$('[data-kill]').forEach((b) => b.onclick = async () => { try { await Data.killSession(b.dataset.kill); toast('اتقفلت', 'ok'); closeModal(); } catch (e) { toast(Data.err(e), 'err'); } });
+    } catch (e) { toast(Data.err(e), 'err'); }
   };
   if ($('#logoutBtn')) $('#logoutBtn').onclick = async () => { await Data.logout(); toast('خرجت', 'ok'); renderAccount(); };
 }
@@ -1348,7 +1351,7 @@ async function renderLeaderboard() {
         <div class="path-num">${x.rank}</div>
         <div><h4>${esc(x.name)} ${r.me && r.me.id === x.id ? '<span class="pill" style="font-size:10px">أنت</span>' : ''}</h4><p>${esc(x.level_name || '')}</p></div>
         <div class="crumb">${scope === 'referrals' ? x.invites + ' إحالة' : x.xp + ' XP'} · ${x.streak}🔥</div></div>`).join('')}</div>`;
-    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
   };
   $$('[data-scope]').forEach((b) => b.onclick = () => {
     $$('[data-scope]').forEach((x) => { x.className = 'btn btn-sm ' + (x === b ? 'btn-primary' : 'btn-ghost'); });
@@ -1371,7 +1374,7 @@ async function renderForum() {
         <div><h4>${esc(t.title)}</h4><p>${esc(t.author_name || '')} · ${t.replies_count || 0} رد · ${esc(t.category || '')}</p></div>
         <div class="crumb">${new Date(t.created_at).toLocaleDateString('ar-EG')}</div></a>`).join('') :
         '<p style="text-align:center;color:var(--muted);padding:20px">مفيش مواضيع لسه.</p>';
-    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
   };
   await draw();
   if ($('#newThread')) $('#newThread').onclick = () => {
@@ -1382,7 +1385,7 @@ async function renderForum() {
       <button class="btn btn-primary" id="thSend" style="width:100%;justify-content:center">انشر</button>`);
     $('#thSend').onclick = async () => {
       try { await Data.newThread($('#thTitle').value.trim(), $('#thBody').value.trim(), $('#thCat').value); closeModal(); toast('اتنشر ✓', 'ok'); draw(); }
-      catch (e) { toast(e.message, 'err'); }
+      catch (e) { toast(Data.err(e), 'err'); }
     };
   };
 }
@@ -1402,9 +1405,9 @@ async function renderThread(id) {
       ${Data.online() ? `<div style="margin-top:14px"><textarea id="repBody" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea>
         <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary btn-sm" id="repSend">رد</button></div></div>` : ''}`;
     if ($('#repSend')) $('#repSend').onclick = async () => {
-      try { await Data.reply(id, $('#repBody').value.trim()); toast('اتنشر ✓', 'ok'); renderThread(id); } catch (e) { toast(e.message, 'err'); }
+      try { await Data.reply(id, $('#repBody').value.trim()); toast('اتنشر ✓', 'ok'); renderThread(id); } catch (e) { toast(Data.err(e), 'err'); }
     };
-  } catch (e) { $('#thBox').innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+  } catch (e) { $('#thBox').innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
 }
 
 /* ---------- admin ---------- */
@@ -1432,7 +1435,7 @@ async function renderAdmin() {
         <tr style="color:var(--dim);text-align:right"><th style="padding:6px">الاسم</th><th>الدور</th><th>XP</th><th>دروس</th><th>الحالة</th><th></th></tr>
         ${(us.users || []).map((x) => `<tr style="border-top:1px solid var(--line)">
           <td style="padding:6px">${esc(x.name)}<div class="crumb">${esc(x.email || '')}</div></td>
-          <td>${esc(x.role)}</td><td>${x.xp ?? 0}</td><td>${x.lessons_done ?? 0}</td><td>${esc(x.status || 'active')}</td>
+          <td>${esc(x.role === 'admin' ? 'أدمن' : x.role === 'teacher' ? 'مدرّس' : 'طالب')}</td><td>${x.xp ?? 0}</td><td>${x.lessons_done ?? 0}</td><td>${esc(x.status === 'banned' ? 'موقوف' : x.status === 'deleted' ? 'محذوف' : 'نشط')}</td>
           <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-rc="${esc(x.id)}">كود استرجاع</button>
           <button class="btn btn-ghost btn-sm" data-role="${esc(x.id)}" data-cur="${esc(x.role)}">تبديل الدور</button>
           <button class="btn btn-ghost btn-sm" data-hide="${esc(x.id)}">إخفاء</button>
@@ -1444,20 +1447,20 @@ async function renderAdmin() {
         <button class="btn btn-primary btn-sm" id="admBackup">اعمل نسخة دلوقتي</button></div>`;
     $$('[data-rc]').forEach((b) => b.onclick = async () => {
       try { const r = await Data.adminResetCode(b.dataset.rc); modal(`<h3>كود استرجاع</h3><p>صالح 24 ساعة. ابعته للطالب.</p><div class="card" style="text-align:center;font-family:var(--mono);font-size:20px">${esc(r.code)}</div>`); }
-      catch (e) { toast(e.message, 'err'); }
+      catch (e) { toast(Data.err(e), 'err'); }
     });
     $$('[data-hide]').forEach((b) => b.onclick = async () => {
       if (!confirm('إخفاء المستخدم من الليدربورد؟')) return;
-      try { await Data.adminHideUser(b.dataset.hide); toast('اتخفى', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
+      try { await Data.adminHideUser(b.dataset.hide); toast('اتخفى', 'ok'); renderAdmin(); } catch (e) { toast(Data.err(e), 'err'); }
     });
     $$('[data-del]').forEach((b) => b.onclick = async () => {
       if (!confirm('حذف الحساب نهائيًا (soft delete)؟')) return;
-      try { await Data.adminDeleteUser(b.dataset.del); toast('اتحذف', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
+      try { await Data.adminDeleteUser(b.dataset.del); toast('اتحذف', 'ok'); renderAdmin(); } catch (e) { toast(Data.err(e), 'err'); }
     });
     $$('[data-role]').forEach((b) => b.onclick = async () => {
       const next = b.dataset.cur === 'student' ? 'teacher' : b.dataset.cur === 'teacher' ? 'admin' : 'student';
       if (!confirm('تحويل الدور لـ ' + next + '؟')) return;
-      try { await Data.adminPatchUser(b.dataset.role, { role: next }); toast('اتغير', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
+      try { await Data.adminPatchUser(b.dataset.role, { role: next }); toast('اتغير', 'ok'); renderAdmin(); } catch (e) { toast(Data.err(e), 'err'); }
     });
     Data.adminErrors(24).then((er) => {
       const rows = er.groups || er.errors || er.items || [];
@@ -1471,10 +1474,10 @@ async function renderAdmin() {
     if (bk) bk.onclick = async () => {
       bk.disabled = true; bk.textContent = 'بشتغل…';
       try { const r = await Data.adminBackup(); toast('اتعملت النسخة' + (r.key || r.id ? ': ' + (r.key || r.id) : ''), 'ok'); }
-      catch (e) { toast(e.message, 'err'); }
+      catch (e) { toast(Data.err(e), 'err'); }
       bk.disabled = false; bk.textContent = 'اعمل نسخة دلوقتي';
     };
-  } catch (e) { $('#admBox').innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+  } catch (e) { $('#admBox').innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
 }
 
 /* ---------- certificates (API) ---------- */
@@ -1499,7 +1502,7 @@ async function renderCertificates() {
       <div style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#/verify/${esc(c.id)}">تحقق</a></div></div>`).join('')}</div>` :
       `<div style="text-align:center;padding:20px"><div style="font-size:34px">🎓</div><h3 style="margin:8px 0">مفيش شهادات لسه</h3>
        <p style="color:var(--muted);font-size:13.5px">خلّص مسار كامل وهتاخد شهادته، أو خلّص الاختبار النهائي لشهادة الأكاديمية.</p></div>`;
-  } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+  } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
 }
 
 /* ---------- gallery ---------- */
@@ -1521,16 +1524,16 @@ async function renderGallery() {
         '<p style="text-align:center;color:var(--muted);padding:20px">المعرض فاضي — كن أول واحد ينشر عمله.</p>';
       $$('[data-like]').forEach((b) => b.onclick = async () => {
         if (!Data.online()) return toast('سجّل عشان تعمل لايك', 'err');
-        try { await Data.likeGallery(b.dataset.like); draw(sort); } catch (e) { toast(e.message, 'err'); }
+        try { await Data.likeGallery(b.dataset.like); draw(sort); } catch (e) { toast(Data.err(e), 'err'); }
       });
       $$('[data-code]').forEach((b) => b.onclick = async () => {
         try {
           const one = await Data.galleryItem(b.dataset.code);
           const g = one.entry || one;
           modal(`<h3>${esc(g.title)}</h3><pre class="code" dir="ltr" style="max-height:320px;overflow:auto">${esc(g.code)}</pre>`);
-        } catch (e) { toast(e.message, 'err'); }
+        } catch (e) { toast(Data.err(e), 'err'); }
       });
-    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
   };
   await draw('new');
   if ($('#galNew')) $('#galNew').onclick = () => {
@@ -1543,7 +1546,7 @@ async function renderGallery() {
       <button class="btn btn-primary" id="gSend" style="width:100%;justify-content:center">انشر</button>`);
     $('#gSend').onclick = async () => {
       try { await Data.publishGallery($('#gTitle').value.trim(), $('#gDesc').value.trim(), $('#gLang').value, $('#gCode').value); closeModal(); toast('اتنشر ✓', 'ok'); draw('new'); }
-      catch (e) { toast(e.message, 'err'); }
+      catch (e) { toast(Data.err(e), 'err'); }
     };
   };
 }
@@ -1582,7 +1585,7 @@ function renderFocus() {
   $('#fDone').onclick = async () => {
     clearInterval(focusTimer); focusTimer = null;
     const done = Math.max(1, Math.round((25 * 60 - focusLeft) / 60));
-    if (Data.online()) { try { await Data.session(done, 'pomodoro'); toast('اتسجلت ' + done + ' دقيقة', 'ok'); renderFocus(); } catch (e) { toast(e.message, 'err'); } }
+    if (Data.online()) { try { await Data.session(done, 'pomodoro'); toast('اتسجلت ' + done + ' دقيقة', 'ok'); renderFocus(); } catch (e) { toast(Data.err(e), 'err'); } }
     else toast('سجّل حساب عشان الجلسة تتحفظ', 'err');
     focusLeft = 25 * 60; paint();
   };
@@ -1601,12 +1604,12 @@ async function renderBattles() {
       <div style="display:flex;gap:6px">${Data.online() && b.status === 'open' ? `<button class="btn btn-ghost btn-sm" data-join="${esc(b.id)}">انضم</button>` : ''}</div></div>`).join('')
       : '<p style="text-align:center;color:var(--muted);padding:20px">مفيش تحديات مفتوحة.</p>') +
       (Data.online() ? `<div style="margin-top:14px"><button class="btn btn-primary btn-sm" id="btNew">اعمل تحدي</button></div>` : '');
-    $$('[data-join]').forEach((b) => b.onclick = async () => { try { await Data.joinBattle(b.dataset.join); toast('انضممت', 'ok'); renderBattles(); } catch (e) { toast(e.message, 'err'); } });
+    $$('[data-join]').forEach((b) => b.onclick = async () => { try { await Data.joinBattle(b.dataset.join); toast('انضممت', 'ok'); renderBattles(); } catch (e) { toast(Data.err(e), 'err'); } });
     if ($('#btNew')) $('#btNew').onclick = async () => {
       try { const ch = await Data.challenges(); const list2 = ch.challenges || []; if (!list2.length) return toast('مفيش تحديات متاحة', 'err');
-        await Data.createBattle(list2[0].id); toast('اتعمل', 'ok'); renderBattles(); } catch (e) { toast(e.message, 'err'); }
+        await Data.createBattle(list2[0].id); toast('اتعمل', 'ok'); renderBattles(); } catch (e) { toast(Data.err(e), 'err'); }
     };
-  } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+  } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
 }
 
 /* ---------- portfolio ---------- */
@@ -1631,5 +1634,5 @@ async function renderPortfolio(username) {
       ${pf.stats ? `<div class="grid g3" style="gap:8px;margin-top:16px"><div class="stat"><b>${pf.stats.lessons_completed || 0}</b><span>درس</span></div><div class="stat"><b>${pf.stats.certificates || 0}</b><span>شهادة</span></div><div class="stat"><b>${pf.xp || 0}</b><span>XP</span></div></div>` : ''}
       ${(pf.certificates || []).length ? `<div style="margin-top:16px"><div class="crumb">الشهادات</div>${pf.certificates.map((c) => `<div class="pill" style="margin:6px 4px">${esc(c.id)}</div>`).join('')}</div>` : ''}
     </div>`;
-  } catch (e) { $('#pfBox').innerHTML = `<p style="color:var(--red);text-align:center;padding:20px">${esc(e.message)}</p>`; }
+  } catch (e) { $('#pfBox').innerHTML = `<p style="color:var(--red);text-align:center;padding:20px">${esc(Data.err(e))}</p>`; }
 }
