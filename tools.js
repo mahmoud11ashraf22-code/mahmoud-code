@@ -233,7 +233,10 @@
 
   /* ---------- zero confusion: step execution + predict ---------- */
   function currentCode() {
-    if (window.CM && typeof CM.getValue === 'function') { try { return CM.getValue(); } catch (e) { } }
+    const wrap = document.querySelector('.CodeMirror');
+    if (wrap && wrap.CodeMirror && typeof wrap.CodeMirror.getValue === 'function') {
+      try { return wrap.CodeMirror.getValue(); } catch (e) { }
+    }
     const ta = document.querySelector('#editor');
     return ta ? ta.value : '';
   }
