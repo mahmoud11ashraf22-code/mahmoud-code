@@ -48,6 +48,18 @@
     return map[id];
   }
 
+  function serverCards() {
+    if (!(window.Data && Data.online() && Data.flashcards)) return Promise.resolve(null);
+    return Data.flashcards(true).then((r) => {
+      const map = loadCards();
+      (r.cards || []).forEach((c) => {
+        map[c.card_id] = { box: c.box || 1, due: c.due_at ? new Date(c.due_at).getTime() : 0, reviews: c.reviews || 0, correct: c.correct || 0 };
+      });
+      saveCards(map);
+      return r;
+    }).catch(() => null);
+  }
+
   function renderCards() {
     const due = dueCards();
     const map = loadCards();
@@ -123,6 +135,13 @@
   }
   function renderQuiz(lessonId) {
     const L = lessonById(lessonId) || allLessons()[0];
+    if (window.Data && Data.online() && Data.quizResults) {
+      Data.quizResults().then((r) => {
+        const s2 = loadQuiz();
+        (r.results || []).forEach((x) => { s2[x.lesson_id] = { best: x.best_score || 0, total: x.total || 5, tries: x.attempts || 0, at: x.last_at ? new Date(x.last_at).getTime() : Date.now() }; });
+        saveQuiz(s2);
+      }).catch(() => { });
+    }
     const qs = quizFor(L.id);
     const app = document.getElementById('app');
     const saved = loadQuiz();
@@ -221,6 +240,53 @@
     return origRoute.apply(this, arguments);
   };
 
+  /* ---------- lesson extras: quiz link + notes ---------- */
+  function lessonHook() {
+    const h = (location.hash || '').slice(2);
+    if (h.indexOf('lesson/') !== 0) return;
+    const id = h.split('/')[1];
+    const app = document.getElementById('app');
+    if (!app || app.querySelector('#lessonTools')) return;
+    const box = document.createElement('div');
+    box.id = 'lessonTools';
+    box.className = 'card';
+    box.style.marginTop = '16px';
+    box.innerHTML = '<div class="crumb">أدوات الدرس</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<a class="btn btn-primary btn-sm" href="#/quiz/' + esc(id) + '">اختبار سريع (5 أسئلة)</a>' +
+      '<a class="btn btn-ghost btn-sm" href="#/cards">بطاقات المراجعة</a>' +
+      '<button class="btn btn-ghost btn-sm" id="noteToggle">ملاحظاتي على الدرس</button></div>' +
+      '<div id="noteWrap" style="display:none;margin-top:12px">' +
+      '<textarea id="noteBox" placeholder="اكتب ملاحظاتك هنا… (بتتحفظ على حسابك)" style="width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn btn-primary btn-sm" id="noteSave">حفظ</button><span id="noteMsg" class="crumb"></span></div></div>';
+    app.appendChild(box);
+    const toggle = box.querySelector('#noteToggle'), wrap = box.querySelector('#noteWrap');
+    const ta = box.querySelector('#noteBox'), save = box.querySelector('#noteSave'), msg = box.querySelector('#noteMsg');
+    toggle.onclick = () => {
+      wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+      if (wrap.style.display === 'block' && !ta.dataset.loaded) {
+        ta.dataset.loaded = '1';
+        try { const local = JSON.parse(localStorage.getItem('mc.notes') || '{}'); if (local[id]) ta.value = local[id]; } catch (e) { }
+        if (window.Data && Data.online() && Data.notes) {
+          Data.notes(id).then((r) => {
+            const n = (r.notes || [])[0];
+            if (n && n.text) { ta.value = n.text; const l = JSON.parse(localStorage.getItem('mc.notes') || '{}'); l[id] = n.text; localStorage.setItem('mc.notes', JSON.stringify(l)); }
+          }).catch(() => { });
+        }
+      }
+    };
+    save.onclick = () => {
+      const text = ta.value.trim();
+      const l = JSON.parse(localStorage.getItem('mc.notes') || '{}');
+      if (text) l[id] = text; else delete l[id];
+      localStorage.setItem('mc.notes', JSON.stringify(l));
+      msg.textContent = 'اتحفظت على الجهاز';
+      if (window.Data && Data.online() && Data.noteSave) {
+        Data.noteSave(id, text).then(() => { msg.textContent = 'اتحفظت على حسابك ✓'; }).catch((e) => { msg.textContent = 'مش قادر أحفظ على السيرفر: ' + Data.err(e); });
+      }
+    };
+  }
+
   /* ---------- nav links ---------- */
   function addNav() {
     const nav = document.getElementById('mainnav');
@@ -232,7 +298,8 @@
       nav.appendChild(a);
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(addNav, 60));
-  else setTimeout(addNav, 60);
-  window.addEventListener('hashchange', addNav);
+  function boot() { addNav(); setTimeout(lessonHook, 150); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 60));
+  else setTimeout(boot, 60);
+  window.addEventListener('hashchange', () => setTimeout(boot, 150));
 })();
