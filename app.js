@@ -1460,10 +1460,11 @@ async function renderAdmin() {
       try { await Data.adminPatchUser(b.dataset.role, { role: next }); toast('اتغير', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
     });
     Data.adminErrors(24).then((er) => {
-      const rows = er.errors || er.items || [];
+      const rows = er.groups || er.errors || er.items || [];
+      const total = er.total != null ? er.total : rows.length;
       const box = $('#admErr'); if (!box) return;
-      box.innerHTML = rows.length
-        ? `<div style="font-size:13px">${er.count != null ? 'العدد: ' + er.count + ' — ' : ''}</div>` + rows.slice(0, 10).map((x) => `<div class="crumb" style="padding:4px 0;border-top:1px solid var(--line)">${esc((x.created_at || x.ts || '') + ' · ' + (x.path || x.route || '') + ' · ' + (x.message || x.error || ''))}</div>`).join('')
+      box.innerHTML = total
+        ? `<div style="font-size:13px;margin-bottom:6px">${total} خطأ في آخر 24 ساعة</div>` + rows.slice(0, 8).map((x) => `<div class="crumb" style="padding:5px 0;border-top:1px solid var(--line)">${esc((x.method || '') + ' ' + (x.path || x.route || ''))} · ${esc(String(x.status || ''))} · ${esc(x.code || x.message || '')} · ${x.hits || 1} مرة</div>`).join('')
         : '<p style="color:var(--muted)">مفيش أخطاء مسجلة.</p>';
     }).catch(() => { const box = $('#admErr'); if (box) box.innerHTML = '<p style="color:var(--muted)">تعذر جلب الأخطاء.</p>'; });
     const bk = $('#admBackup');
