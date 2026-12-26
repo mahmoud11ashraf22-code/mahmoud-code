@@ -60,7 +60,7 @@
         { label: 'النزول تحت الأرض بينهي اللعبة', expr: 'update({player:{x:0,y:600,vy:0},coins:[],score:0,state:"playing"}, 0.016).state', expect: 'over' }
       ]
     },
-    datasci: {
+    data: {
       id: 'ds-cap', title: 'مشروع نهاية المسار: تقرير بيانات كامل', minutes: 25, mode: 'python',
       goal: 'تاخد بيانات خام وتطلع منها تقرير فيه تنظيف وتلخيص وشواذ.',
       blocks: [
