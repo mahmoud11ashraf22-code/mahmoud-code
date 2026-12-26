@@ -5,7 +5,7 @@
 
   /* prices come from the platform owner; the server becomes the source of truth when PAY.ready */
   window.PRICING = [
-    { id: 'fundamentals', title: 'أساسيات البرمجة', price: 50 },
+    { id: 'basics', title: 'أساسيات البرمجة', price: 50 },
     { id: 'html', title: 'HTML', price: 35 },
     { id: 'css', title: 'CSS', price: 40 },
     { id: 'js', title: 'JavaScript', price: 80 },
@@ -19,7 +19,7 @@
     { id: 'databases', title: 'قواعد البيانات', price: 40 },
     { id: 'ai', title: 'الذكاء الاصطناعي', price: 70 },
     { id: 'security', title: 'الأمان السيبراني', price: 60 },
-    { id: 'datasci', title: 'علم البيانات', price: 70 },
+    { id: 'data', title: 'علم البيانات', price: 70 },
     { id: 'algorithms', title: 'الخوارزميات وهياكل البيانات', price: 60 },
     { id: 'gamedev', title: 'تطوير الألعاب', price: 60 },
     { id: 'mobile', title: 'تطوير الموبايل', price: 70 },
