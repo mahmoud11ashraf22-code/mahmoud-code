@@ -1039,12 +1039,22 @@ function listTrack(id) {
       <div class="crumb">${l.xp || 25} XP</div></a>`;
   }).join('')}</div>`;
 }
-function renderChallenges() {
+async function renderChallenges() {
   const t = trackOf('challenges');
   const done = t.lessons.filter((l) => S.done[l.id]).length;
   $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>تحديات 🎯</h2>
     <p>تحديات قصيرة بتست كيسز. كل تحدي بيديك XP وبيحسّن ترتيبك.</p></div>
-    <span class="pill">${done} / ${t.lessons.length} خلصت</span></div>` + listTrack('challenges') + footer();
+    <span class="pill">${done} / ${t.lessons.length} خلصت</span></div>
+    <div id="liveCh" class="card" style="margin-bottom:16px"><span class="loader"></span></div>` + listTrack('challenges') + footer();
+  try {
+    const r = await Data.challenges();
+    const list = r.challenges || [];
+    $('#liveCh').innerHTML = list.length
+      ? `<div class="crumb">تحديات الأسبوع (من السيرفر)</div>${list.map((c) => `<div class="path-item" style="grid-template-columns:1fr auto;padding:12px 16px;margin-top:8px">
+          <div><h4>${esc(c.title)}</h4><p>${esc((c.description || '').slice(0, 90))} · ${c.points || 0} XP</p></div>
+          <a class="btn btn-ghost btn-sm" href="#/playground">حلّها</a></div>`).join('')}`
+      : `<div class="crumb">تحديات الأسبوع</div><p style="color:var(--muted);font-size:13px;margin:8px 0 0">مفيش تحدي نشط دلوقتي — التحديات تحت شغالة على جهازك.</p>`;
+  } catch (e) { $('#liveCh').innerHTML = `<p style="color:var(--muted);font-size:13px">تحديات السيرفر مش متاحة دلوقتي (${esc(e.message)}).</p>`; }
 }
 function renderDebug() {
   const t = trackOf('debuglab');
@@ -1403,11 +1413,21 @@ async function renderAdmin() {
           <td style="padding:6px">${esc(x.name)}<div class="crumb">${esc(x.email || '')}</div></td>
           <td>${esc(x.role)}</td><td>${x.xp ?? 0}</td><td>${x.lessons_done ?? 0}</td><td>${esc(x.status || 'active')}</td>
           <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-rc="${esc(x.id)}">كود استرجاع</button>
-          <button class="btn btn-ghost btn-sm" data-role="${esc(x.id)}" data-cur="${esc(x.role)}">تبديل الدور</button></td></tr>`).join('')}
+          <button class="btn btn-ghost btn-sm" data-role="${esc(x.id)}" data-cur="${esc(x.role)}">تبديل الدور</button>
+          <button class="btn btn-ghost btn-sm" data-hide="${esc(x.id)}">إخفاء</button>
+          <button class="btn btn-ghost btn-sm" data-del="${esc(x.id)}" style="color:var(--red)">حذف</button></td></tr>`).join('')}
       </table></div></div>`;
     $$('[data-rc]').forEach((b) => b.onclick = async () => {
       try { const r = await Data.adminResetCode(b.dataset.rc); modal(`<h3>كود استرجاع</h3><p>صالح 24 ساعة. ابعته للطالب.</p><div class="card" style="text-align:center;font-family:var(--mono);font-size:20px">${esc(r.code)}</div>`); }
       catch (e) { toast(e.message, 'err'); }
+    });
+    $$('[data-hide]').forEach((b) => b.onclick = async () => {
+      if (!confirm('إخفاء المستخدم من الليدربورد؟')) return;
+      try { await Data.adminHideUser(b.dataset.hide); toast('اتخفى', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
+    });
+    $$('[data-del]').forEach((b) => b.onclick = async () => {
+      if (!confirm('حذف الحساب نهائيًا (soft delete)؟')) return;
+      try { await Data.adminDeleteUser(b.dataset.del); toast('اتحذف', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
     });
     $$('[data-role]').forEach((b) => b.onclick = async () => {
       const next = b.dataset.cur === 'student' ? 'teacher' : b.dataset.cur === 'teacher' ? 'admin' : 'student';

@@ -128,6 +128,8 @@ window.Data = (function () {
     async adminUsers(q) { return call('/admin/users?limit=50' + (q ? '&q=' + encodeURIComponent(q) : '')); },
     async adminPatchUser(id, patch) { return call('/admin/users/' + id, { method: 'PATCH', body: patch }); },
     async adminResetCode(id) { return call('/admin/users/' + id + '/reset-code', { method: 'POST', body: {} }); },
-    async adminRevokeCert(id, reason) { return call('/admin/certificates/' + id + '/revoke', { method: 'POST', body: { reason: reason || '' } }); }
+    async adminRevokeCert(id, reason) { return call('/admin/certificates/' + id + '/revoke', { method: 'POST', body: { reason: reason || '' } }); },
+    async adminDeleteUser(id) { return call('/admin/users/' + id, { method: 'DELETE' }); },
+    async adminHideUser(id) { return call('/admin/users/' + id + '/hide', { method: 'POST', body: {} }); }
   };
 })();
