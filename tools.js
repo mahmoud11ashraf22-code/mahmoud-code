@@ -231,6 +231,62 @@
 
 
 
+
+  /* ---------- arabic line-by-line translator ---------- */
+  const AR = [
+    [/^\s*\/\//, function (m, line) { return 'تعليق — الكود اللي بعده مش بيتنفذ، ده شرح للبني آدمين.'; }],
+    [/^\s*let\s+([A-Za-z_$][\w$]*)\s*=\s*(.+?);?\s*$/, function (m) { return 'بنعمل متغير اسمه «' + m[1] + '» ونحط فيه القيمة ' + m[2] + '. المتغير ده ممكن نغيّره بعدين.'; }],
+    [/^\s*const\s+([A-Za-z_$][\w$]*)\s*=\s*(.+?);?\s*$/, function (m) { return 'بنعرّف ثابت اسمه «' + m[1] + '» بقيمة ' + m[2] + '. الثابت مش بيتغير بعد كده.'; }],
+    [/^\s*var\s+([A-Za-z_$][\w$]*)/, function (m) { return 'الطريقة القديمة لتعريف متغير اسمه «' + m[1] + '». الأفضل تستخدم let.'; }],
+    [/^\s*([A-Za-z_$][\w$]*)\s*\+=\s*(.+?);?\s*$/, function (m) { return 'زوّد على «' + m[1] + '» القيمة ' + m[2] + ' (يعني ' + m[1] + ' = ' + m[1] + ' + ' + m[2] + ').'; }],
+    [/^\s*([A-Za-z_$][\w$]*)\s*=\s*(.+?);?\s*$/, function (m) { return 'غيّر قيمة «' + m[1] + '» وخليها ' + m[2] + '.'; }],
+    [/^\s*for\s*\((.*)\)/, function (m) { return 'حلقة تكرار: هتلف على الأوامر اللي جواها. الجزء جوه الأقواس بيقول: ' + m[1] + ' — ابدأ، وكرر طالما الشرط صح، وحدّث العداد كل لفة.'; }],
+    [/^\s*while\s*\((.*)\)/, function (m) { return 'حلقة بتفضل تلف طالما الشرط «' + m[1] + '» صح.'; }],
+    [/^\s*if\s*\((.*)\)/, function (m) { return 'شرط: لو «' + m[1] + '» طلع صح، نفّذ اللي جوه الأقواس.'; }],
+    [/^\s*else\s+if\s*\((.*)\)/, function (m) { return 'شرط بديل: لو اللي قبله مش صح، جرّب «' + m[1] + '».'; }],
+    [/^\s*else\b/, function () { return 'الحالة الأخيرة: لو كل الشروط اللي فوق مش صح، نفّذ ده.'; }],
+    [/^\s*function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/, function (m) { return 'بنعرّف دالة اسمها «' + m[1] + '» بتاخد (' + (m[2] || 'مفيش مدخلات') + ') ولما تناديها بتنفّذ الأوامر اللي جواها.'; }],
+    [/^\s*return\s*(.*?);?\s*$/, function (m) { return 'بترجع القيمة ' + (m[1] || '(فاضية)') + ' للكود اللي نادى الدالة، وتوقف الدالة عند السطر ده.'; }],
+    [/console\.log\s*\((.*)\)/, function (m) { return 'بنطبع في الكونسول: ' + m[1] + '.'; }],
+    [/^\s*\}\s*else\s*\{/, function () { return 'قفل بلوك الـ if وافتح بلوك else.'; }],
+    [/^\s*\}\s*$/, function () { return 'قفل البلوك اللي كان مفتوح.'; }],
+    [/^\s*\{\s*$/, function () { return 'افتح بلوك — الأوامر اللي جواه بتتنفذ مع بعض.'; }],
+    [/\.push\s*\((.*)\)/, function (m) { return 'ضيف ' + m[1] + ' في آخر المصفوفة.'; }],
+    [/\.length\b/, function () { return 'عدد العناصر في المصفوفة أو حروف النص.'; }],
+    [/^\s*[A-Za-z_$][\w$]*\s*\+\+\s*;?\s*$/, function () { return 'زوّد العداد واحد.'; }],
+    [/^\s*[A-Za-z_$][\w$]*\s*--\s*;?\s*$/, function () { return 'قلّل العداد واحد.'; }],
+    [/^\s*[A-Za-z_$][\w$]*\s*\(.*\)\s*;?\s*$/, function (m, line) { return 'نادي دالة: ' + line.trim().replace(/;$/, '') + ' — يعني نفّذ الأوامر اللي جواها.'; }],
+    [/^\s*$/, function () { return ''; }]
+  ];
+  function explainLine(line) {
+    for (const [re, fn] of AR) {
+      const m = line.match(re);
+      if (m) { try { return fn(m, line); } catch (e) { return ''; } }
+    }
+    return 'سطر تنفيذ: ' + line.trim();
+  }
+  function translatorPanel() {
+    const app = document.getElementById('app');
+    if (!app || app.querySelector('#arBox')) return;
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.id = 'arBox';
+    box.style.marginTop = '16px';
+    box.innerHTML = '<div class="crumb">الكود بالعربي — سطر بسطر</div>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px">كل سطر في المحرر وجنبه معناه بالعربي المبسط. بيتحدّث مع الكود اللي في المحرر.</p>' +
+      '<button class="btn btn-ghost btn-sm" id="arGo">اشرح الكود اللي في المحرر</button>' +
+      '<div id="arOut" style="margin-top:12px"></div>';
+    app.appendChild(box);
+    box.querySelector('#arGo').onclick = () => {
+      const code = currentCode();
+      const lines = code.split('\n');
+      box.querySelector('#arOut').innerHTML = lines.map((ln) => {
+        const ex = explainLine(ln);
+        return '<div class="ar-line"><code>' + esc(ln || ' ') + '</code>' + (ex ? '<p>' + esc(ex) + '</p>' : '') + '</div>';
+      }).join('');
+    };
+  }
+
   /* ---------- zero confusion: step execution + predict ---------- */
   function currentCode() {
     const wrap = document.querySelector('.CodeMirror');
@@ -431,6 +487,7 @@
     app.appendChild(box);
     tracePanel();
     predictPanel();
+    translatorPanel();
     const toggle = box.querySelector('#noteToggle'), wrap = box.querySelector('#noteWrap');
     const ta = box.querySelector('#noteBox'), save = box.querySelector('#noteSave'), msg = box.querySelector('#noteMsg');
     toggle.onclick = () => {
