@@ -1416,7 +1416,11 @@ async function renderAdmin() {
           <button class="btn btn-ghost btn-sm" data-role="${esc(x.id)}" data-cur="${esc(x.role)}">تبديل الدور</button>
           <button class="btn btn-ghost btn-sm" data-hide="${esc(x.id)}">إخفاء</button>
           <button class="btn btn-ghost btn-sm" data-del="${esc(x.id)}" style="color:var(--red)">حذف</button></td></tr>`).join('')}
-      </table></div></div>`;
+      </table></div></div>
+      <div class="card" style="margin-top:16px"><div class="crumb">أخطاء آخر 24 ساعة</div><div id="admErr" style="margin-top:8px;color:var(--muted)">بجيب…</div></div>
+      <div class="card" style="margin-top:16px"><div class="crumb">نسخة احتياطية</div>
+        <p style="color:var(--muted);margin:8px 0 12px">بتعمل نسخة من قاعدة البيانات على السيرفر.</p>
+        <button class="btn btn-primary btn-sm" id="admBackup">اعمل نسخة دلوقتي</button></div>`;
     $$('[data-rc]').forEach((b) => b.onclick = async () => {
       try { const r = await Data.adminResetCode(b.dataset.rc); modal(`<h3>كود استرجاع</h3><p>صالح 24 ساعة. ابعته للطالب.</p><div class="card" style="text-align:center;font-family:var(--mono);font-size:20px">${esc(r.code)}</div>`); }
       catch (e) { toast(e.message, 'err'); }
@@ -1434,6 +1438,20 @@ async function renderAdmin() {
       if (!confirm('تحويل الدور لـ ' + next + '؟')) return;
       try { await Data.adminPatchUser(b.dataset.role, { role: next }); toast('اتغير', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
     });
+    Data.adminErrors(24).then((er) => {
+      const rows = er.errors || er.items || [];
+      const box = $('#admErr'); if (!box) return;
+      box.innerHTML = rows.length
+        ? `<div style="font-size:13px">${er.count != null ? 'العدد: ' + er.count + ' — ' : ''}</div>` + rows.slice(0, 10).map((x) => `<div class="crumb" style="padding:4px 0;border-top:1px solid var(--line)">${esc((x.created_at || x.ts || '') + ' · ' + (x.path || x.route || '') + ' · ' + (x.message || x.error || ''))}</div>`).join('')
+        : '<p style="color:var(--muted)">مفيش أخطاء مسجلة.</p>';
+    }).catch(() => { const box = $('#admErr'); if (box) box.innerHTML = '<p style="color:var(--muted)">تعذر جلب الأخطاء.</p>'; });
+    const bk = $('#admBackup');
+    if (bk) bk.onclick = async () => {
+      bk.disabled = true; bk.textContent = 'بشتغل…';
+      try { const r = await Data.adminBackup(); toast('اتعملت النسخة' + (r.key || r.id ? ': ' + (r.key || r.id) : ''), 'ok'); }
+      catch (e) { toast(e.message, 'err'); }
+      bk.disabled = false; bk.textContent = 'اعمل نسخة دلوقتي';
+    };
   } catch (e) { $('#admBox').innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
 }
 

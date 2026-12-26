@@ -133,6 +133,8 @@ window.Data = (function () {
     async adminResetCode(id) { return call('/admin/users/' + id + '/reset-code', { method: 'POST', body: {} }); },
     async adminRevokeCert(id, reason) { return call('/admin/certificates/' + id + '/revoke', { method: 'POST', body: { reason: reason || '' } }); },
     async adminDeleteUser(id) { return call('/admin/users/' + id, { method: 'DELETE' }); },
-    async adminHideUser(id) { return call('/admin/users/' + id + '/hide', { method: 'POST', body: {} }); }
+    async adminHideUser(id) { return call('/admin/users/' + id + '/hide', { method: 'POST', body: {} }); },
+    async adminErrors(hours) { return call('/admin/errors?hours=' + (hours || 24)); },
+    async adminBackup() { return call('/admin/backup/run', { method: 'POST', body: {} }); }
   };
 })();
