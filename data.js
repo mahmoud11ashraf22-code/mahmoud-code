@@ -71,7 +71,10 @@ window.Data = (function () {
       return r;
     },
     async logout() { try { await call('/auth/logout', { method: 'POST' }); } catch (e) { } setSession('', null); },
-    async me() { const r = await call('/me'); applyUser(r.user); return r; },
+    async me() {
+      try { const r = await call('/me'); applyUser(r.user); return r; }
+      catch (e) { if (e.status === 401) setSession('', null); throw e; }
+    },
     async resetStart(email, code) { return call('/auth/reset/start', { method: 'POST', body: { email, code } }); },
     async resetFinish(reset_token, password) { return call('/auth/reset/finish', { method: 'POST', body: { reset_token, password } }); },
     async newRecovery() { return call('/me/recovery', { method: 'POST' }); },
