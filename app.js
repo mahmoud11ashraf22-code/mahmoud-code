@@ -137,7 +137,9 @@ function route() {
   if (page === 'track') return renderTrack(arg);
   if (page === 'lesson') return renderLesson(arg);
   if (page === 'exam') return renderExam();
-  if (page === 'certificate') return renderCertificate();
+  if (page === 'certificate') return renderCertificates();
+  if (page === 'thread') return renderThread(arg);
+  if (page === 'admin') return renderAdmin();
   renderHome();
 }
 
@@ -750,7 +752,7 @@ async function runAndCheck(L, mode) {
     v.innerHTML = `🎉 تمام! الدرس خلص. ${S.done[L.id] ? '' : 'خدت +' + (L.xp || 25) + ' XP.'} <a href="#" id="goNext" style="color:#fff;text-decoration:underline">الدرس اللي بعده ←</a>`;
     if (!S.done[L.id]) {
       S.done[L.id] = { t: Date.now() };
-      if (window.Data) Data.pushProgress(L.id, L.xp || 25, true, getCode());
+      if (Data.online()) Data.complete(L.id, results.filter((r) => r.ok).length, results.length).then((r) => { if (r && r.xp_awarded) toast('+' + r.xp_awarded + ' XP على السيرفر', 'ok'); }).catch(() => { });
       addXp(L.xp || 25, window.innerWidth / 2, window.innerHeight * 0.4);
       touchDay();
       toast('درس مكتمل ✓', 'ok');
@@ -763,6 +765,7 @@ async function runAndCheck(L, mode) {
     const fail = results.filter((r) => !r.ok).length;
     v.innerHTML = `مش مكتمل لسه — ${fail} شرط محتاج تعديل. بص على الشرط الأحمر فوق، وعدّل الكود وجرب تاني.`;
     S.tries[L.id] = (S.tries[L.id] || 0) + 1; save();
+    if (Data.online()) { const first = results.find((r) => !r.ok); if (first) Data.addMistake(L.id, (first.label + ' — ' + (first.msg || '')).slice(0, 380), getCode().slice(0, 4000)); }
     if (S.tries[L.id] >= 2) $('#btnHint').textContent = 'مساعدة 💡';
   }
 }
@@ -869,6 +872,7 @@ function submitExam() {
   if (score >= prev) S.exam = { score, passed: st.passed, date: today };
   if (st.passed && !(S.exam && S.exam.rewarded)) { S.exam.rewarded = true; S.xp += 150; }
   save(); paintStats();
+  if (Data.online()) Data.submitExam(score, st.passed).then((r) => { if (r && r.certificate) toast('شهادة الأكاديمية اتصدرت: ' + r.certificate.id, 'ok'); }).catch(() => { });
   paintExamResult();
   $('#examResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -933,8 +937,9 @@ function renderCertificate() {
 }
 
 /* ---------- init ---------- */
-function init() {
+async function init() {
   paintStats();
+  if (Data.online()) { try { await Data.me(); paintStats(); } catch (e) { } }
   route();
   window.addEventListener('hashchange', route);
   $('#menuBtn').onclick = () => $('#mainnav').classList.toggle('open');
@@ -956,7 +961,7 @@ function init() {
   paintStats();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
-document.addEventListener('DOMContentLoaded', init);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
 /* ---------- playground ---------- */
 let PG = { html: '<h1>مرحبًا 👋</h1>\n<p>اكتب أي HTML هنا وشوف الناتج.</p>', css: 'body{font-family:sans-serif;padding:16px;background:#0b0b16;color:#fff}\nh1{color:#FACC15}', js: 'console.log("جاهز!");' };
@@ -1147,7 +1152,22 @@ function askMentor() {
 }
 
 /* ---------- verify ---------- */
-function renderVerify(code) {
+async function renderVerify(code) {
+  if (Data.online() && code) {
+    $('#app').innerHTML = '<div class="card" style="text-align:center;padding:30px"><span class="loader"></span></div>';
+    try {
+      const r = await Data.verify(code);
+      $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>تحقق من شهادة</h2></div></div>
+      <div class="card ${r.valid ? 'glow' : ''}" style="text-align:center;padding:34px">
+        <div style="font-size:44px">${r.valid ? '✅' : '❌'}</div>
+        <h3 style="margin:8px 0">${r.valid ? 'شهادة صحيحة' : 'الشهادة غير صالحة'}</h3>
+        ${r.valid ? `<p style="color:var(--muted)">${esc(r.certificate.student_name)} — ${esc(r.certificate.title)}<br>${new Date(r.certificate.issued_at).toLocaleDateString('ar-EG')} · ${esc(r.certificate.id)}</p>` : `<p style="color:var(--muted)">السبب: ${esc(r.reason || '')}</p>`}
+      </div>` + footer();
+    } catch (e) {
+      $('#app').innerHTML = `<div class="card" style="text-align:center;padding:30px"><h3>مش قادر أتحقق</h3><p style="color:var(--muted)">${esc(e.message)}</p></div>`;
+    }
+    return;
+  }
   const mine = S.exam && S.exam.passed ? certCode() : null;
   const ok = code && mine && code.toUpperCase() === mine;
   $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>تحقق من شهادة</h2><p>كل شهادة ليها رقم تحقق.</p></div></div>
@@ -1168,113 +1188,249 @@ function certCode() {
 function renderAccount() {
   const u = Data.user();
   const online = Data.online();
+  const st = (u && u.stats) || {};
   $('#app').innerHTML = `
   <div class="sec-head" style="margin-top:8px"><div><h2>حسابي</h2>
-    <p>${online ? 'حسابك متصل — تقدمك بيتزامن مع السيرفر.' : 'التقدّم محفوظ على الجهاز. الحساب بيخلي تقدّمك يفضل معاك على أي جهاز.'}</p></div>
-    <span class="pill ${online ? 'ok' : ''}">${online ? 'متصل' : 'محلي'}</span></div>
+    <p>${online ? 'حسابك متصل — تقدّمك وXP بيتحفظوا على السيرفر.' : 'بتلعب كضيف: تقدّمك على الجهاز ده بس. اعمل حساب عشان يفضل معاك على أي جهاز ويظهر في الليدربورد.'}</p></div>
+    <span class="pill ${online ? 'ok' : ''}">${online ? 'متصل' : 'ضيف'}</span></div>
+  ${online ? `
   <div class="grid g2">
     <div class="card glow">
-      <div class="crumb">بياناتك</div>
-      <h3 style="margin:8px 0">${esc(S.name || 'ضيف')}</h3>
-      <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">${u ? esc(u.phone) : 'من غير حساب'}</p>
+      <div class="crumb">${esc(u.role === 'admin' ? 'أدمن' : u.role === 'teacher' ? 'مدرّس' : 'طالب')}</div>
+      <h3 style="margin:8px 0">${esc(u.name)}</h3>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 12px">${esc(u.email || '')}</p>
       <div class="grid g3" style="gap:8px">
-        <div class="stat" style="padding:10px"><b>${S.xp}</b><span>XP</span></div>
-        <div class="stat" style="padding:10px"><b>${CORE().filter((l) => S.done[l.id]).length}</b><span>درس</span></div>
-        <div class="stat" style="padding:10px"><b>${S.streak.count}</b><span>ستريك</span></div>
+        <div class="stat" style="padding:10px"><b>${u.xp || 0}</b><span>XP</span></div>
+        <div class="stat" style="padding:10px"><b>${st.lessons_completed || 0}</b><span>درس</span></div>
+        <div class="stat" style="padding:10px"><b>${(u.streak && u.streak.count) || 0}</b><span>ستريك</span></div>
       </div>
+      <p style="color:var(--muted);font-size:13px;margin:12px 0 0">المستوى: <b>${esc(u.level_name || '')}</b>${st.rank ? ' · ترتيبك: ' + st.rank : ''}</p>
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
         <button class="btn btn-ghost btn-sm" id="editName">تعديل الاسم</button>
-        ${online ? '<button class="btn btn-ghost btn-sm" id="logoutBtn">خروج</button>' : ''}
+        <button class="btn btn-ghost btn-sm" id="recBtn">كود استرجاع جديد</button>
+        <button class="btn btn-ghost btn-sm" id="sessBtn">أجهزتي</button>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn">خروج</button>
       </div>
+      <div id="accMsg" style="margin-top:10px;font-size:13px"></div>
     </div>
     <div class="card">
-      ${online ? `<div class="crumb">متصل</div><h3 style="margin:8px 0">تقدّمك بيتزامن</h3>
-        <p style="color:var(--muted);font-size:13.5px">أي درس تخلصه بيتسجل على السيرفر، وبيظهر في الليدربورد والمنتدى.</p>
-        <a class="btn btn-primary btn-sm" href="#/leaderboard">الليدربورد</a>
-        <a class="btn btn-ghost btn-sm" href="#/forum" style="margin-inline-start:6px">المنتدى</a>` :
-        `<div class="crumb">إنشاء حساب</div>
-        <h3 style="margin:8px 0">كمّل من أي جهاز</h3>
-        <p style="color:var(--muted);font-size:13px;margin-bottom:12px">الحسابات بتفتح الليدربورد والمنتدى والشهادة الموثقة. محتاجة السيرفر — لو مش متاح، كل حاجة شغالة محليًا زي دلوقتي.</p>
-        <label class="field"><span>الاسم</span><input id="accName" value="${esc(S.name)}" maxlength="40"></label>
-        <label class="field"><span>رقم الموبايل</span><input id="accPhone" inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11"></label>
-        <label class="field"><span>كلمة السر (8 حروف على الأقل)</span><input id="accPass" type="password"></label>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-primary btn-sm" id="doSignup">إنشاء حساب</button>
-          <button class="btn btn-ghost btn-sm" id="doLogin">عندي حساب</button>
-        </div>
-        <div id="accMsg" style="margin-top:10px;font-size:13px"></div>`}
+      <div class="crumb">أدواتك</div>
+      <div class="grid" style="gap:8px;margin-top:10px">
+        <a class="btn btn-ghost btn-sm" href="#/leaderboard">الليدربورد</a>
+        <a class="btn btn-ghost btn-sm" href="#/forum">المنتدى</a>
+        <a class="btn btn-ghost btn-sm" href="#/certificate">شهاداتي</a>
+        ${u.role === 'admin' ? '<a class="btn btn-primary btn-sm" href="#/admin">لوحة الإدارة</a>' : ''}
+      </div>
     </div>
-  </div>` + footer();
+  </div>` : `
+  <div class="grid g2">
+    <div class="card glow">
+      <div class="crumb">إنشاء حساب</div>
+      <h3 style="margin:8px 0">كمّل من أي جهاز</h3>
+      <label class="field"><span>الاسم</span><input id="accName" value="${esc(S.name)}" maxlength="40"></label>
+      <label class="field"><span>البريد الإلكتروني</span><input id="accEmail" type="email" placeholder="you@example.com"></label>
+      <label class="field"><span>كلمة السر (8 حروف على الأقل)</span><input id="accPass" type="password"></label>
+      <button class="btn btn-primary" id="doSignup" style="width:100%;justify-content:center">إنشاء حساب</button>
+      <div id="accMsg" style="margin-top:10px;font-size:13px"></div>
+    </div>
+    <div class="card">
+      <div class="crumb">عندك حساب؟</div>
+      <label class="field"><span>البريد</span><input id="logEmail" type="email"></label>
+      <label class="field"><span>كلمة السر</span><input id="logPass" type="password"></label>
+      <button class="btn btn-ghost" id="doLogin" style="width:100%;justify-content:center">دخول</button>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <div class="crumb">نسيت كلمة السر؟</div>
+      <p style="color:var(--muted);font-size:12.5px;margin:6px 0 10px">بكود الاسترجاع اللي أخدته وقت التسجيل (RC-XXXX-XXXX-XXXX).</p>
+      <label class="field"><span>البريد</span><input id="rsEmail" type="email"></label>
+      <label class="field"><span>كود الاسترجاع</span><input id="rsCode" placeholder="RC-XXXX-XXXX-XXXX"></label>
+      <label class="field"><span>كلمة السر الجديدة</span><input id="rsPass" type="password"></label>
+      <button class="btn btn-ghost" id="doReset" style="width:100%;justify-content:center">تغيير كلمة السر</button>
+      <div id="rsMsg" style="margin-top:10px;font-size:13px"></div>
+    </div>
+  </div>`}` + footer();
 
-  if ($('#editName')) $('#editName').onclick = () => askName(() => renderAccount());
-  if ($('#logoutBtn')) $('#logoutBtn').onclick = async () => { await Data.logout(); toast('خرجت من الحساب', 'ok'); renderAccount(); };
-  const msg = (t, bad) => { const m = $('#accMsg'); if (m) { m.textContent = t; m.style.color = bad ? 'var(--red)' : 'var(--green)'; } };
-  const creds = () => ({ name: ($('#accName').value || '').trim(), phone: ($('#accPhone').value || '').trim(), password: $('#accPass').value || '' });
-  if ($('#doSignup')) $('#doSignup').onclick = async () => {
-    const c = creds();
-    if (!Data.apiBase()) return msg('السيرفر لسه مش متوصل. تقدّمك محفوظ على الجهاز ومش هيتأثر.', true);
-    try { await Data.signup(c.name, c.phone, c.password); toast('اتعمل الحساب ✓', 'ok'); renderAccount(); }
-    catch (e) { msg(e.message, true); }
+  const msg = (sel, t, bad) => { const m = $(sel); if (m) { m.textContent = t; m.style.color = bad ? 'var(--red)' : 'var(--green)'; } };
+  const busy = (b, on, label) => { b.disabled = on; b.textContent = on ? '…' : label; };
+  if ($('#doSignup')) $('#doSignup').onclick = async (e) => {
+    const b = e.target; busy(b, true, 'إنشاء حساب');
+    try {
+      const r = await Data.register($('#accName').value.trim(), $('#accEmail').value.trim(), $('#accPass').value);
+      toast('اتعمل الحساب ✓', 'ok');
+      if (r.recovery_code) modal(`<h3>احفظ كود الاسترجاع</h3><p>ده الكود الوحيد اللي بترجّع بيه حسابك لو نسيت كلمة السر. مش هيظهر تاني.</p>
+        <div class="card" style="text-align:center;font-family:var(--mono);font-size:20px;letter-spacing:1px">${esc(r.recovery_code)}</div>`);
+      renderAccount();
+    } catch (err) { msg('#accMsg', err.message, true); busy(b, false, 'إنشاء حساب'); }
   };
-  if ($('#doLogin')) $('#doLogin').onclick = async () => {
-    const c = creds();
-    if (!Data.apiBase()) return msg('السيرفر لسه مش متوصل.', true);
-    try { await Data.login(c.phone, c.password); toast('دخلت ✓', 'ok'); renderAccount(); }
-    catch (e) { msg(e.message, true); }
+  if ($('#doLogin')) $('#doLogin').onclick = async (e) => {
+    const b = e.target; busy(b, true, 'دخول');
+    try { await Data.login($('#logEmail').value.trim(), $('#logPass').value); toast('دخلت ✓', 'ok'); renderAccount(); }
+    catch (err) { msg('#accMsg', err.message, true); busy(b, false, 'دخول'); }
   };
+  if ($('#doReset')) $('#doReset').onclick = async (e) => {
+    const b = e.target; busy(b, true, 'تغيير كلمة السر');
+    try {
+      const r = await Data.resetStart($('#rsEmail').value.trim(), $('#rsCode').value.trim());
+      await Data.resetFinish(r.reset_token, $('#rsPass').value);
+      msg('#rsMsg', 'اتغيرت. سجّل دخول بكلمة السر الجديدة.', false);
+    } catch (err) { msg('#rsMsg', err.message, true); }
+    busy(b, false, 'تغيير كلمة السر');
+  };
+  if ($('#editName')) $('#editName').onclick = () => askName(() => { if (Data.online()) Data.me().catch(() => { }); renderAccount(); });
+  if ($('#recBtn')) $('#recBtn').onclick = async () => {
+    try { const r = await Data.newRecovery(); modal(`<h3>كود الاسترجاع الجديد</h3><p>الكود القديم اتبطل. احفظ ده:</p><div class="card" style="text-align:center;font-family:var(--mono);font-size:20px">${esc(r.recovery_code)}</div>`); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  if ($('#sessBtn')) $('#sessBtn').onclick = async () => {
+    try {
+      const list = await Data.authSessions();
+      modal(`<h3>أجهزتك</h3>${list.map((x) => `<div class="path-item" style="grid-template-columns:1fr auto;padding:10px 12px;margin-bottom:8px">
+        <div><b>${esc((x.user_agent || 'جهاز').slice(0, 40))}</b><div class="crumb">${new Date(x.created_at).toLocaleString('ar-EG')}${x.current ? ' · الجلسة الحالية' : ''}</div></div>
+        ${x.current ? '' : `<button class="btn btn-ghost btn-sm" data-kill="${esc(x.id)}">خروج</button>`}</div>`).join('')}`);
+      $$('[data-kill]').forEach((b) => b.onclick = async () => { try { await Data.killSession(b.dataset.kill); toast('اتقفلت', 'ok'); closeModal(); } catch (e) { toast(e.message, 'err'); } });
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  if ($('#logoutBtn')) $('#logoutBtn').onclick = async () => { await Data.logout(); toast('خرجت', 'ok'); renderAccount(); };
 }
 
 /* ---------- leaderboard ---------- */
 async function renderLeaderboard() {
+  const scopes = [['all', 'الكل'], ['weekly', 'هذا الأسبوع'], ['streak', 'الستريك'], ['referrals', 'الإحالات']];
   $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>الليدربورد</h2>
     <p>ترتيب حقيقي من بيانات الطلاب المسجلين — مفيش أرقام مزيفة.</p></div></div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">${scopes.map(([k, l], i) => `<button class="btn btn-sm ${i === 0 ? 'btn-primary' : 'btn-ghost'}" data-scope="${k}">${l}</button>`).join('')}</div>
     <div id="lbBox" class="card"><span class="loader"></span> بجيب البيانات…</div>` + footer();
-  const box = $('#lbBox');
-  if (!Data.online()) {
-    box.innerHTML = `<div style="text-align:center;padding:20px">
-      <div style="font-size:34px">📊</div>
-      <h3 style="margin:8px 0">الليدربورد بيتفعل مع الحسابات</h3>
-      <p style="color:var(--muted);font-size:13.5px;max-width:460px;margin:0 auto 14px">دلوقتي تقدّمك على جهازك بس. لما تسجل حساب، نقاطك بتظهر هنا مع باقي الطلاب.</p>
-      <a class="btn btn-primary btn-sm" href="#/account">اعمل حساب</a></div>`;
-    return;
-  }
-  try {
-    const rows = await Data.leaderboard();
-    if (!rows.length) { box.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px">مفيش طلاب عندهم نقاط لسه — كن أول واحد.</p>'; return; }
-    box.innerHTML = `<div class="grid" style="gap:8px">${rows.map((r, i) => `<div class="path-item" style="grid-template-columns:52px 1fr auto;padding:12px 16px">
-      <div class="path-num">${i + 1}</div><div><h4>${esc(r.name)}</h4></div><div class="crumb">${r.xp} XP · ${r.streak}🔥</div></div>`).join('')}</div>`;
-  } catch (e) { box.innerHTML = `<p style="color:var(--red)">مش قادر أجيب البيانات: ${esc(e.message)}</p>`; }
+  const draw = async (scope) => {
+    const box = $('#lbBox');
+    box.innerHTML = '<span class="loader"></span> بجيب البيانات…';
+    try {
+      const r = await Data.leaderboard(scope);
+      const rows = r.leaderboard || [];
+      if (!rows.length) { box.innerHTML = '<p style="text-align:center;color:var(--muted);padding:20px">مفيش بيانات لسه على السيرفر — كن أول واحد يخلّص درس.</p>'; return; }
+      box.innerHTML = `<div class="grid" style="gap:8px">${rows.map((x) => `<div class="path-item" style="grid-template-columns:52px 1fr auto;padding:12px 16px">
+        <div class="path-num">${x.rank}</div>
+        <div><h4>${esc(x.name)} ${r.me && r.me.id === x.id ? '<span class="pill" style="font-size:10px">أنت</span>' : ''}</h4><p>${esc(x.level_name || '')}</p></div>
+        <div class="crumb">${scope === 'referrals' ? x.invites + ' إحالة' : x.xp + ' XP'} · ${x.streak}🔥</div></div>`).join('')}</div>`;
+    } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+  };
+  $$('[data-scope]').forEach((b) => b.onclick = () => {
+    $$('[data-scope]').forEach((x) => { x.className = 'btn btn-sm ' + (x === b ? 'btn-primary' : 'btn-ghost'); });
+    draw(b.dataset.scope);
+  });
+  draw('all');
 }
 
 /* ---------- forum ---------- */
 async function renderForum() {
-  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>المنتدى</h2>
-    <p>اسأل، جاوب، وشارك اللي بتتعلمه.</p></div></div>
-    ${Data.online() ? `<div class="card" style="margin-bottom:14px"><textarea id="postBody" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:14px" placeholder="اكتب سؤالك أو مشاركتك…"></textarea>
-      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary btn-sm" id="postBtn">انشر</button></div></div>` : ''}
-    <div id="forumBox" class="card"><span class="loader"></span> بجيب المشاركات…</div>` + footer();
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>المنتدى</h2><p>اسأل، جاوب، وشارك اللي بتتعلمه.</p></div>
+    ${Data.online() ? '<button class="btn btn-primary btn-sm" id="newThread">موضوع جديد</button>' : '<a class="btn btn-ghost btn-sm" href="#/account">سجّل عشان تشارك</a>'}</div>
+    <div id="forumBox" class="card"><span class="loader"></span> بجيب المواضيع…</div>` + footer();
   const box = $('#forumBox');
-  if (!Data.online()) {
-    box.innerHTML = `<div style="text-align:center;padding:20px"><div style="font-size:34px">💬</div>
-      <h3 style="margin:8px 0">المنتدى بيتفعل مع الحسابات</h3>
-      <p style="color:var(--muted);font-size:13.5px;max-width:460px;margin:0 auto 14px">المنتدى محتاج سيرفر عشان الناس تشوف مشاركات بعض. لحد ما يتوصل، اسأل المدرّس الذكي في صفحة «المدرّس».</p>
-      <a class="btn btn-primary btn-sm" href="#/account">اعمل حساب</a></div>`;
-    return;
-  }
   const draw = async () => {
     try {
-      const posts = await Data.forum();
-      box.innerHTML = posts.length ? posts.map((p) => `<div style="padding:12px 0;border-bottom:1px solid var(--line)">
-        <div class="crumb">${esc(p.name)} · ${new Date(p.created_at).toLocaleString('ar-EG')}</div>
-        <p style="margin:6px 0 0;font-size:14px">${esc(p.body)}</p></div>`).join('') :
-        '<p style="text-align:center;color:var(--muted);padding:18px">مفيش مشاركات لسه — ابدأ انت.</p>';
+      const r = await Data.forum();
+      const threads = r.threads || [];
+      box.innerHTML = threads.length ? threads.map((t) => `<a class="path-item" href="#/thread/${t.id}" style="grid-template-columns:1fr auto;padding:12px 16px;margin-bottom:8px">
+        <div><h4>${esc(t.title)}</h4><p>${esc(t.author_name || '')} · ${t.replies_count || 0} رد · ${esc(t.category || '')}</p></div>
+        <div class="crumb">${new Date(t.created_at).toLocaleDateString('ar-EG')}</div></a>`).join('') :
+        '<p style="text-align:center;color:var(--muted);padding:20px">مفيش مواضيع لسه.</p>';
     } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
   };
   await draw();
-  if ($('#postBtn')) $('#postBtn').onclick = async () => {
-    const body = ($('#postBody').value || '').trim();
-    if (body.length < 2) return toast('اكتب حاجة الأول', 'err');
-    try { await Data.postForum(body); $('#postBody').value = ''; toast('اتنشر ✓', 'ok'); draw(); }
-    catch (e) { toast(e.message, 'err'); }
+  if ($('#newThread')) $('#newThread').onclick = () => {
+    modal(`<h3>موضوع جديد</h3>
+      <label class="field"><span>العنوان</span><input id="thTitle" maxlength="120"></label>
+      <label class="field"><span>التصنيف</span><select id="thCat"><option value="general">عام</option><option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option><option value="python">Python</option><option value="backend">باك اند</option><option value="help">مساعدة</option><option value="showcase">أعمالي</option></select></label>
+      <label class="field"><span>الموضوع</span><textarea id="thBody" rows="4" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea></label>
+      <button class="btn btn-primary" id="thSend" style="width:100%;justify-content:center">انشر</button>`);
+    $('#thSend').onclick = async () => {
+      try { await Data.newThread($('#thTitle').value.trim(), $('#thBody').value.trim(), $('#thCat').value); closeModal(); toast('اتنشر ✓', 'ok'); draw(); }
+      catch (e) { toast(e.message, 'err'); }
+    };
   };
+}
+
+/* ---------- thread ---------- */
+async function renderThread(id) {
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><a class="crumb" href="#/forum" style="color:var(--cyan)">← المنتدى</a></div></div>
+    <div id="thBox" class="card"><span class="loader"></span></div>` + footer();
+  try {
+    const r = await Data.thread(id);
+    const t = r.thread, replies = r.replies || [];
+    $('#thBox').innerHTML = `<h3 style="margin:0 0 6px">${esc(t.title)}</h3>
+      <div class="crumb">${esc(t.author_name || '')} · ${new Date(t.created_at).toLocaleString('ar-EG')}</div>
+      <p style="margin:14px 0 0;white-space:pre-wrap;font-size:14.5px">${esc(t.body)}</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      ${replies.map((x) => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="crumb">${esc(x.author_name || '')}</div><p style="margin:4px 0 0;white-space:pre-wrap;font-size:14px">${esc(x.body)}</p></div>`).join('')}
+      ${Data.online() ? `<div style="margin-top:14px"><textarea id="repBody" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary btn-sm" id="repSend">رد</button></div></div>` : ''}`;
+    if ($('#repSend')) $('#repSend').onclick = async () => {
+      try { await Data.reply(id, $('#repBody').value.trim()); toast('اتنشر ✓', 'ok'); renderThread(id); } catch (e) { toast(e.message, 'err'); }
+    };
+  } catch (e) { $('#thBox').innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+}
+
+/* ---------- admin ---------- */
+async function renderAdmin() {
+  const u = Data.user();
+  if (!u || u.role !== 'admin') {
+    $('#app').innerHTML = `<div class="card" style="text-align:center;padding:34px"><h3>الصفحة دي للأدمن بس</h3><p style="color:var(--muted)">سجّل بحساب أدمن.</p><a class="btn btn-primary btn-sm" href="#/account">الحساب</a></div>` + footer();
+    return;
+  }
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>لوحة الإدارة</h2><p>بيانات حقيقية من السيرفر.</p></div></div>
+    <div id="admBox"><span class="loader"></span> بجيب البيانات…</div>` + footer();
+  try {
+    const o = await Data.adminOverview();
+    const us = await Data.adminUsers('');
+    const c = o.counts || o;
+    $('#admBox').innerHTML = `
+      <div class="grid g4" style="margin-bottom:16px">
+        <div class="stat"><b>${c.students ?? c.users ?? 0}</b><span>طالب</span></div>
+        <div class="stat"><b>${c.lessons_completed ?? 0}</b><span>درس مكتمل</span></div>
+        <div class="stat"><b>${c.certificates ?? 0}</b><span>شهادة</span></div>
+        <div class="stat"><b>${c.forum_threads ?? 0}</b><span>موضوع</span></div>
+      </div>
+      <div class="card"><div class="crumb">المستخدمين (${(us.users || []).length})</div>
+      <div style="overflow:auto;margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:13px">
+        <tr style="color:var(--dim);text-align:right"><th style="padding:6px">الاسم</th><th>الدور</th><th>XP</th><th>دروس</th><th>الحالة</th><th></th></tr>
+        ${(us.users || []).map((x) => `<tr style="border-top:1px solid var(--line)">
+          <td style="padding:6px">${esc(x.name)}<div class="crumb">${esc(x.email || '')}</div></td>
+          <td>${esc(x.role)}</td><td>${x.xp ?? 0}</td><td>${x.lessons_done ?? 0}</td><td>${esc(x.status || 'active')}</td>
+          <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-rc="${esc(x.id)}">كود استرجاع</button>
+          <button class="btn btn-ghost btn-sm" data-role="${esc(x.id)}" data-cur="${esc(x.role)}">تبديل الدور</button></td></tr>`).join('')}
+      </table></div></div>`;
+    $$('[data-rc]').forEach((b) => b.onclick = async () => {
+      try { const r = await Data.adminResetCode(b.dataset.rc); modal(`<h3>كود استرجاع</h3><p>صالح 24 ساعة. ابعته للطالب.</p><div class="card" style="text-align:center;font-family:var(--mono);font-size:20px">${esc(r.code)}</div>`); }
+      catch (e) { toast(e.message, 'err'); }
+    });
+    $$('[data-role]').forEach((b) => b.onclick = async () => {
+      const next = b.dataset.cur === 'student' ? 'teacher' : b.dataset.cur === 'teacher' ? 'admin' : 'student';
+      if (!confirm('تحويل الدور لـ ' + next + '؟')) return;
+      try { await Data.adminPatchUser(b.dataset.role, { role: next }); toast('اتغير', 'ok'); renderAdmin(); } catch (e) { toast(e.message, 'err'); }
+    });
+  } catch (e) { $('#admBox').innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
+}
+
+/* ---------- certificates (API) ---------- */
+async function renderCertificates() {
+  const lv = S.exam;
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>شهاداتي</h2><p>شهادات حقيقية بأرقام تحقق على السيرفر.</p></div></div>
+    <div id="certBox" class="card"><span class="loader"></span></div>` + footer();
+  const box = $('#certBox');
+  if (!Data.online()) {
+    box.innerHTML = `<div style="text-align:center;padding:20px"><div style="font-size:34px">🔒</div>
+      <h3 style="margin:8px 0">الشهادات محتاجة حساب</h3><p style="color:var(--muted);font-size:13.5px;max-width:440px;margin:0 auto 14px">سجّل حساب، خلّص مسار، وهتاخد شهادة برقم تحقق تقدر تشاركه مع أي حد.</p>
+      <a class="btn btn-primary btn-sm" href="#/account">اعمل حساب</a></div>`;
+    return;
+  }
+  try {
+    const list = await Data.certificates();
+    box.innerHTML = list.length ? `<div class="grid g2">${list.map((c) => `<div class="card">
+      <div class="crumb">${esc(c.kind === 'academy' ? 'شهادة الأكاديمية' : 'شهادة مسار')}</div>
+      <h4 style="margin:6px 0">${esc(c.title)}</h4>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 10px">${esc(c.student_name)} · ${c.lessons_done}/${c.lessons_total} درس · ${new Date(c.issued_at).toLocaleDateString('ar-EG')}</p>
+      <div class="pill" style="font-family:var(--mono)">${esc(c.id)}</div>
+      <div style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#/verify/${esc(c.id)}">تحقق</a></div></div>`).join('')}</div>` :
+      `<div style="text-align:center;padding:20px"><div style="font-size:34px">🎓</div><h3 style="margin:8px 0">مفيش شهادات لسه</h3>
+       <p style="color:var(--muted);font-size:13.5px">خلّص مسار كامل وهتاخد شهادته، أو خلّص الاختبار النهائي لشهادة الأكاديمية.</p></div>`;
+  } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(e.message)}</p>`; }
 }
