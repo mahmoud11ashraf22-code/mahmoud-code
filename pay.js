@@ -80,7 +80,7 @@
       <h1>اختار المسار اللي <span class="grad">يوصلك لهدفك</span></h1>
       <p class="lead">كل مسار بيتفتح لوحده. أول درس في كل مسار مجاني تجربه قبل ما تدفع، والباقي بيتفتح بعد تأكيد التحويل.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#/pay/bundle">الباقة الشاملة — ${money(BUNDLE)}</a>
+        <a class="btn btn-primary" href="#/pay/bundle">الباقة الشاملة — ${money(window.PAY.bundle || BUNDLE)}</a>
         <a class="btn btn-ghost" href="#/roadmap">شوف المسارات</a>
       </div>
     </section>
