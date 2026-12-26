@@ -1,7 +1,7 @@
 window.CURRICULUM = window.CURRICULUM || [];
 window.EXAM = window.EXAM || null;
 window.CURRICULUM.push({
-  id: 'fundamentals', title: 'أساسيات البرمجة', subtitle: 'التفكير المنطقي قبل اللغة', ico: '🧠', color: '#6C2BD9',
+  id: 'basics', title: 'أساسيات البرمجة', subtitle: 'التفكير المنطقي قبل اللغة', ico: '🧠', color: '#6C2BD9',
   desc: 'قبل أي لغة: إزاي تحوّل مشكلة لخطوات، وتخزن بيانات، وتاخد قرارات، وتكرر شغل. دي المهارة اللي بتفضل معاك بعد ما تنسى أي لغة.',
   lessons: [
     {
