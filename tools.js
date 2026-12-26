@@ -233,6 +233,94 @@
 
 
 
+
+  /* ---------- drag and build ---------- */
+  function buildPanel() {
+    const app = document.getElementById('app');
+    if (!app || app.querySelector('#buildBox')) return;
+    let code = currentCode() || '';
+    let lines = code.split('\n').filter(function (l) { return l.trim(); });
+    if (lines.length < 3) {
+      const m = (location.hash || '').match(/lesson\/([a-z0-9-]+)/i);
+      const lid = m ? m[1].toLowerCase() : '';
+      const tr = (window.CURRICULUM || []).filter(function (t) {
+        return (t.lessons || []).some(function (l) { return (l.id || '').toLowerCase() === lid; });
+      })[0];
+      if (tr) {
+        const ls = tr.lessons.filter(function (l) { return (l.id || '').toLowerCase() === lid; })[0];
+        if (ls && ls.solution) { code = ls.solution; lines = code.split('\n').filter(function (l) { return l.trim(); }); }
+      }
+    }
+    if (lines.length < 3 || lines.length > 14) return;
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.id = 'buildBox';
+    box.style.marginTop = '16px';
+    box.innerHTML = '<div class="crumb">اسحب وركّب</div>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px">سطور الكود مبعترة. رتّبها بالترتيب الصح (اسحب بالفأرة، أو استخدم ▲ ▼ على الموبايل)، وبعدها دوس تحقّق.</p>' +
+      '<ul id="buildList" style="list-style:none;margin:0 0 12px;padding:0"></ul>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="buildCheck">تحقّق</button>' +
+      '<button class="btn btn-ghost btn-sm" id="buildShuffle">رتّب من جديد</button></div>' +
+      '<div id="buildOut" style="margin-top:12px;font-size:13.5px"></div>';
+    app.appendChild(box);
+    const list = box.querySelector('#buildList');
+    const out = box.querySelector('#buildOut');
+    let order = [];
+    function paint() {
+      list.innerHTML = '';
+      order.forEach(function (item, idx) {
+        const li = document.createElement('li');
+        li.draggable = true;
+        li.dataset.idx = idx;
+        li.style.cssText = 'display:flex;gap:8px;align-items:center;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:grab';
+        li.innerHTML = '<span style="color:var(--muted);font-size:12px">' + (idx + 1) + '</span>' +
+          '<code style="flex:1;font-family:var(--mono);font-size:12.5px;direction:ltr;text-align:left;color:#cfc9ee;white-space:pre-wrap">' + esc(item.l) + '</code>' +
+          '<span style="display:flex;flex-direction:column;gap:2px"><button class="btn btn-ghost btn-sm" data-up="' + idx + '" style="padding:0 6px;line-height:1.1">▲</button>' +
+          '<button class="btn btn-ghost btn-sm" data-down="' + idx + '" style="padding:0 6px;line-height:1.1">▼</button></span>';
+        li.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', String(idx)); });
+        li.addEventListener('dragover', function (e) { e.preventDefault(); });
+        li.addEventListener('drop', function (e) {
+          e.preventDefault();
+          const from = Number(e.dataTransfer.getData('text/plain'));
+          const to = idx;
+          if (isNaN(from) || from === to) return;
+          const moved = order.splice(from, 1)[0];
+          order.splice(to, 0, moved);
+          paint();
+        });
+        list.appendChild(li);
+      });
+      list.querySelectorAll('[data-up]').forEach(function (b) {
+        b.onclick = function () { const i = +b.dataset.up; if (i > 0) { const t = order[i - 1]; order[i - 1] = order[i]; order[i] = t; paint(); } };
+      });
+      list.querySelectorAll('[data-down]').forEach(function (b) {
+        b.onclick = function () { const i = +b.dataset.down; if (i < order.length - 1) { const t = order[i + 1]; order[i + 1] = order[i]; order[i] = t; paint(); } };
+      });
+    }
+    function reset() {
+      order = lines.map(function (l, i) { return { l: l, i: i }; });
+      for (let k = order.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        const t = order[k]; order[k] = order[j]; order[j] = t;
+      }
+      out.innerHTML = '';
+      paint();
+    }
+    box.querySelector('#buildShuffle').onclick = reset;
+    box.querySelector('#buildCheck').onclick = function () {
+      const wrong = [];
+      order.forEach(function (item, idx) { if (item.i !== idx) wrong.push(idx + 1); });
+      if (!wrong.length) {
+        out.innerHTML = '<span style="color:#4ade80">صح ١٠٠٪ — الترتيب مظبوط زي ما الكود بيتنفذ.</span>';
+        try { localStorage.setItem('mc_build_ok', String(Date.now())); } catch (e) {}
+      } else {
+        out.innerHTML = '<span style="color:#f87171">مش مظبوط لسه. أول سطر غلط عند رقم ' + wrong[0] + '.</span>' +
+          '<div style="color:var(--muted);margin-top:6px">سيبك من الباقي دلوقتي: بص على السطر رقم ' + wrong[0] + ' وإيه اللي لازم يسبقه.</div>';
+      }
+    };
+    reset();
+  }
+
   /* ---------- explain it five ways ---------- */
   const WAYS = [
     ['child', 'لطفل عنده 8 سنين', '🧒'],
@@ -246,12 +334,28 @@
     if (!app || app.querySelector('#exBox')) return;
     const all = window.EXPLAIN5 || [];
     if (!all.length) return;
-    const text = app.innerText || '';
-    let picks = all.filter(function (c) {
-      return c.keys.some(function (k) { return text.indexOf(k) !== -1; });
-    });
+    const h = app.querySelector('h1, h2, .lesson-title, .crumb');
+    const title = (h ? h.innerText : '') + ' ' + (document.title || '');
+    const byId = {};
+    all.forEach(function (c) { byId[c.id] = c; });
+    const route = (location.hash || '');
+    const m = route.match(/lesson\/([a-z0-9-]+)/i);
+    const lid = m ? m[1].toLowerCase() : '';
+    const OVER = window.LESSON_CONCEPTS || {};
+    let picks = [];
+    (OVER[lid] || []).forEach(function (id) { if (byId[id]) picks.push(byId[id]); });
+    if (!picks.length) {
+      const t = title.toLowerCase();
+      picks = all.filter(function (c) {
+        return c.keys.some(function (k) {
+          const kk = k.toLowerCase().trim();
+          if (kk.length < 4) return false;
+          return t.indexOf(kk) !== -1;
+        });
+      });
+    }
     if (!picks.length) picks = [all[0]];
-    picks = picks.slice(0, 4);
+    picks = picks.slice(0, 2);
     const box = document.createElement('div');
     box.className = 'card';
     box.id = 'exBox';
@@ -540,6 +644,7 @@
     predictPanel();
     translatorPanel();
     explainPanel();
+    buildPanel();
     const toggle = box.querySelector('#noteToggle'), wrap = box.querySelector('#noteWrap');
     const ta = box.querySelector('#noteBox'), save = box.querySelector('#noteSave'), msg = box.querySelector('#noteMsg');
     toggle.onclick = () => {
