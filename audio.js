@@ -1,6 +1,12 @@
 /* MAHMOUD CODE — lesson audio player: play, speed, saved position */
 (function () {
-  window.LESSON_AUDIO = window.LESSON_AUDIO || {};
+  window.LESSON_AUDIO = {
+    'fun-01': 'audio/fun-01.ogg',
+    'fun-02': 'audio/fun-02.ogg',
+    'fun-03': 'audio/fun-03.ogg',
+    'fun-04': 'audio/fun-04.ogg',
+    'fun-05': 'audio/fun-05.ogg'
+  };
   const KEY = (id) => 'mc_audio_' + id;
 
   function mount() {
