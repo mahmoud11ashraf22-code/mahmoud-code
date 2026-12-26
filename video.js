@@ -180,6 +180,7 @@
     card.querySelector('#tuHide').onclick = () => { card.remove(); };
 
     audio.addEventListener('timeupdate', paint);
+    audio.addEventListener('ended', showEnd);
     audio.addEventListener('play', () => { playBtn.textContent = '⏸ وقّف'; });
     audio.addEventListener('pause', () => { if (!endShown) playBtn.textContent = '▶ كمّل'; });
     audio.addEventListener('loadedmetadata', () => { shown = -1; paint(); });
