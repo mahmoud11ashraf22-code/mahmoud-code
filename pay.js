@@ -28,6 +28,13 @@
     { id: 'career', title: 'المسار الوظيفي', price: 40 }
   ];
   const BUNDLE = 250;
+  const SECTIONS = [
+    { ico: '💻', title: 'مسارات تطوير الويب', ids: ['basics', 'html', 'css', 'js', 'react', 'backend', 'fullstack', 'apis'] },
+    { ico: '🐍', title: 'لغات البرمجة', ids: ['python', 'cpp', 'git', 'databases'] },
+    { ico: '🧠', title: 'التخصصات المتقدمة', ids: ['ai', 'security', 'data', 'algorithms'] },
+    { ico: '🎮', title: 'التخصصات الإبداعية', ids: ['gamedev', 'mobile', 'uiux'] },
+    { ico: '🚀', title: 'التطبيق والتطوير المهني', ids: ['projects', 'career'] }
+  ];
   const ORDER = ['basics','html','css','js','react','backend','fullstack','apis','python','cpp','git','databases','ai','security','data','algorithms','gamedev','mobile','uiux','projects','career'];
   function byOrder(a, b) {
     const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
@@ -77,12 +84,13 @@
         <a class="btn btn-ghost" href="#/roadmap">شوف المسارات</a>
       </div>
     </section>
+    <section class="sec" id="priceSections"></section>
     <section class="sec">
       <div class="card glow" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
         <div>
-          <div class="crumb">الباقة الشاملة</div>
-          <h3>كل المسارات + أي مسار جديد ينزل بعد كده</h3>
-          <p>بدل ${money(sum)} — بتدفع ${money(BUNDLE)} مرة واحدة.</p>
+          <div class="crumb">👑 ALL ACCESS</div>
+          <h3>كل الـ<span id="bundleTracks">21</span> مسار + <span id="bundleLessons">134</span> درس + أي مسار جديد ينزل بعد كده</h3>
+          <p>السعر الفردي <b id="bundleList">—</b> · سعر الإطلاق <b id="bundleNow">—</b> · توفير <b id="bundleSave">—</b></p>
         </div>
         <a class="btn btn-primary" href="#/pay/bundle">اشترك في الباقة</a>
       </div>
@@ -108,6 +116,42 @@
       </div>`);
       grid.appendChild(card);
     });
+    renderSections(app, sum);
+  }
+
+  function renderSections(app, sum) {
+    const host = app.querySelector('#priceSections');
+    if (!host) return;
+    const byId = {};
+    (window.PRICING || []).forEach((p) => { byId[p.id] = p; });
+    const lessonsOf = (id) => {
+      const t = (window.CURRICULUM || []).filter((x) => x.id === id)[0];
+      return t ? (t.lessons || []).length : 0;
+    };
+    let totalLessons = 0;
+    SECTIONS.forEach((sec) => sec.ids.forEach((id) => { totalLessons += lessonsOf(id); }));
+    host.innerHTML = SECTIONS.map((sec) => {
+      const rows = sec.ids.filter((id) => byId[id]).map((id) => {
+        const p = byId[id];
+        const n = lessonsOf(id);
+        return '<div class="price-row"><div class="pr-name">' + p.title + '<span>' + n + ' درس</span></div>' +
+          '<div class="pr-price">' + money(p.price) + '</div>' +
+          '<a class="btn btn-ghost btn-sm" href="#/pay/' + id + '">اشترك</a></div>';
+      }).join('');
+      return '<div class="card price-sec"><div class="ps-head">' + sec.ico + ' ' + sec.title + '</div>' + rows + '</div>';
+    }).join('');
+
+    const listEl = app.querySelector('#bundleList');
+    const nowEl = app.querySelector('#bundleNow');
+    const saveEl = app.querySelector('#bundleSave');
+    const bundle = window.PAY.bundle || BUNDLE;
+    if (listEl) listEl.textContent = money(sum);
+    if (nowEl) nowEl.textContent = money(bundle);
+    if (saveEl) saveEl.textContent = money(Math.max(0, sum - bundle));
+    const bt = app.querySelector('#bundleTracks');
+    const bl = app.querySelector('#bundleLessons');
+    if (bt) bt.textContent = String((window.PRICING || []).length);
+    if (bl) bl.textContent = String(totalLessons);
   }
 
   /* ---------- pay screen ---------- */
