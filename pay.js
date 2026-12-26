@@ -290,7 +290,11 @@
         window.PRICING = pr.tracks.map(function (t) { return { id: t.id, title: t.title, price: t.price }; }).sort(byOrder);
         if (window.TRACK_CATALOG) window.TRACK_CATALOG.sort(byOrder);
         if (pr.bundle) window.PAY.bundle = Number(pr.bundle) || window.PAY.bundle;
-        if (pr.wallet) window.PAY.wallet = pr.wallet;
+        if (pr.wallet) {
+          window.PAY.wallet = (typeof pr.wallet === 'string') ? pr.wallet : (pr.wallet.number || pr.wallet.phone || WALLET);
+          window.PAY.walletName = (pr.wallet && pr.wallet.name) || '';
+        }
+        if (pr.how_to_pay && pr.how_to_pay.length) window.PAY.howToPay = pr.how_to_pay;
         window.PAY.ready = true;
       }
       if (acc) window.PAY.access = { all: !!acc.all, tracks: acc.tracks || [] };
