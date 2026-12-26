@@ -232,6 +232,57 @@
 
 
 
+
+  /* ---------- explain it five ways ---------- */
+  const WAYS = [
+    ['child', 'لطفل عنده 8 سنين', '🧒'],
+    ['life', 'تشبيه من الحياة', '🏠'],
+    ['example', 'مثال بالكود', '💻'],
+    ['tech', 'التعريف التقني', '🎓'],
+    ['mistake', 'غلطة شائعة', '⚠️']
+  ];
+  function explainPanel() {
+    const app = document.getElementById('app');
+    if (!app || app.querySelector('#exBox')) return;
+    const all = window.EXPLAIN5 || [];
+    if (!all.length) return;
+    const text = app.innerText || '';
+    let picks = all.filter(function (c) {
+      return c.keys.some(function (k) { return text.indexOf(k) !== -1; });
+    });
+    if (!picks.length) picks = [all[0]];
+    picks = picks.slice(0, 4);
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.id = 'exBox';
+    box.style.marginTop = '16px';
+    box.innerHTML = '<div class="crumb">اشرحها بخمس طرق</div>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px">نفس الفكرة بخمس زوايا: طفل، تشبيه من الحياة، كود، تعريف تقني، وغلطة شائعة.</p>' +
+      '<div id="exChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>' +
+      '<div id="exBody"></div>';
+    app.appendChild(box);
+    const chips = box.querySelector('#exChips');
+    const body = box.querySelector('#exBody');
+    function render(i) {
+      const c = picks[i];
+      body.innerHTML = WAYS.map(function (w) {
+        const v = c.w[w[0]] || '';
+        const isCode = w[0] === 'example';
+        return '<div class="ex-way"><div class="ex-t">' + w[2] + ' ' + w[1] + '</div>' +
+          (isCode ? '<pre>' + esc(v) + '</pre>' : '<p>' + esc(v) + '</p>') + '</div>';
+      }).join('');
+      [].forEach.call(chips.children, function (b, j) { b.className = 'btn btn-sm ' + (j === i ? 'btn-primary' : 'btn-ghost'); });
+    }
+    picks.forEach(function (c, i) {
+      const b = document.createElement('button');
+      b.className = 'btn btn-ghost btn-sm';
+      b.textContent = c.name;
+      b.onclick = function () { render(i); };
+      chips.appendChild(b);
+    });
+    render(0);
+  }
+
   /* ---------- arabic line-by-line translator ---------- */
   const AR = [
     [/^\s*\/\//, function (m, line) { return 'تعليق — الكود اللي بعده مش بيتنفذ، ده شرح للبني آدمين.'; }],
@@ -488,6 +539,7 @@
     tracePanel();
     predictPanel();
     translatorPanel();
+    explainPanel();
     const toggle = box.querySelector('#noteToggle'), wrap = box.querySelector('#noteWrap');
     const ta = box.querySelector('#noteBox'), save = box.querySelector('#noteSave'), msg = box.querySelector('#noteMsg');
     toggle.onclick = () => {
