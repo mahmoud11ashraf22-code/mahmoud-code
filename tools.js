@@ -1,0 +1,238 @@
+/* MAHMOUD CODE — learning tools: glossary, flashcards (Leitner), quick quiz, concept map.
+   Loaded after app.js; adds routes and nav links without touching the core router. */
+(function () {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = 'mc.cards.v1', QKEY = 'mc.quiz.v1';
+
+  function loadCards() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function saveCards(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { } }
+  function loadQuiz() { try { return JSON.parse(localStorage.getItem(QKEY) || '{}'); } catch (e) { return {}; } }
+  function saveQuiz(o) { try { localStorage.setItem(QKEY, JSON.stringify(o)); } catch (e) { } }
+
+  const INTERVAL = { 1: 1, 2: 2, 3: 4, 4: 8, 5: 16 };
+  const DAY = 86400000;
+
+  function allLessons() { return (window.CURRICULUM || []).reduce((a, t) => a.concat((t.lessons || []).map((l) => Object.assign({ track: t.id, trackTitle: t.title }, l))), []); }
+  function trackOf(id) { return (window.CURRICULUM || []).find((t) => t.id === id); }
+  function lessonById(id) { return allLessons().find((l) => l.id === id); }
+  function doneMap() { return (window.S && window.S.done) || {}; }
+
+  /* ---------- cards ---------- */
+  function buildCards() {
+    const cards = [];
+    (window.GLOSSARY || []).forEach((g) => {
+      cards.push({ id: 't:' + g.en, kind: 'term', front: g.en, back: g.ar + ' — ' + g.d, lesson: g.l });
+    });
+    allLessons().forEach((l) => {
+      if (!l.goal) return;
+      cards.push({ id: 'l:' + l.id, kind: 'lesson', front: 'درس: ' + l.title, back: l.goal, lesson: l.id });
+    });
+    return cards;
+  }
+  function cardState(map, id) {
+    const st = map[id];
+    if (!st) return { box: 1, due: 0, reviews: 0, correct: 0 };
+    return st;
+  }
+  function dueCards() {
+    const map = loadCards(), now = Date.now();
+    return buildCards().filter((c) => cardState(map, c.id).due <= now);
+  }
+  function reviewCard(id, ok) {
+    const map = loadCards();
+    const st = cardState(map, id);
+    const box = ok ? Math.min(5, st.box + 1) : 1;
+    map[id] = { box: box, due: Date.now() + (INTERVAL[box] || 1) * DAY, reviews: st.reviews + 1, correct: st.correct + (ok ? 1 : 0) };
+    saveCards(map);
+    if (window.Data && Data.online() && Data.flashReview) { Data.flashReview(id, ok).catch(() => { }); }
+    return map[id];
+  }
+
+  function renderCards() {
+    const due = dueCards();
+    const map = loadCards();
+    const total = buildCards().length;
+    const learned = Object.keys(map).filter((k) => map[k].box >= 4).length;
+    const app = document.getElementById('app');
+    app.innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>بطاقات المراجعة</h2>
+      <p>بطاقات بتتولد من دروسك ومصطلحات المنصة. النظام بسيط: صح → البطاقة تتباعد، غلط → ترجع من الأول.</p></div>
+      <span class="pill">${due.length} مستحقة من ${total}</span></div>
+      <div class="grid g3" style="margin-bottom:14px">
+        <div class="stat"><b>${total}</b><span>بطاقة</span></div>
+        <div class="stat"><b>${Object.keys(map).length}</b><span>اتعرفت</span></div>
+        <div class="stat"><b>${learned}</b><span>محفوظة (مستوى 4+)</span></div>
+      </div>
+      <div id="cardBox"></div>`;
+    const box = document.getElementById('cardBox');
+    let i = 0, flipped = false;
+    function draw() {
+      if (!due.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;padding:30px"><h3>مفيش بطاقات مستحقة النهاردة ✓</h3><p style="color:var(--muted)">ارجع بكرة، أو راجع درس جديد عشان تفتح بطاقات أكتر.</p><a class="btn btn-primary btn-sm" href="#/roadmap">اختار مسار</a></div>';
+        return;
+      }
+      if (i >= due.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;padding:30px"><h3>خلصت الجلسة 🎉</h3><p style="color:var(--muted)">راجعت ' + due.length + ' بطاقة. البطاقات اللي عرفتها هترجع بعد أيام، واللي غلطت فيها هترجع بكرة.</p><button class="btn btn-primary btn-sm" id="again">جلسة تانية</button></div>';
+        const ag = document.getElementById('again');
+        if (ag) ag.onclick = () => { i = 0; draw(); };
+        return;
+      }
+      const c = due[i];
+      box.innerHTML = `<div class="card" style="min-height:190px;display:flex;flex-direction:column;justify-content:center;text-align:center">
+        <div class="crumb">${i + 1} / ${due.length} · ${c.kind === 'term' ? 'مصطلح' : 'درس'}</div>
+        <h2 style="margin:14px 0;font-size:26px">${esc(c.front)}</h2>
+        <div id="back" style="color:var(--muted);font-size:15px;min-height:44px"></div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" id="flip">${flipped ? 'اخفي الجواب' : 'اظهر الجواب'}</button>
+          <button class="btn btn-ghost btn-sm" id="openLesson">افتح الدرس</button>
+        </div>
+        <div id="rate" style="display:${flipped ? 'flex' : 'none'};gap:8px;justify-content:center;margin-top:14px">
+          <button class="btn btn-primary btn-sm" id="good">عرفتها</button>
+          <button class="btn btn-ghost btn-sm" id="bad" style="color:var(--red)">مش متأكد</button>
+        </div></div>`;
+      const back = document.getElementById('back');
+      document.getElementById('flip').onclick = () => { flipped = !flipped; draw(); };
+      document.getElementById('openLesson').onclick = () => { location.hash = '#/lesson/' + c.lesson; };
+      if (flipped) back.innerHTML = esc(c.back);
+      const good = document.getElementById('good'), bad = document.getElementById('bad');
+      if (good) good.onclick = () => { reviewCard(c.id, true); i++; flipped = false; draw(); };
+      if (bad) bad.onclick = () => { reviewCard(c.id, false); i++; flipped = false; draw(); };
+    }
+    draw();
+  }
+
+  /* ---------- quiz ---------- */
+  function shuffle(arr, seed) {
+    const a = arr.slice();
+    let s = seed || 7;
+    for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function quizFor(lessonId) {
+    const L = lessonById(lessonId);
+    if (!L) return [];
+    const g = window.GLOSSARY || [];
+    const inTrack = g.filter((x) => { const l = lessonById(x.l); return l && l.track === L.track; });
+    const pool = inTrack.length >= 5 ? inTrack : g;
+    const seed = lessonId.split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
+    const picked = shuffle(pool, seed).slice(0, Math.min(5, pool.length));
+    return picked.map((term, idx) => {
+      const others = shuffle(g.filter((x) => x.en !== term.en), seed + idx + 3).slice(0, 3).map((x) => x.d);
+      const opts = shuffle([term.d].concat(others), seed + idx + 11);
+      return { q: 'إيه معنى «' + term.ar + '» (' + term.en + ')؟', opts: opts, right: opts.indexOf(term.d), lesson: term.l };
+    });
+  }
+  function renderQuiz(lessonId) {
+    const L = lessonById(lessonId) || allLessons()[0];
+    const qs = quizFor(L.id);
+    const app = document.getElementById('app');
+    const saved = loadQuiz();
+    const prev = saved[L.id];
+    app.innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>اختبار سريع</h2>
+      <p>5 أسئلة على مفاهيم ${esc(L.trackTitle || '')} — مش بديل عن الدرس، ده تأكيد إن الفكرة وصلت.</p></div>
+      <span class="pill">${prev ? 'أفضل نتيجة: ' + prev.best + '/' + prev.total : 'أول محاولة'}</span></div>
+      <div id="qz"></div>`;
+    const box = document.getElementById('qz');
+    if (!qs.length) { box.innerHTML = '<div class="card"><p>مفيش أسئلة للمسار ده لسه.</p></div>'; return; }
+    let answers = new Array(qs.length).fill(-1);
+    function draw() {
+      box.innerHTML = qs.map((q, i) => `<div class="card" style="margin-bottom:10px">
+        <div class="crumb">سؤال ${i + 1}</div>
+        <h4 style="margin:8px 0 12px">${esc(q.q)}</h4>
+        ${q.opts.map((o, j) => `<label style="display:block;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer">
+          <input type="radio" name="q${i}" value="${j}" ${answers[i] === j ? 'checked' : ''} style="margin-inline-end:8px">${esc(o)}</label>`).join('')}
+      </div>`).join('') + `<div class="card" style="text-align:center"><button class="btn btn-primary" id="sub">صحّح الاختبار</button><div id="res" style="margin-top:12px"></div></div>`;
+      box.querySelectorAll('input[type=radio]').forEach((r) => r.onchange = () => { answers[+r.name.slice(1)] = +r.value; });
+      document.getElementById('sub').onclick = () => {
+        const score = qs.reduce((s, q, i) => s + (answers[i] === q.right ? 1 : 0), 0);
+        const res = document.getElementById('res');
+        const detail = qs.map((q, i) => `<div style="text-align:start;margin-top:8px;font-size:13.5px">${answers[i] === q.right ? '✅' : '❌'} ${esc(q.q)}<div class="crumb">الصح: ${esc(q.opts[q.right])}</div></div>`).join('');
+        res.innerHTML = `<h3>${score} / ${qs.length}</h3><p style="color:var(--muted)">${score >= 4 ? 'تمام، الفكرة وصلت.' : 'راجع الدرس تاني قبل ما تكمل.'}</p>${detail}
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><a class="btn btn-ghost btn-sm" href="#/lesson/${L.id}">ارجع للدرس</a><button class="btn btn-primary btn-sm" id="retry">جرّب تاني</button></div>`;
+        document.getElementById('retry').onclick = () => { answers = new Array(qs.length).fill(-1); draw(); };
+        const s = loadQuiz(); const cur = s[L.id] || { best: 0, total: qs.length, tries: 0 };
+        s[L.id] = { best: Math.max(cur.best, score), total: qs.length, tries: (cur.tries || 0) + 1, at: Date.now() };
+        saveQuiz(s);
+        if (window.Data && Data.online() && Data.quizSave) { Data.quizSave(L.id, score, qs.length).catch(() => { }); }
+      };
+    }
+    draw();
+  }
+
+  /* ---------- glossary ---------- */
+  function renderGlossary(q) {
+    const app = document.getElementById('app');
+    const terms = window.GLOSSARY || [];
+    app.innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>قاموس المصطلحات</h2>
+      <p>${terms.length} مصطلح: الاسم الإنجليزي، العربي، والشرح — وكل واحد مفتاح لدرسه.</p></div></div>
+      <div class="card" style="margin-bottom:14px"><input id="gq" placeholder="ابحث: variable، دالة، حلقة…" value="${esc(q || '')}" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></div>
+      <div id="glist" class="grid g2"></div>`;
+    const list = document.getElementById('glist');
+    const draw = (s) => {
+      const needle = (s || '').trim().toLowerCase();
+      const rows = terms.filter((t) => !needle || (t.en + ' ' + t.ar + ' ' + t.d).toLowerCase().includes(needle));
+      list.innerHTML = rows.length ? rows.map((t) => `<div class="card">
+        <div class="crumb">${esc(t.en)}</div>
+        <h4 style="margin:6px 0 8px">${esc(t.ar)}</h4>
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">${esc(t.d)}</p>
+        <a class="btn btn-ghost btn-sm" href="#/lesson/${esc(t.l)}">افتح الدرس</a></div>`).join('') : '<div class="card"><p>مفيش مصطلح بالبحث ده.</p></div>';
+    };
+    draw(q);
+    document.getElementById('gq').oninput = (e) => draw(e.target.value);
+  }
+
+  /* ---------- concept map ---------- */
+  function renderMap() {
+    const app = document.getElementById('app');
+    const tracks = window.CURRICULUM || [];
+    const done = doneMap();
+    const parts = tracks.map((t) => {
+      const ls = t.lessons || [];
+      const doneCount = ls.filter((l) => done[l.id]).length;
+      const firstUndone = ls.find((l) => !done[l.id]);
+      return `<div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h4 style="margin:0">${esc(t.title)}</h4>
+          <span class="pill">${doneCount} / ${ls.length}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
+          ${ls.map((l) => {
+            const isDone = !!done[l.id];
+            const isNext = firstUndone && firstUndone.id === l.id;
+            const bg = isDone ? 'rgba(46,230,168,.16)' : isNext ? 'rgba(124,92,255,.22)' : 'rgba(255,255,255,.04)';
+            const bd = isDone ? 'rgba(46,230,168,.5)' : isNext ? 'rgba(124,92,255,.6)' : 'var(--line)';
+            return `<a href="#/lesson/${esc(l.id)}" title="${esc(l.goal || '')}" style="padding:7px 11px;border-radius:10px;border:1px solid ${bd};background:${bg};font-size:12.5px;color:${isDone ? 'var(--green)' : isNext ? '#fff' : 'var(--muted)'};text-decoration:none">${isDone ? '✓ ' : isNext ? '▶ ' : ''}${esc(l.title)}</a>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+    app.innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>خريطة المفاهيم</h2>
+      <p>كل عقدة درس. الأبيض = اللي جاي، الأخضر = خلصته، الرمادي = لسه. اضغط أي عقدة تفتح الدرس.</p></div>
+      <span class="pill">${Object.keys(done).length} درس مكتمل</span></div>${parts}`;
+  }
+
+  /* ---------- routing ---------- */
+  const pages = { cards: renderCards, quiz: renderQuiz, glossary: renderGlossary, map: renderMap };
+  const origRoute = window.route;
+  window.route = function () {
+    const h = (location.hash || '#/').slice(2);
+    const seg = h.split('/');
+    const p = seg[0] || '';
+    if (pages[p]) { pages[p](seg.slice(1).join('/')); return; }
+    return origRoute.apply(this, arguments);
+  };
+
+  /* ---------- nav links ---------- */
+  function addNav() {
+    const nav = document.getElementById('mainnav');
+    if (!nav || nav.querySelector('[data-tools]')) return;
+    const links = [['#/map', 'الخريطة'], ['#/cards', 'البطاقات'], ['#/glossary', 'القاموس']];
+    links.forEach(([href, label]) => {
+      const a = document.createElement('a');
+      a.href = href; a.textContent = label; a.setAttribute('data-tools', '1');
+      nav.appendChild(a);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(addNav, 60));
+  else setTimeout(addNav, 60);
+  window.addEventListener('hashchange', addNav);
+})();
