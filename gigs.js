@@ -325,4 +325,5 @@
     }
     handle();
   }, 480);
+  if (window.mcRoute) { window.mcRoute('gigs', handle); window.mcRoute('gig', handle); window.mcRoute('my-applications', handle); window.mcRoute('my-reviews', handle); window.mcRoute('staff', handle); }
 })();
