@@ -71,10 +71,30 @@
           '<input id="wFrom" placeholder="الرقم اللي حوّلت منه (اختياري)" style="background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:10px;color:#eee">' +
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="wSend">ابعت الطلب</button><span id="wMsg" style="font-size:13px"></span></div></div>' +
+      '<div class="card" style="margin-bottom:14px"><div class="crumb">طلبات التعبئة</div><div id="wTop" style="margin-top:8px"><span class="crumb">بجيب…</span></div></div>' +
       '<div class="card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="crumb" style="flex:1">سجل الحركات</div>' +
         '<select id="wKind" style="background:#0a0a14;border:1px solid var(--line);border-radius:8px;padding:6px;color:#eee;font-size:12.5px">' +
         '<option value="all">الكل</option><option value="topup">شحن</option><option value="purchase">شراء</option><option value="refund">استرجاع</option><option value="adjustment">تسوية</option></select></div>' +
         '<div id="wTx" style="margin-top:8px">' + ((w.transactions || []).length ? w.transactions.map(txRow).join('') : '<p style="color:var(--muted);margin:8px 0 0">مفيش حركات لسه.</p>') + '</div></div>';
+
+    (async function () {
+      var host = box.querySelector('#wTop');
+      if (!host) return;
+      try {
+        var r = await api('/me/wallet/topups');
+        var rows = r.topups || [];
+        if (!rows.length) { host.innerHTML = '<p style="color:var(--muted);margin:0">مفيش طلبات تعبئة لسه.</p>'; return; }
+        host.innerHTML = rows.slice(0, 8).map(function (t) {
+          var st = t.status === 'approved' ? ['مقبول', '#4ade80'] : t.status === 'rejected' ? ['مرفوض', '#f87171'] : ['مستني موافقة', '#fbbf24'];
+          var when = t.created_at ? String(t.created_at).slice(0, 16).replace('T', ' ') : '';
+          return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)">' +
+            '<div style="flex:1;min-width:0"><div style="font-size:13.5px">' + Number(t.amount_egp) + ' جنيه · عملية ' + esc(t.tx_ref || '') + '</div>' +
+            '<div class="crumb">' + esc(when) + '</div>' +
+            (t.status === 'rejected' && t.reject_reason ? '<div style="color:#f87171;font-size:12.5px;margin-top:3px">سبب الرفض: ' + esc(t.reject_reason) + '</div>' : '') +
+            '</div><b style="color:' + st[1] + ';font-size:12.5px;white-space:nowrap">' + st[0] + '</b></div>';
+        }).join('');
+      } catch (e) { host.innerHTML = '<p style="color:#f87171;margin:0">' + esc(e.message) + '</p>'; }
+    })();
 
     box.querySelector('#wCopy').onclick = function () {
       try { navigator.clipboard.writeText(num); toast('اتنسخ', 'ok'); } catch (e) { toast(num, 'ok'); }
