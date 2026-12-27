@@ -151,7 +151,7 @@ function route() {
   if (!page) return renderHome();
   if (page === 'roadmap') return renderRoadmap();
   if (page === 'playground') return renderPlayground();
-  if (page === 'challenges') return renderChallenges();
+  if (page === 'challenges') { location.replace('#/daily'); return; }
   if (page === 'debug') return renderDebug();
   if (page === 'review') return renderReviewPage();
   if (page === 'interview') return renderInterview();
