@@ -33,7 +33,7 @@
       rate_limited: 'حاولت كتير — استنى شوية وجرّب تاني.',
       too_many_attempts: 'حاولت كتير — استنى شوية وجرب تاني.'
     };
-    if (map[c]) return map[c];
+    if (map[c]) return map[c]; var extra = { missing_identifier: 'اكتب الإيميل أو رقم الموبايل الأول.', invalid_identifier: 'اكتب إيميل أو رقم موبايل صح.', invalid_phone: 'رقم الموبايل مش صحيح.', invalid_token: 'الجلسة انتهت — ابدأ من الأول.', code_used: 'الكود ده اتستخدم قبل كده — اطلب كود جديد.' }; if (extra[c]) return extra[c];
     if (e && e.status === 404) return phase === 'start' ? 'مفيش حساب بالإيميل أو الرقم ده.' : 'الجلسة انتهت — ابدأ من الأول.';
     if (e && e.status === 400) return phase === 'start' ? 'البيانات مش مظبوطة — راجع الإيميل والكود.' : 'الباسورد مش مقبول — جرّب واحد أقوى.';
     if (e && e.status === 429) return 'حاولت كتير — استنى شوية وجرّب تاني.';
