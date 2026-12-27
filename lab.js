@@ -83,16 +83,26 @@
   }
 
   /* ---- notes / journal ---- */
+  async function notesApi(p, o) {
+    o = o || {};
+    var tok = '';
+    try { tok = localStorage.getItem('mcode.token') || ''; } catch (e) {}
+    var r = await fetch(API + p, {
+      method: o.method || 'GET',
+      headers: Object.assign({ 'content-type': 'application/json' }, tok ? { authorization: 'Bearer ' + tok } : {}),
+      body: o.body ? JSON.stringify(o.body) : undefined
+    });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.ok === false) throw new Error((j.error && (j.error.message || j.error.code)) || ('HTTP ' + r.status));
+    return j;
+  }
   function toolNotes() {
-    var n = ls('journal', []);
+    var n = [];
     return '<div class="card"><div class="crumb">ملاحظات ومذكرات التعلم (على جهازك)</div>' +
       '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="jnTitle" placeholder="عنوان الملاحظة" style="flex:1;min-width:140px;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:9px;color:#eee">' +
       '<button class="btn btn-primary btn-sm" id="jnAdd">احفظ</button></div>' +
       '<textarea id="jnBody" rows="3" placeholder="اكتب اللي فهمته…" style="width:100%;margin-top:8px;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:10px;color:#eee"></textarea>' +
-      '<div id="jnList" style="margin-top:12px">' + (n.length ? n.map(function (x, i) {
-        return '<div style="padding:9px 0;border-top:1px solid var(--line)"><b style="font-size:13.5px">' + esc(x.title) + '</b><div class="crumb">' + esc(x.at) + '</div><p style="margin:4px 0 0;font-size:13px;color:var(--muted);white-space:pre-wrap">' + esc(x.body) + '</p>' +
-          '<button class="btn btn-ghost btn-sm" data-jdel="' + i + '" style="margin-top:6px">حذف</button></div>';
-      }).join('') : '<p style="color:var(--muted);margin:0">مفيش ملاحظات لسه.</p>') + '</div></div>';
+      '<div id="jnList" style="margin-top:12px"><span class="crumb">بجيب ملاحظاتك…</span></div></div>';
   }
 
   /* ---- focus ---- */
@@ -191,16 +201,29 @@
       src.oninput = upd; upd();
     }
     if (tab === 'notes') {
-      box.querySelector('#jnAdd').onclick = function () {
+      var host = box.querySelector('#jnList');
+      var paint = async function () {
+        try {
+          var j = await notesApi('/me/notes');
+          var list = j.notes || [];
+          host.innerHTML = list.length ? list.map(function (x) {
+            return '<div style="padding:9px 0;border-top:1px solid var(--line)"><b style="font-size:13.5px">' + esc(x.title || 'ملاحظة') + '</b>' +
+              '<div class="crumb">' + esc(String(x.updated_at || x.created_at || '').slice(0, 16).replace('T', ' ')) + (x.lesson_id ? ' · ' + esc(x.lesson_id) : '') + '</div>' +
+              '<p style="margin:4px 0 0;font-size:13px;color:var(--muted);white-space:pre-wrap">' + esc(x.text) + '</p>' +
+              '<button class="btn btn-ghost btn-sm" data-jdel="' + esc(x.id) + '" style="margin-top:6px">حذف</button></div>';
+          }).join('') : '<p style="color:var(--muted);margin:0">مفيش ملاحظات لسه.</p>';
+          host.querySelectorAll('[data-jdel]').forEach(function (b) {
+            b.onclick = async function () { try { await notesApi('/me/notes/' + encodeURIComponent(b.dataset.jdel), { method: 'DELETE' }); paint(); } catch (e) {} };
+          });
+        } catch (e) { host.innerHTML = '<p style="color:#f87171;margin:0">' + esc(e.message) + '</p>'; }
+      };
+      paint();
+      box.querySelector('#jnAdd').onclick = async function () {
         var t = box.querySelector('#jnTitle').value.trim(), b = box.querySelector('#jnBody').value.trim();
         if (!t && !b) return;
-        var arr = ls('journal', []);
-        arr.unshift({ title: t || 'بدون عنوان', body: b, at: new Date().toLocaleString('ar-EG') });
-        ss('journal', arr); render();
+        try { await notesApi('/me/notes', { method: 'POST', body: { text: b || t, title: t || undefined } }); box.querySelector('#jnTitle').value = ''; box.querySelector('#jnBody').value = ''; paint(); }
+        catch (e) { alert(e.message); }
       };
-      box.querySelectorAll('[data-jdel]').forEach(function (b) {
-        b.onclick = function () { var a = ls('journal', []); a.splice(Number(b.dataset.jdel), 1); ss('journal', a); render(); };
-      });
     }
     if (tab === 'focus') {
       var left = 25 * 60, timer = null;
