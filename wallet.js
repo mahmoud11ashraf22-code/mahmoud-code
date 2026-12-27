@@ -310,4 +310,5 @@
   }, 900);
 
   window.mcodeBuyFromBalance = buy;
+  if (window.mcRoute) { window.mcRoute('wallet', handle); window.mcRoute('admin-wallet', handle); window.mcRoute('pricing', handle); }
 })();
