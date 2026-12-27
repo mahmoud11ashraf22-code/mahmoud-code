@@ -153,7 +153,14 @@
     bell();
   }
   window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000].forEach(function (t) { setTimeout(handle, t); }); });
+  function watchStats() {
+    var stats = document.getElementById('topstats');
+    if (!stats || stats.dataset.bellWatch) return;
+    stats.dataset.bellWatch = '1';
+    new MutationObserver(function () { if (!stats.querySelector('[data-bell]')) setTimeout(bell, 50); }).observe(stats, { childList: true });
+  }
   setTimeout(function () {
+    watchStats();
     [0, 600, 1500, 3000].forEach(function (t) { setTimeout(bell, t); });
     [0, 300, 700, 1400, 2200, 3200].forEach(function (t) { setTimeout(handle, t); });
     setInterval(bell, 60000);
