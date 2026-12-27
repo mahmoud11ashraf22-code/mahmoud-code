@@ -54,16 +54,23 @@
     catch (e) { box.innerHTML = '<div class="card" style="color:#f87171">' + esc(e.message) + '</div>'; return; }
     var num = (w.wallet && w.wallet.number) || '01558288143';
     var pend = w.pending_topups || 0;
+    var bal = Number(w.balance_egp || 0);
+    var step = function (n, t) { return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)">' +
+      '<div style="width:24px;height:24px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto">' + n + '</div>' +
+      '<div style="font-size:13.5px;line-height:1.6">' + t + '</div></div>'; };
     box.innerHTML =
-      '<div class="grid g3" style="margin-bottom:14px">' +
-        '<div class="card" style="text-align:center"><div class="crumb">رصيدك</div><h2 style="margin:8px 0 0;font-size:30px">' + Number(w.balance_egp || 0) + '<span style="font-size:14px;color:var(--muted)"> جنيه</span></h2>' +
-          (pend ? '<div class="crumb" style="color:#fbbf24;margin-top:6px">' + pend + ' طلب تعبئة مستني موافقة</div>' : '') + '</div>' +
-        '<div class="card"><div class="crumb">حوّل على الرقم</div>' +
-          '<div style="font-family:var(--mono);font-size:20px;margin:8px 0 2px">' + esc(num) + '</div>' +
-          '<div class="crumb">' + esc((w.wallet && w.wallet.name) || '') + ' · فودافون كاش</div>' +
-          '<button class="btn btn-ghost btn-sm" id="wCopy" style="margin-top:10px">انسخ الرقم</button></div>' +
-        '<div class="card"><div class="crumb">إزاي تشحن</div><p style="color:var(--muted);font-size:13px;margin:8px 0 0">حوّل المبلغ على الرقم، وبعدها سجّل رقم العملية هنا. الرصيد بيزيد أول ما الإدارة توافق.</p></div>' +
-      '</div>' +
+      '<div class="card" style="text-align:center;padding:26px 18px;margin-bottom:14px">' +
+        '<div class="crumb">رصيدك الحالي</div>' +
+        '<div style="font-size:42px;font-weight:800;margin:6px 0 0;line-height:1.1">' + bal + '<span style="font-size:15px;font-weight:400;color:var(--muted)"> جنيه</span></div>' +
+        (bal > 0 ? '' : '<p style="color:#fbbf24;margin:10px 0 0;font-size:13.5px">مفيش رصيد — اشحن من تحت</p>') +
+        (pend ? '<div class="crumb" style="color:#fbbf24;margin-top:6px">' + pend + ' طلب تعبئة مستني موافقة</div>' : '') +
+        '<div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">' +
+          '<button class="btn btn-primary btn-sm" id="wGoTop">اشحن رصيدك</button>' +
+          '<a class="btn btn-ghost btn-sm" href="#/pricing">باقات الاشتراك</a></div></div>' +
+      '<div class="card" style="margin-bottom:14px"><div class="crumb">إزاي تشحن في ٣ خطوات</div>' +
+        step(1, 'حوّل المبلغ على رقم فودافون كاش <b style="font-family:var(--mono)">' + esc(num) + '</b> (' + esc((w.wallet && w.wallet.name) || '') + ') <button class="btn btn-ghost btn-sm" id="wCopy" style="margin-inline-start:6px;padding:2px 8px">انسخ</button>') +
+        step(2, 'خُد رقم العملية من رسالة التحويل، وسجّله في الفورم تحت') +
+        step(3, 'الرصيد بيزيد أول ما الإدارة توافق على الطلب') + '</div>' +
       '<div class="card" style="margin-bottom:14px"><div class="crumb">تعبئة رصيد</div>' +
         '<div class="grid g3" style="margin-top:10px;gap:10px">' +
           '<input id="wAmt" type="number" min="20" max="10000" placeholder="المبلغ بالجنيه" style="background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:10px;color:#eee">' +
@@ -96,6 +103,8 @@
       } catch (e) { host.innerHTML = '<p style="color:#f87171;margin:0">' + esc(e.message) + '</p>'; }
     })();
 
+    var go = box.querySelector('#wGoTop');
+    if (go) go.onclick = function () { var f = box.querySelector('#wAmt'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.focus(); } };
     box.querySelector('#wCopy').onclick = function () {
       try { navigator.clipboard.writeText(num); toast('اتنسخ', 'ok'); } catch (e) { toast(num, 'ok'); }
     };
