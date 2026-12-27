@@ -57,6 +57,17 @@
     }
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>مركز التحكم</h2><p>كل حاجة عنك في شاشة واحدة.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/smart">المراجعة الذكية</a><a class="btn btn-ghost btn-sm" href="#/profile">هويتي</a></div></div><div id="ccBox"><div class="card">بجمع بياناتك…</div></div></section>';
     var box = app.querySelector('#ccBox');
+    var cachedD = null;
+    try { cachedD = JSON.parse(localStorage.getItem('mc.control.cache') || 'null'); } catch (e) { cachedD = null; }
+    if (cachedD) {
+      var cm2 = (cachedD.me && cachedD.me.stats) || {};
+      var cs2 = ((cachedD.skills && cachedD.skills.nodes) || []).filter(function (n) { return n.state === 'mastered'; }).length;
+      box.innerHTML = '<div class="card" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between">' +
+        '<div style="text-align:center;min-width:70px"><div class="crumb">XP</div><b style="font-size:20px">' + (cm2.xp || 0) + '</b></div>' +
+        '<div style="text-align:center;min-width:70px"><div class="crumb">ستريك</div><b style="font-size:20px">' + (cm2.streak || 0) + '</b></div>' +
+        '<div style="text-align:center;min-width:70px"><div class="crumb">مهارات متقنة</div><b style="font-size:20px">' + cs2 + '</b></div>' +
+        '<div style="text-align:center;min-width:90px"><div class="crumb">بنحدّث…</div><b style="font-size:13px;color:var(--muted)">آخر رقم محفوظ</b></div></div>';
+    }
     await migrate();
     var d = {};
     function safeCall(p) {
@@ -82,6 +93,7 @@
     var keys = Object.keys(jobs);
     var vals = await Promise.all(keys.map(function (k) { return jobs[k]; }));
     keys.forEach(function (k, i) { d[k] = vals[i]; });
+    try { localStorage.setItem('mc.control.cache', JSON.stringify({ me: d.me, skills: d.skills })); } catch (e) {}
     var me = d.me || {}, stats = me.stats || {};
     var study = me.study || {};
     var done = localDone();
