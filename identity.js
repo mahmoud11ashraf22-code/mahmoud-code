@@ -239,10 +239,29 @@
       return;
     }
     var p = j.profile || {};
-    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>@' + esc(p.username || handle) + '</h2><p>صفحة مطوّر على MAHMOUD CODE' + (j.is_owner ? ' — دي صفحتك' : '') + '.</p></div>' +
-      '<a class="btn btn-ghost btn-sm" href="#/">الرئيسية</a></div>' +
+    var soc = j.social || {};
+    var followBtn = '';
+    if (!j.is_owner && token() && p.username) {
+      followBtn = '<button class="btn ' + (soc.is_following ? 'btn-ghost' : 'btn-primary') + ' btn-sm" id="folBtn" data-u="' + esc(p.username) + '" data-on="' + (soc.is_following ? '1' : '0') + '">' + (soc.is_following ? 'إلغاء المتابعة' : 'متابعة') + '</button>';
+    }
+    var socLine = '<div class="crumb" style="margin-top:4px"><a href="#/followers" style="color:inherit">' + (soc.followers || 0) + ' متابع</a> · <a href="#/following" style="color:inherit">' + (soc.following || 0) + ' يتابع</a></div>';
+    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>@' + esc(p.username || handle) + '</h2><p>صفحة مطوّر على MAHMOUD CODE' + (j.is_owner ? ' — دي صفحتك' : '') + '.</p>' + socLine + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + followBtn + '<a class="btn btn-ghost btn-sm" href="#/">الرئيسية</a></div></div>' +
       identityCard(p, j.stats || {}, j.achievements || {}, {}) +
       skillsBlock(j.skills) + projectsBlock(j.projects) + certsBlock(j.certificates) + '</section>';
+    var fb = document.getElementById('folBtn');
+    if (fb) fb.onclick = async function () {
+      var on = fb.dataset.on === '1';
+      fb.disabled = true;
+      try {
+        if (on) await api('/me/follows/' + encodeURIComponent(fb.dataset.u), { method: 'DELETE' });
+        else await api('/me/follows/' + encodeURIComponent(fb.dataset.u), { method: 'POST', body: {} });
+        renderPublic(handle);
+      } catch (e) {
+        fb.disabled = false;
+        toast(e.code === 'cannot_follow_self' ? 'مش ممكن تتابع نفسك' : e.message, 'err');
+      }
+    };
   }
 
   function handle() {
