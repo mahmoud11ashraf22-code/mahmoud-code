@@ -1633,7 +1633,8 @@ async function renderCertificates() {
       <div class="pill" style="font-family:var(--mono)">${esc(c.id)}</div>
       <div style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#/verify/${esc(c.id)}">تحقق</a></div></div>`).join('')}</div>` :
       `<div style="text-align:center;padding:20px"><div style="font-size:34px">🎓</div><h3 style="margin:8px 0">مفيش شهادات لسه</h3>
-       <p style="color:var(--muted);font-size:13.5px">خلّص مسار كامل وهتاخد شهادته، أو خلّص الاختبار النهائي لشهادة الأكاديمية.</p></div>`;
+       <p style="color:var(--muted);font-size:13.5px;max-width:460px;margin:0 auto 14px">خلّص مسار كامل وهتاخد شهادته، أو خلّص الاختبار النهائي لشهادة الأكاديمية.</p>
+       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/exam">ابدأ الاختبار النهائي</a><a class="btn btn-ghost btn-sm" href="#/roadmap">اختار مسار</a></div></div>`;
   } catch (e) { box.innerHTML = `<p style="color:var(--red)">${esc(Data.err(e))}</p>`; }
 }
 
