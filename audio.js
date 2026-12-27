@@ -109,6 +109,7 @@
       try { localStorage.setItem(KEY(id), JSON.stringify({ t: au.currentTime, rate: au.playbackRate })); } catch (e) {}
     };
   }
-  window.addEventListener('hashchange', () => setTimeout(mount, 60));
-  setTimeout(mount, 500);
+  window.addEventListener('hashchange', () => { [50, 200, 500, 1100, 2000].forEach((t) => setTimeout(mount, t)); });
+  [300, 800, 1500, 2500, 4000].forEach((t) => setTimeout(mount, t));
+  setInterval(() => { try { mount(); } catch (e) {} }, 2500);
 })();
