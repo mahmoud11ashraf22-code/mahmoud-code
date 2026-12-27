@@ -76,6 +76,7 @@
       inp.onkeydown = function (ev) { if (ev.key === 'Enter') submit(); };
       inp.oninput = function () { var e = document.getElementById(inp.id + 'E'); if (e) e.textContent = ''; };
       inp.onfocus = function () {
+        if (window.__mcAutoFocus) return;
         var w = document.querySelector('.mcauth');
         if (w) w.classList.add('kb');
         setTimeout(function () { try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 220);
@@ -89,7 +90,11 @@
       };
     });
     var first = document.querySelector('.mcauth-f input');
-    if (first && window.innerWidth > 700) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 250);
+    if (first && window.innerWidth > 700) setTimeout(function () {
+      window.__mcAutoFocus = true;
+      try { first.focus({ preventScroll: true }); } catch (e) {}
+      setTimeout(function () { window.__mcAutoFocus = false; }, 400);
+    }, 250);
   }
 
   function setErr(id, text) {
