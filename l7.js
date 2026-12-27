@@ -12,7 +12,7 @@ window.CURRICULUM.push({
       hints: ['استخدم Set لللي شفته قبل كده.', 'مرة واحدة على المصفوفة بس.'],
       checks: [
         { label: 'بيكتشف التكرار', expr: 'hasDuplicate([1,2,3,2])', expect: true },
-        { label: 'مفيش تكرار', expr: 'hasDuplicate([1,2,3])', expect: false }
+        { label: 'nothing تكرار', expr: 'hasDuplicate([1,2,3])', expect: false }
       ]
     },
     {
@@ -94,7 +94,7 @@ window.CURRICULUM.push({
       id: 'sec-02', title: 'XSS: حقن السكربت', minutes: 9, mode: 'js',
       goal: 'تمنع كود غريب إنه يتنفذ في صفحتك.',
       blocks: [],
-      task: 'اكتب <code>escapeHtml(s)</code> بتحوّل < > & " لرموز آمنة.',
+      task: 'اكتب <code>escapeHtml(s)</code> بتحوّل < > & " لرموز Secureة.',
       starter: 'function escapeHtml(s) {\n\n}\n',
       solution: 'function escapeHtml(s) {\n  return String(s)\n    .replace(/&/g, "&amp;")\n    .replace(/</g, "&lt;")\n    .replace(/>/g, "&gt;")\n    .replace(/"/g, "&quot;");\n}',
       hints: ['ابدأ بـ & عشان ما تهربش الرموز اللي هتولدها.'],
@@ -112,7 +112,7 @@ window.CURRICULUM.push({
       solution: 'function isSafeQuery(q) {\n  const s = String(q).toLowerCase();\n  return !s.includes("or 1=1") && !s.includes("--");\n}',
       hints: ['حوّل النص لـ lowercase الأول، بعدين اختبر includes.'],
       checks: [
-        { label: 'استعلام عادي آمن', expr: 'isSafeQuery("select * from users where id = ?")', expect: true },
+        { label: 'استعلام عادي Secure', expr: 'isSafeQuery("select * from users where id = ?")', expect: true },
         { label: 'حقن مرفوض', expr: 'isSafeQuery("select * from users where id = 1 OR 1=1 --")', expect: false }
       ]
     },
@@ -137,11 +137,11 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اكتب <code>validateSignup({name, phone, password})</code> بترجع ok و errors.',
       starter: 'function validateSignup(data) {\n\n}\n',
-      solution: 'function validateSignup(data) {\n  const errors = [];\n  if (!data.name || data.name.trim().length < 2) errors.push("الاسم قصير");\n  if (!/^01[0-9]{9}$/.test(data.phone || "")) errors.push("رقم غير صحيح");\n  if (!data.password || data.password.length < 8) errors.push("كلمة السر قصيرة");\n  return { ok: errors.length === 0, errors };\n}',
+      solution: 'function validateSignup(data) {\n  const errors = [];\n  if (!data.name || data.name.trim().length < 2) errors.push("name too short");\n  if (!/^01[0-9]{9}$/.test(data.phone || "")) errors.push("invalid phone");\n  if (!data.password || data.password.length < 8) errors.push("password too short");\n  return { ok: errors.length === 0, errors };\n}',
       hints: ['اجمع الأخطاء في مصفوفة، و ok = مفيش أخطاء.'],
       checks: [
-        { label: 'بيانات صح', expr: 'validateSignup({name:"محمود", phone:"01012345678", password:"abc12345"}).ok', expect: true },
-        { label: 'رقم غلط مرفوض', expr: 'validateSignup({name:"محمود", phone:"123", password:"abc12345"}).ok', expect: false },
+        { label: 'بيانات صح', expr: 'validateSignup({name:"Mahmoud", phone:"01012345678", password:"abc12345"}).ok', expect: true },
+        { label: 'رقم wrong مرفوض', expr: 'validateSignup({name:"Mahmoud", phone:"123", password:"abc12345"}).ok', expect: false },
         { label: 'رسالة الخطأ موجودة', expr: 'validateSignup({name:"م", phone:"01012345678", password:"abc12345"}).errors.length', expect: 1 }
       ]
     }
@@ -158,7 +158,7 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اكتب <code>getNames(fetchFn)</code> بتجيب من "https://x/users" وبترجع مصفوفة الأسماء.',
       starter: 'async function getNames(fetchFn) {\n\n}\n',
-      solution: 'async function getNames(fetchFn) {\n  const res = await fetchFn("https://x/users");\n  if (!res.ok) throw new Error("فشل الطلب");\n  const data = await res.json();\n  return data.users.map((u) => u.name);\n}',
+      solution: 'async function getNames(fetchFn) {\n  const res = await fetchFn("https://x/users");\n  if (!res.ok) throw new Error("request failed");\n  const data = await res.json();\n  return data.users.map((u) => u.name);\n}',
       hints: ['fetchFn بترجع { ok, json() } — زي fetch بالظبط.'],
       checks: [
         { label: 'بترجع Promise', expr: 'getNames(async () => ({ ok: true, json: async () => ({ users: [{name:"أ"}] }) })) instanceof Promise', expect: true }
@@ -215,7 +215,7 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اكتب <code>addTask(api, state, title)</code> بترجع { tasks, error } بعد ما تنادي api.post.',
       starter: 'async function addTask(api, state, title) {\n\n}\n',
-      solution: 'async function addTask(api, state, title) {\n  try {\n    const created = await api.post("/tasks", { title });\n    return { tasks: [...state, created], error: null };\n  } catch (e) {\n    return { tasks: state, error: "مقدرناش نضيف المهمة" };\n  }\n}',
+      solution: 'async function addTask(api, state, title) {\n  try {\n    const created = await api.post("/tasks", { title });\n    return { tasks: [...state, created], error: null };\n  } catch (e) {\n    return { tasks: state, error: "could not add task" };\n  }\n}',
       hints: ['try/catch، وفي النجاح رجّع مصفوفة جديدة.'],
       checks: [
         { label: 'بيضيف في النجاح', expr: 'addTask({post: async () => ({id:1})}, [], "أ") instanceof Promise', expect: true }
@@ -262,8 +262,8 @@ window.CURRICULUM.push({
       goal: 'تبني صفحة هبوط متجاوبة بمحتوى حقيقي.',
       blocks: [],
       task: 'ابني صفحة هبوط فيها header و main فيه 3 كروت ميزات وزر، و footer، بخلفية غامقة وشبكة متجاوبة.',
-      starter: '<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  /* كمّل الستايل */\n</style>\n<header>\n  <h1>منتجك</h1>\n  <a class="btn" href="#">ابدأ</a>\n</header>\n<main>\n  <section class="features">\n    <!-- 3 كروت -->\n  </section>\n</main>\n<footer>كل الحقوق محفوظة</footer>',
-      solution: '<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  header { display:flex; justify-content:space-between; align-items:center; padding:20px; }\n  .btn { background:#6C2BD9; color:#fff; padding:10px 18px; border-radius:10px; }\n  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:20px; }\n  .card { background:#12121f; border:1px solid #2a2a45; border-radius:14px; padding:18px; }\n  @media (max-width:600px){ .features { grid-template-columns:1fr; } }\n</style>\n<header><h1>منتجك</h1><a class="btn" href="#">ابدأ</a></header>\n<main><section class="features">\n  <div class="card"><h3>سريع</h3><p>بيشتغل في ثانية.</p></div>\n  <div class="card"><h3>آمن</h3><p>بياناتك محمية.</p></div>\n  <div class="card"><h3>مجاني</h3><p>من غير رسوم.</p></div>\n</section></main>\n<footer>كل الحقوق محفوظة</footer>',
+      starter: '<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  /* كمّل الستايل */\n</style>\n<header>\n  <h1>Your Product</h1>\n  <a class="btn" href="#">Start</a>\n</header>\n<main>\n  <section class="features">\n    <!-- 3 كروت -->\n  </section>\n</main>\n<footer>All rights reserved</footer>',
+      solution: '<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  header { display:flex; justify-content:space-between; align-items:center; padding:20px; }\n  .btn { background:#6C2BD9; color:#fff; padding:10px 18px; border-radius:10px; }\n  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:20px; }\n  .card { background:#12121f; border:1px solid #2a2a45; border-radius:14px; padding:18px; }\n  @media (max-width:600px){ .features { grid-template-columns:1fr; } }\n</style>\n<header><h1>Your Product</h1><a class="btn" href="#">Start</a></header>\n<main><section class="features">\n  <div class="card"><h3>Fast</h3><p>works in a second.</p></div>\n  <div class="card"><h3>Secure</h3><p>your data is protected.</p></div>\n  <div class="card"><h3>Free</h3><p>no fees.</p></div>\n</section></main>\n<footer>All rights reserved</footer>',
       hints: ['الـ grid بـ repeat(3,1fr) والـ media query بتخليه عمود واحد.'],
       checks: [
         { label: 'في header و main و footer', fn: (c) => c.count('header') === 1 && c.count('main') === 1 && c.count('footer') === 1 || 'الهيكل ناقص' },
@@ -277,9 +277,9 @@ window.CURRICULUM.push({
       id: 'prj-02', title: 'آلة حاسبة', minutes: 18, mode: 'js', kind: 'project', xp: 80,
       goal: 'تبني منطق آلة حاسبة بأربع عمليات.',
       blocks: [],
-      task: 'اكتب <code>calc(a, op, b)</code> بتدعم + - * / وبترجع نص خطأ للقسمة على صفر أو العملية الغلط.',
+      task: 'اكتب <code>calc(a, op, b)</code> بتدعم + - * / وبترجع نص خطأ للقسمة على صفر أو العملية الwrong.',
       starter: 'function calc(a, op, b) {\n\n}\n',
-      solution: 'function calc(a, op, b) {\n  if (op === "+") return a + b;\n  if (op === "-") return a - b;\n  if (op === "*") return a * b;\n  if (op === "/") return b === 0 ? "لا يمكن القسمة على صفر" : a / b;\n  return "عملية غير معروفة";\n}',
+      solution: 'function calc(a, op, b) {\n  if (op === "+") return a + b;\n  if (op === "-") return a - b;\n  if (op === "*") return a * b;\n  if (op === "/") return b === 0 ? "cannot divide by zero" : a / b;\n  return "unknown operation";\n}',
       hints: ['if لكل عملية.', 'القسمة: لو b === 0 ارجع رسالة.'],
       checks: [
         { label: 'الجمع صح', expr: 'calc(2, "+", 3)', expect: 5 },
@@ -287,7 +287,7 @@ window.CURRICULUM.push({
         { label: 'الضرب صح', expr: 'calc(3, "*", 4)', expect: 12 },
         { label: 'القسمة صح', expr: 'calc(10, "/", 2)', expect: 5 },
         { label: 'القسمة على صفر مرفوضة', expr: 'typeof calc(1, "/", 0)', expect: 'string' },
-        { label: 'عملية غلط مرفوضة', expr: 'typeof calc(1, "%", 0)', expect: 'string' }
+        { label: 'عملية wrong مرفوضة', expr: 'typeof calc(1, "%", 0)', expect: 'string' }
       ]
     },
     {
@@ -296,11 +296,11 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اعمل اللعبة بالرقم السري <code>secret = 42</code>: دالة guess بترجع التلميح وتزوّد المحاولات.',
       starter: 'let attempts = 0;\nconst secret = 42;\n\nfunction guess(n) {\n\n}\n',
-      solution: 'let attempts = 0;\nconst secret = 42;\n\nfunction guess(n) {\n  attempts++;\n  if (n > secret) return "أصغر";\n  if (n < secret) return "أكبر";\n  return "صح";\n}',
+      solution: 'let attempts = 0;\nconst secret = 42;\n\nfunction guess(n) {\n  attempts++;\n  if (n > secret) return "lower";\n  if (n < secret) return "higher";\n  return "right";\n}',
       hints: ['زوّد attempts في أول الدالة.', 'قارن n بالـ secret وارجع التلميح المناسب.'],
       checks: [
-        { label: 'تخمين عالي', expr: 'guess(50)', expect: 'أصغر' },
-        { label: 'تخمين واطي', expr: 'guess(10)', expect: 'أكبر' },
+        { label: 'تخمين عالي', expr: 'guess(50)', expect: 'lower' },
+        { label: 'تخمين واطي', expr: 'guess(10)', expect: 'higher' },
         { label: 'التخمين الصح', expr: 'guess(42)', expect: 'صح' },
         { label: 'المحاولات بتتعد', expr: 'attempts', expect: 3 }
       ]
@@ -335,12 +335,12 @@ window.CURRICULUM.push({
       task: 'اكتب <code>reverse(str)</code> بترجع النص معكوس.',
       starter: 'function reverse(str) {\n\n}\n', solution: 'function reverse(str) {\n  return str.split("").reverse().join("");\n}',
       hints: ['split ثم reverse ثم join.'], xp: 20,
-      checks: [{ label: 'reverse("abc") = cba', expr: 'reverse("abc")', expect: 'cba' }, { label: 'reverse("محمود")', expr: 'reverse("محمود")', expect: 'دومحم' }]
+      checks: [{ label: 'reverse("abc") = cba', expr: 'reverse("abc")', expect: 'cba' }, { label: 'reverse("Mahmoud")', expr: 'reverse("Mahmoud")', expect: 'دومحم' }]
     },
     {
       id: 'ch-02', title: 'أكبر رقم', minutes: 6, mode: 'js', goal: 'تلف على مصفوفة وتقارن.',
       blocks: [{ p: 'من غير Math.max — لف وقارن.' }],
-      task: 'اكتب <code>maxNum(arr)</code> بترجع أكبر رقم في المصفوفة.',
+      task: 'اكتب <code>maxNum(arr)</code> بترجع higher رقم في المصفوفة.',
       starter: 'function maxNum(arr) {\n\n}\n', solution: 'function maxNum(arr) {\n  let max = arr[0];\n  for (const n of arr) if (n > max) max = n;\n  return max;\n}',
       hints: ['ابدأ بأول عنصر كأكبر قيمة، وقارن الباقي.'], xp: 20,
       checks: [{ label: '[3,9,2] = 9', expr: 'maxNum([3,9,2])', expect: 9 }, { label: '[-5,-1,-9] = -1', expr: 'maxNum([-5,-1,-9])', expect: -1 }]
@@ -373,16 +373,16 @@ window.CURRICULUM.push({
     {
       id: 'ch-06', title: 'متوسط الزوجي', minutes: 8, mode: 'python', goal: 'تلف وتفلتر في Python.',
       blocks: [{ p: 'احسب متوسط الأرقام الزوجية بس.' }],
-      task: 'اكتب دالة <code>avg_even(nums)</code> بترجع متوسط الأرقام الزوجية.',
+      task: 'اكتب دالة <code>avg_even(nums)</code> بترجع متوسط الأرقام الevenة.',
       starter: 'def avg_even(nums):\n    pass\n', solution: 'def avg_even(nums):\n    evens = [n for n in nums if n % 2 == 0]\n    return sum(evens) / len(evens) if evens else 0',
       hints: ['اعمل قائمة الزوجي، وبعدين sum/len.', 'لو مفيش زوجي ارجع 0.'], xp: 25,
-      checks: [{ label: 'avg_even([1,2,3,4]) = 3', expr: 'avg_even([1,2,3,4])', expect: 3 }, { label: 'مفيش زوجي = 0', expr: 'avg_even([1,3])', expect: 0 }]
+      checks: [{ label: 'avg_even([1,2,3,4]) = 3', expr: 'avg_even([1,2,3,4])', expect: 3 }, { label: 'nothing even = 0', expr: 'avg_even([1,3])', expect: 0 }]
     },
     {
       id: 'ch-07', title: 'بطاقة شخصية', minutes: 8, mode: 'html', goal: 'HTML + CSS في تمرين واحد.',
       blocks: [{ p: 'اعمل كارت فيه صورة واسم ووصف وزر، بخلفية غامقة وأركان مدورة.' }],
       task: 'ابني كارت .profile فيه img بـ alt، h2، p، وزر، وأركان مدورة 16px.',
-      starter: '<style>\n  .profile { }\n</style>\n<div class="profile">\n\n</div>', solution: '<style>\n  .profile { background:#12121f; color:#fff; border-radius:16px; padding:20px; text-align:center; }\n</style>\n<div class="profile">\n  <img src="me.jpg" alt="صورتي">\n  <h2>محمود</h2>\n  <p>مطوّر ويب</p>\n  <button>تواصل</button>\n</div>',
+      starter: '<style>\n  .profile { }\n</style>\n<div class="profile">\n\n</div>', solution: '<style>\n  .profile { background:#12121f; color:#fff; border-radius:16px; padding:20px; text-align:center; }\n</style>\n<div class="profile">\n  <img src="me.jpg" alt="my photo">\n  <h2>Mahmoud</h2>\n  <p>web developer</p>\n  <button>Contact</button>\n</div>',
       hints: ['image مع alt، h2، p، button جوه .profile.'], xp: 20,
       checks: [
         { label: 'في صورة بـ alt', fn: (c) => { const i = c.q('.profile img'); return !!i && (i.getAttribute('alt') || '').length > 1 || 'الصورة أو الـ alt ناقص' } },
@@ -410,7 +410,7 @@ window.CURRICULUM.push({
   lessons: [
     {
       id: 'dbg-01', title: 'خطأ في الحلقة', minutes: 6, mode: 'js', goal: 'تصلّح شرط حلقة.',
-      blocks: [{ p: 'الكود ده المفروض يطبع من 1 لـ 5 بس بيطبع 6 كمان. ليه؟' }, { code: 'for (let i = 1; i <= 5; i++)  // صح\nfor (let i = 1; i <= 6; i++)  // غلط' }],
+      blocks: [{ p: 'الكود ده المفروض يطبع من 1 لـ 5 بس بيطبع 6 كمان. ليه؟' }, { code: 'for (let i = 1; i <= 5; i++)  // صح\nfor (let i = 1; i <= 6; i++)  // wrong' }],
       task: 'صلّح الحلقة بحيث تطبع 1 لـ 5 وتجمعهم في sum.',
       starter: 'let sum = 0;\nfor (let i = 1; i <= 6; i++) {\n  sum += i;\n}\nconsole.log(sum);',
       solution: 'let sum = 0;\nfor (let i = 1; i <= 5; i++) {\n  sum += i;\n}\nconsole.log(sum);',
@@ -438,9 +438,9 @@ window.CURRICULUM.push({
     {
       id: 'dbg-04', title: 'العنصر مش موجود', minutes: 7, mode: 'js', goal: 'تتعامل مع null من DOM.',
       blocks: [{ p: 'الكود بيدور على عنصر مش موجود في الصفحة، فبيوقع بـ TypeError.' }],
-      task: 'صلّح الكود بحيث يشتغل من غير ما يقع، ويطبع "مفيش" لو العنصر مش موجود.',
+      task: 'صلّح الكود بحيث يشتغل من غير ما يقع، ويطبع "nothing" لو العنصر مش موجود.',
       starter: 'const el = document.querySelector("#missing");\nconsole.log(el.textContent);',
-      solution: 'const el = document.querySelector("#missing");\nconsole.log(el ? el.textContent : "مفيش");',
+      solution: 'const el = document.querySelector("#missing");\nconsole.log(el ? el.textContent : "nothing");',
       fixture: '<div id="other">x</div>',
       hints: ['شيك على el قبل ما تقرا منه.', 'استخدم ? : أو && .'], xp: 20,
       checks: [{ label: 'الكود مبيقعش', expr: 'typeof el', expect: 'object' }]
