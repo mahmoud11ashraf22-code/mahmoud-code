@@ -105,7 +105,7 @@
       (season ? '<div class="card" style="margin-bottom:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">' +
         '<div style="flex:1;min-width:180px"><div class="crumb">الموسم</div><div style="font-size:15px;margin-top:4px">' + esc(season.title || 'موسم') + '</div>' +
         (season.subtitle ? '<div class="crumb" style="margin-top:4px">' + esc(season.subtitle) + '</div>' : '') + '</div>' +
-        '<div style="text-align:center"><div class="crumb">نقاطك</div><div style="font-size:22px;font-weight:800;color:#c9b8ff">' + points + '</div></div>' +
+        '<div style="text-align:center"><div class="crumb">نقاطك</div><div id="dPoints" style="font-size:22px;font-weight:800;color:#c9b8ff">' + points + '</div></div>' +
         '<div style="text-align:center"><div class="crumb">التير</div><div style="font-size:15px">' + (TIER[tier] || tier) + '</div></div>' +
         (season.days_left != null ? '<div style="text-align:center"><div class="crumb">فاضل</div><div style="font-size:15px">' + season.days_left + ' يوم</div></div>' : '') +
         '</div>' : '') +
@@ -163,6 +163,12 @@
           if (r.j.already_claimed) toast('استلمت التحدي ده قبل كده', 'err');
           else toast('استلمت ' + (r.j.xp_awarded || xp) + ' XP ✓', 'ok');
           render();
+          try {
+            var me2 = await api('/me');
+            var v = me2 && (me2.challenge_points != null ? me2.challenge_points : (me2.user && me2.user.xp));
+            if (v != null) { var dp = document.getElementById('dPoints'); if (dp) dp.textContent = v; }
+            if (me2 && me2.xp != null) { var xv = document.getElementById('xpVal'); if (xv) xv.textContent = me2.xp; }
+          } catch (e) {}
           return;
         }
         var code = r.j && r.j.error && r.j.error.code;
