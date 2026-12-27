@@ -95,7 +95,7 @@ window.Data = (function () {
       setSession(r.token, r.user);
       return r;
     },
-    async logout() { try { await call('/auth/logout', { method: 'POST' }); } catch (e) { } setSession('', null); },
+    async logout() { try { await call('/auth/logout', { method: 'POST' }); } catch (e) { } setSession('', null); Object.keys(state).forEach(function (k) { delete state[k]; }); Object.assign(state, JSON.parse(JSON.stringify(base))); persist(); try { localStorage.removeItem('mcode.expired'); } catch (e) { } },
     async me() {
       try { const r = await call('/me'); applyUser(r.user); return r; }
       catch (e) {
