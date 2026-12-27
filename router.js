@@ -19,6 +19,7 @@
     if (a.dataset.mcPage === p && !looksHome()) return;
     a.dataset.mcPage = p;
     try { fn(); } catch (e) { /* let the chunk's own handler surface errors */ }
+    a.dataset.mcPage = p;
   }
   window.addEventListener('hashchange', function () { var a = app(); if (a) a.dataset.mcPage = ''; setTimeout(keep, 60); });
   setTimeout(keep, 300);
