@@ -50,7 +50,7 @@
     var owned = st && st.track_owned === false;
     return '<button data-skill="' + esc(n.id) + '" data-state="' + state + '" title="' + esc(n.title) + (owned ? ' — المسار مقفول' : '') + '" ' +
       'style="display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:9px;font-size:11.5px;cursor:pointer;color:' + s.fg + ';background:' + s.bg + ';border:1px solid ' + s.br + '">' +
-      '<span>' + s.ico + '</span><span>' + (n.position + 1) + '</span>' + (score ? '<span style="opacity:.7">' + score + '</span>' : '') + '</button>';
+      '<span>' + s.ico + '</span><span dir="ltr" style="unicode-bidi:isolate">' + (n.position + 1) + score + '</span></button>';
   }
 
   function renderTree(app) {
