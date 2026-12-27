@@ -62,7 +62,7 @@
     '\uD83D\uDD0C': svg('plug', 0), '\uD83D\uDDC4': svg('db', 0), '\uD83D\uDEE0': svg('tools', 0),
     '\uD83D\uDEE1': svg('shield', 0), '\uD83E\uDD16': svg('robot', 0), '\uD83E\uDDE0': svg('brain', 0),
     '\uD83E\uDDE9': svg('puzzle', 0), '\uD83E\uDDEE': svg('calc', 0), '\uD83D\uDCBB': svg('code', 0),
-    '\uD83D\uDCE6': svg('briefcase', 0), '\uD83D\uDD27': svg('tools', 0), '\uD83D\uDD11': svg('shield', 0)
+    '\uD83D\uDCE6': svg('briefcase', 0), '\uD83D\uDD27': svg('tools', 0), '\uD83D\uDD11': svg('shield', 0), '\uD83C\uDF10': svg('code', 0), '\uD83D\uDCDA': svg('chart', 0), '\uD83D\uDCBB': svg('code', 0)
   };
   function emojiKey(t) { return String(t || '').replace(/\uFE0F/g, '').trim(); }
   function swapIcons() {
@@ -83,8 +83,58 @@
       });
     } catch (e) { }
   }
-  setTimeout(swapIcons, 500);
-  setInterval(swapIcons, 1100);
+  var EMO_RE = null, EMO_TEST = null;
+  function buildRe() {
+    var keys = Object.keys(EMO).map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    EMO_RE = new RegExp('(' + keys.join('|') + ')\\uFE0F?', 'g');
+    EMO_TEST = new RegExp('(' + keys.join('|') + ')\\uFE0F?');
+  }
+  function swapTextNodes() {
+    try {
+      if (!EMO_RE) buildRe();
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) {
+        var p = n.parentNode;
+        if (!p) continue;
+        var tag = p.nodeName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'OPTION' || tag === 'TITLE') continue;
+        if (p.closest && p.closest('pre,code,#scRunCard,#scNarr')) continue;
+        if (!n.nodeValue) continue;
+        if (!EMO_TEST.test(n.nodeValue) && !/[\u2600-\u27BF\u2B00-\u2BFF\uD83C-\uD83E]/.test(n.nodeValue)) continue;
+        nodes.push(n);
+      }
+      nodes.forEach(function (node) {
+        var txt = node.nodeValue, frag = document.createDocumentFragment(), last = 0, m;
+        EMO_RE.lastIndex = 0;
+        while ((m = EMO_RE.exec(txt))) {
+          if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+          var sp = document.createElement('span');
+          sp.className = 'mc-ico';
+          sp.style.cssText = 'display:inline-flex;align-items:center;vertical-align:-0.15em;margin:0 2px';
+          sp.innerHTML = EMO[m[1]] || svg('code', 0);
+          frag.appendChild(sp);
+          last = m.index + m[0].length;
+        }
+        if (!last) {
+          var only = txt.replace(/[\uFE0F\u200D\s]/g, '');
+          if (only.length && only.length <= 3) {
+            var sp2 = document.createElement('span');
+            sp2.className = 'mc-ico';
+            sp2.style.cssText = 'display:inline-flex;align-items:center;vertical-align:-0.15em';
+            sp2.innerHTML = svg('code', 0);
+            if (node.parentNode) node.parentNode.replaceChild(sp2, node);
+          }
+          return;
+        }
+        if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+        if (node.parentNode) node.parentNode.replaceChild(frag, node);
+      });
+    } catch (e) { }
+  }
+
+  setTimeout(function () { swapIcons(); swapTextNodes(); }, 500);
+  setInterval(function () { swapIcons(); swapTextNodes(); }, 1100);
 
   /* emoji chips render as empty boxes on devices without an emoji font: swap in inline SVG */
   var ICONS = {
