@@ -1,6 +1,6 @@
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
-  var V = '?v=mc16y7';
+  var V = '?v=mc16y8';
   var MAP = {
     codereview: ['reviewer.js'],
     card: ['extras2.js'], 'vs-ai': ['extras2.js'],
@@ -63,7 +63,8 @@
 
   /* compact header on desktop + hide QA account name */
   (function () {
-    var css = '@media(min-width:901px){header{flex-wrap:nowrap}.mainnav{flex-wrap:nowrap;gap:2px}.mainnav a{padding:6px 9px;font-size:12.5px;white-space:nowrap}.topstats{gap:6px}.topstats .chip{padding:5px 9px;font-size:12.5px}.chip-user b{max-width:88px}}' +
+    var css = '@media(min-width:901px){header{flex-wrap:nowrap;max-width:100%;overflow:hidden}.mainnav{flex-wrap:nowrap;gap:2px;min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}.mainnav::-webkit-scrollbar{display:none}.mainnav a{padding:6px 9px;font-size:12.5px;white-space:nowrap}.topstats{gap:6px;flex:0 0 auto}.topstats .chip{padding:5px 9px;font-size:12.5px}.chip-user b{max-width:88px}}' +
+      'html,body{max-width:100%;overflow-x:hidden}' +
       '@media(min-width:901px){.mainnav a[href="#/map"],.mainnav a[href="#/cards"],.mainnav a[href="#/glossary"],.mainnav a[href="#/algo"],.mainnav a[href="#/algorithms"],.mainnav a[data-nav="tools"],.mainnav a[data-tools]{display:none}}';
     var st = document.createElement('style');
     st.textContent = css;
