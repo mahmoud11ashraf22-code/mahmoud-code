@@ -145,7 +145,7 @@
     go.textContent = '…';
     try {
       var j = await phoneAuth(isSignup ? '/auth/register' : '/auth/login',
-        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, refCode() ? { ref: refCode() } : {}) : { phone: phone, password: pass });
+        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, (function(){try{var m=(location.search||"").match(/[?&]ref=([A-Za-z0-9]+)/)||(location.hash||"").match(/[?&]ref=([A-Za-z0-9]+)/);return m?{ref:m[1]}:{};}catch(e){return {};}})()) : { phone: phone, password: pass });
       if (saveSession(j)) {
         try { if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); } } catch (e) {}
         document.body.classList.remove('mc-locked');
