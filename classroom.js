@@ -142,7 +142,9 @@
         } else if (o.op === 'text') {
           ctx.fillStyle = p.color || '#fff';
           ctx.font = '14px system-ui, sans-serif';
+          ctx.textAlign = p.rtl ? 'right' : 'left';
           ctx.fillText(String(p.text || ''), p.x || 10, p.y || 20);
+          ctx.textAlign = 'left';
         } else if (o.op === 'clear') {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
@@ -193,9 +195,11 @@
     if (addText) addText.onclick = function () {
       var t = document.getElementById('cText').value.trim();
       if (!t) return;
-      var x = 20, y = 40 + Math.floor(Math.random() * 200);
-      ctx.fillStyle = color; ctx.font = '14px system-ui, sans-serif'; ctx.fillText(t, x, y);
-      pending.push({ op: 'text', payload: { x: x, y: y, text: t, color: color } });
+      var w = canvas.getBoundingClientRect().width || 320;
+      var x = Math.max(90, Math.round(w - 20)), y = 40 + Math.floor(Math.random() * 200);
+      ctx.fillStyle = color; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(t, x, y); ctx.textAlign = 'left';
+      pending.push({ op: 'text', payload: { x: x, y: y, text: t, color: color, rtl: true } });
       document.getElementById('cText').value = '';
     };
 
