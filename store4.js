@@ -149,6 +149,11 @@
       '</div></div>';
   }
 
+  function autoRef() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return 'MC' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  }
+
   function guestHero(list) {
     if (token()) return '';
     var n = (list && list.length) || 0;
@@ -243,8 +248,6 @@
       '<div class="card"><div class="crumb">الخطوة 2</div><h3 style="margin:6px 0">سجّل التحويل</h3>' +
       '<label class="field"><span>الرقم اللي حوّلت منه (11 رقم)</span>' +
       '<input id="cFrom" placeholder="01xxxxxxxxx" dir="ltr" inputmode="numeric" maxlength="11"></label>' +
-      '<label class="field"><span>رقم العملية من رسالة المحفظة (اختياري)</span>' +
-      '<input id="cTx" placeholder="رقم عملية التحويل" dir="ltr" maxlength="64"></label>' +
       '<button class="btn btn-primary" id="cSend" style="width:100%;justify-content:center"' + (staff() ? ' disabled' : '') + '>حوّلت — ابعت الطلب</button>' +
       (staff() ? '<div class="crumb" style="margin-top:8px;color:#fbbf24">وضع المعاينة: الزرار متوقف، مفيش طلب هيتسجل من حسابك.</div>' : '') +
       '<div class="crumb" style="margin-top:10px">الدفع مرة واحدة، والمسار مفتوح على طول.</div>' +
@@ -268,7 +271,8 @@
     if (send) send.onclick = async function () {
       var out = a.querySelector('#cOut');
       var from = (a.querySelector('#cFrom').value || '').replace(/\D/g, '');
-      var tx = (a.querySelector('#cTx').value || '').trim();
+      /* رقم العملية اتشال من الفلو: بنولّده إحنا (السيرفر لسه بيطلبه) — المطابقة على الرقم اللي حوّل منه */
+      var tx = autoRef();
       if (!/^01\d{9}$/.test(from)) { out.innerHTML = '<span style="color:#f87171">اكتب رقم المحفظة اللي حوّلت منه صح — 11 رقم يبدأ بـ 01.</span>'; return; }
       send.disabled = true; send.textContent = 'بيبعت…';
       out.innerHTML = '';
@@ -288,10 +292,6 @@
       } catch (e) {
         var msg = e.message || 'مش قادر أبعت الطلب.';
         if (e.code === 'invalid_sender_phone' || e.code === 'invalid_from_wallet') msg = 'رقم المحفظة اللي حوّلت منه مش صح — 11 رقم يبدأ بـ 01.';
-        else if (e.code === 'invalid_reference') msg = 'رقم العملية مش صح — اكتبه زي ما هو في رسالة المحفظة.';
-        else if (e.code === 'duplicate_reference') msg = 'رقم العملية ده متسجّل قبل كده — راجع «طلباتي».';
-        else if (e.code === 'invalid_tx_ref') msg = 'رقم العملية مش صح — اكتبه زي ما هو في رسالة المحفظة.';
-        else if (e.code === 'duplicate_tx_ref') msg = 'رقم العملية ده متسجّل قبل كده — راجع «طلباتي» أو اكتب رقم مختلف.';
         else if (e.code === 'already_owned') msg = 'المسار ده مفتوح على حسابك بالفعل.';
         else if (e.code === 'bundle_unavailable') msg = 'الباقة مش متاحة دلوقتي.';
         else if (e.code === 'invalid_items' || e.code === 'unknown_item') msg = 'المسار ده مش متاح للاشتراك.';
@@ -319,7 +319,7 @@
         '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
         '<div style="flex:1;min-width:170px"><div style="font-weight:700">' + esc(items || '—') + '</div>' +
         '<div class="crumb">' + money(p.price_egp || p.amount) + ' جنيه' + (p.discount_percent ? ' (خصم ' + p.discount_percent + '%)' : '') + ' · ' + (p.created_at ? new Date(p.created_at).toLocaleString('ar-EG') : '') + (p.sender_phone || p.from_wallet ? ' · من ' + esc(p.sender_phone || p.from_wallet) : '') + '</div>' +
-        ((p.reference || p.tx_ref) ? '<div class="crumb">رقم العملية: <span dir="ltr">' + esc(p.reference || p.tx_ref) + '</span></div>' : '') +
+'' +
         (p.reject_reason ? '<div style="color:#f87171;font-size:13px;margin-top:4px">سبب الرفض: ' + esc(p.reject_reason) + '</div>' : '') +
         (p.status === 'rejected' ? '<div style="margin-top:6px"><a class="btn btn-ghost btn-sm" href="#/courses/pay/' + esc(retarget) + '">إعادة الإرسال</a></div>' : '') +
         '</div>' + pill(p.status) + '</div></div>';
