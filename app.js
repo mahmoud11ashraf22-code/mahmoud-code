@@ -1010,11 +1010,40 @@ async function init() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
 /* ---------- playground ---------- */
-let PG = { html: '<h1>مرحبًا 👋</h1>\n<p>اكتب أي HTML هنا وشوف الناتج.</p>', css: 'body{font-family:sans-serif;padding:16px;background:#0b0b16;color:#fff}\nh1{color:#FACC15}', js: 'console.log("جاهز!");' };
+let PG = { html: '<h1>Hello 👋</h1>\n<p>Write any HTML here and see the result.</p>', css: 'body{font-family:sans-serif;padding:16px;background:#0b0b16;color:#fff}\nh1{color:#FACC15}', js: 'console.log("ready!");' };
+
+/* ---- playground: multiple files + autosave + version history ---- */
+function pgState() {
+  try {
+    const v = JSON.parse(localStorage.getItem('mcode.pg.files') || 'null');
+    if (v && v.files && v.files.length) { v.versions = v.versions || {}; return v; }
+  } catch (e) {}
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem('mcode.pg') || 'null'); } catch (e) {}
+  const base = old || PG;
+  return { active: 'f1', seq: 2, files: [{ id: 'f1', name: 'main', html: base.html, css: base.css, js: base.js }], versions: {} };
+}
+function pgSave(st) { try { localStorage.setItem('mcode.pg.files', JSON.stringify(st)); } catch (e) {} }
+function pgFile(st) { return st.files.filter((f) => f.id === st.active)[0] || st.files[0]; }
+function pgTime(t) { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
 function renderPlayground() {
+  const st = pgState();
+  const f = pgFile(st);
   $('#app').innerHTML = `
-  <div class="sec-head" style="margin-top:8px"><div><h2>مساحة التجربة</h2><p>مساحة حرة: اكتب HTML و CSS و JavaScript وشوف الناتج فورًا. مساحة تجاربك بتتحفظ على جهازك.</p></div>
-    <button class="btn btn-primary btn-sm" id="pgRun">▶ تشغيل</button></div>
+  <div class="sec-head" style="margin-top:8px"><div><h2>مساحة التجربة</h2><p>ملفات متعددة، حفظ تلقائي، وتاريخ نسخ — كله على جهازك.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="pgSnap">＋ نسخة</button><button class="btn btn-ghost btn-sm" id="pgHistBtn">التاريخ</button><button class="btn btn-primary btn-sm" id="pgRun">▶ تشغيل</button></div></div>
+  <div class="card" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="crumb">الملف</span>
+    <select id="pgFile" style="background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:8px;color:#eee;min-width:150px">
+      ${st.files.map((x) => `<option value="${x.id}" ${x.id === f.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
+    </select>
+    <button class="btn btn-ghost btn-sm" id="pgNew">＋ ملف جديد</button>
+    <button class="btn btn-ghost btn-sm" id="pgRename">تسمية</button>
+    <button class="btn btn-ghost btn-sm" id="pgDel">حذف</button>
+    <span id="pgSaved" class="crumb" style="margin-inline-start:auto">اتحفظ ${pgTime(Date.now())}</span>
+  </div>
+  <div id="pgHist" class="card" style="margin-bottom:12px;display:none"></div>
   <div class="pg">
     <div class="pg-editors">
       <div class="pg-tabs">
@@ -1032,16 +1061,83 @@ function renderPlayground() {
       <div class="console" id="pgConsole" style="height:110px"></div>
     </div>
   </div>` + footer();
-  const saved = JSON.parse(localStorage.getItem('mcode.pg') || 'null') || PG;
-  $('#pgHtml').value = saved.html; $('#pgCss').value = saved.css; $('#pgJs').value = saved.js;
+
+  const els = { html: $('#pgHtml'), css: $('#pgCss'), js: $('#pgJs') };
+  els.html.value = f.html; els.css.value = f.css; els.js.value = f.js;
+
   $$('.pg-tabs .tab').forEach((t) => t.onclick = () => {
     $$('.pg-tabs .tab').forEach((x) => x.classList.toggle('active', x === t));
-    ['html', 'css', 'js'].forEach((k) => $('#pg' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== t.dataset.pg));
+    ['html', 'css', 'js'].forEach((k) => els[k].classList.toggle('hidden', k !== t.dataset.pg));
   });
-  $('#pgRun').onclick = runPlayground;
-  ['pgHtml', 'pgCss', 'pgJs'].forEach((id) => $('#' + id).addEventListener('input', () => {
-    localStorage.setItem('mcode.pg', JSON.stringify({ html: $('#pgHtml').value, css: $('#pgCss').value, js: $('#pgJs').value }));
+
+  let timer = null;
+  const mark = (txt) => { const el = $('#pgSaved'); if (el) el.textContent = txt; };
+  const commit = () => {
+    const cur = pgFile(st);
+    cur.html = els.html.value; cur.css = els.css.value; cur.js = els.js.value;
+    pgSave(st);
+    mark('اتحفظ ' + pgTime(Date.now()));
+  };
+  ['html', 'css', 'js'].forEach((k) => els[k].addEventListener('input', () => {
+    mark('بيتحفظ…');
+    clearTimeout(timer);
+    timer = setTimeout(commit, 600);
   }));
+
+  const snap = (silent) => {
+    commit();
+    const cur = pgFile(st);
+    const list = st.versions[cur.id] = st.versions[cur.id] || [];
+    const last = list[list.length - 1];
+    if (last && last.html === cur.html && last.css === cur.css && last.js === cur.js) { if (!silent) toast('مفيش تغيير يستاهل نسخة', 'err'); return; }
+    list.push({ t: Date.now(), html: cur.html, css: cur.css, js: cur.js });
+    while (list.length > 15) list.shift();
+    pgSave(st);
+    if (!silent) { toast('اتحفظت نسخة ✓', 'ok'); paintHist(); }
+  };
+  const paintHist = () => {
+    const box = $('#pgHist');
+    if (!box || box.style.display === 'none') return;
+    const list = (st.versions[pgFile(st).id] || []).slice().reverse();
+    box.innerHTML = '<div class="crumb">نسخ الملف ده (آخر 15)</div>' + (list.length
+      ? list.map((v, i) => `<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px"><span style="flex:1">${pgTime(v.t)} · ${v.html.length + v.css.length + v.js.length} حرف</span><button class="btn btn-ghost btn-sm" data-restore="${i}">رجّع النسخة</button></div>`).join('')
+      : '<p style="color:var(--muted);font-size:13px;margin:8px 0 0">مفيش نسخ محفوظة لسه — دوس «＋ نسخة» قبل أي تجربة كبيرة.</p>');
+    box.querySelectorAll('[data-restore]').forEach((b) => b.onclick = () => {
+      const v = list[Number(b.dataset.restore)];
+      const cur = pgFile(st);
+      cur.html = v.html; cur.css = v.css; cur.js = v.js;
+      pgSave(st); renderPlayground(); toast('رجعت نسخة ' + pgTime(v.t), 'ok');
+    });
+  };
+
+  $('#pgRun').onclick = () => { commit(); snap(true); runPlayground(); };
+  $('#pgSnap').onclick = () => snap(false);
+  $('#pgHistBtn').onclick = () => {
+    const box = $('#pgHist');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    paintHist();
+  };
+  $('#pgFile').onchange = (e) => { commit(); st.active = e.target.value; pgSave(st); renderPlayground(); };
+  $('#pgNew').onclick = () => {
+    commit();
+    const id = 'f' + (st.seq++);
+    st.files.push({ id: id, name: 'file ' + st.files.length + 1, html: '<h1>New file</h1>', css: '', js: '' });
+    st.active = id; pgSave(st); renderPlayground();
+  };
+  $('#pgRename').onclick = () => {
+    const cur = pgFile(st);
+    const name = prompt('اسم الملف', cur.name);
+    if (!name) return;
+    cur.name = String(name).slice(0, 24); pgSave(st); renderPlayground();
+  };
+  $('#pgDel').onclick = () => {
+    if (st.files.length < 2) { toast('لازم يفضل ملف واحد على الأقل', 'err'); return; }
+    if (!confirm('تحذف «' + pgFile(st).name + '»؟')) return;
+    st.files = st.files.filter((x) => x.id !== st.active);
+    delete st.versions[st.active];
+    st.active = st.files[0].id; pgSave(st); renderPlayground();
+  };
+
   runPlayground();
 }
 function runPlayground() {
