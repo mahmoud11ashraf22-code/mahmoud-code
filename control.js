@@ -163,9 +163,46 @@
     });
   }
 
+  /* bookmark button on lesson / track pages */
+  async function injectSave() {
+    if (!token()) return;
+    var h = (location.hash || '#/').slice(2).split('?')[0];
+    var parts = h.split('/');
+    var kind = parts[0] === 'lesson' ? 'lesson' : parts[0] === 'track' ? 'track' : '';
+    if (!kind || !parts[1]) return;
+    var app = document.getElementById('app');
+    var head = app && app.querySelector('.sec-head');
+    if (!head || head.querySelector('[data-save]')) return;
+    var ref = decodeURIComponent(parts[1]);
+    var btn = document.createElement('button');
+    btn.className = 'btn btn-ghost btn-sm';
+    btn.dataset.save = ref;
+    btn.textContent = '🔖 احفظ للمراجعة';
+    btn.style.marginInlineStart = '8px';
+    btn.onclick = async function () {
+      btn.disabled = true;
+      try {
+        var r = await fetch(API + '/me/bookmarks', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token() },
+          body: JSON.stringify({ kind: kind, ref_id: ref, title: (document.querySelector('.sec-head h2') || {}).textContent || ref })
+        });
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok || j.ok === false) throw new Error((j.error && (j.error.message || j.error.code)) || ('HTTP ' + r.status));
+        btn.textContent = j.already_saved ? '🔖 محفوظ ✔' : '🔖 اتحفظ ✔';
+        if (window.toast) window.toast(j.already_saved ? 'محفوظ عندك بالفعل' : 'اتحفظ في محفوظاتي', 'ok');
+      } catch (e) {
+        btn.disabled = false;
+        if (window.toast) window.toast(e.message, 'err');
+      }
+    };
+    head.appendChild(btn);
+  }
+
   function handle() {
     var p = (location.hash || '#/').slice(2).split('?')[0].split('/')[0];
     if (p === 'center') render();
+    if (p === 'lesson' || p === 'track') { [800, 1600, 2600].forEach(function (t) { setTimeout(injectSave, t); }); }
   }
   window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000, 4200].forEach(function (t) { setTimeout(handle, t); }); });
   setTimeout(function () {
