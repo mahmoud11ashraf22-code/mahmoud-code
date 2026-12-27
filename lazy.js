@@ -1,0 +1,68 @@
+/* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
+(function () {
+  var V = '?v=mc16z1';
+  var MAP = {
+    codereview: ['reviewer.js'],
+    card: ['extras2.js'], 'vs-ai': ['extras2.js'],
+    daily: ['daily.js'],
+    smart: ['phase3.js'], 'track-quiz': ['phase3.js'],
+    center: ['control.js'],
+    skills: ['skills.js'],
+    pricing: ['pay.js', 'wallet.js'], pay: ['pay.js'], 'admin-pay': ['pay.js'],
+    projects: ['reviewer.js', 'projects.js'],
+    achievements: ['phase4.js'],
+    profile: ['identity.js'], u: ['identity.js'],
+    followers: ['community.js'], following: ['community.js'], group: ['community.js'], groups: ['community.js'], room: ['community.js'],
+    career: ['career.js'], cv: ['career.js'], interview: ['career.js'],
+    'class': ['classroom.js'], classroom: ['classroom.js'],
+    wallet: ['wallet.js'], 'admin-wallet': ['wallet.js'],
+    insights: ['phase5.js'], 'admin-tools': ['phase5.js'],
+    gigs: ['gigs.js'], gig: ['gigs.js'], 'my-applications': ['gigs.js'], 'my-reviews': ['gigs.js'], staff: ['gigs.js']
+  };
+  var state = {};
+  function curPage() { return (location.hash || '#/').slice(2).split('?')[0].split('/')[0]; }
+  function inject(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src + V; s.async = false;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error(src)); };
+      document.body.appendChild(s);
+    });
+  }
+  function render(p) {
+    var a = document.getElementById('app'), fn = window.__mcRoutes && window.__mcRoutes[p];
+    if (!a || !fn) return false;
+    a.dataset.mcPage = '';
+    try { fn(); } catch (e) { console.warn('[lazy]', p, e); }
+    return true;
+  }
+  function fail(p) {
+    var a = document.getElementById('app');
+    if (!a || curPage() !== p) return;
+    a.innerHTML = '<div style="max-width:520px;margin:60px auto;padding:26px;text-align:center;border:1px solid #2a3350;border-radius:14px">' +
+      '<p style="margin:0 0 14px;font-size:15px">مش قادر أحمّل الصفحة دي. اتأكد من اتصال النت وجرب تاني.</p>' +
+      '<button id="lzRetry" style="padding:9px 18px;border-radius:9px;border:0;background:#3b82f6;color:#fff;font:inherit;cursor:pointer">حاول تاني</button></div>';
+    var b = document.getElementById('lzRetry');
+    if (b) b.onclick = function () { state[p] = ''; load(p); };
+  }
+  function load(p) {
+    if (!MAP[p] || state[p] === 'loading' || state[p] === 'done') return;
+    state[p] = 'loading';
+    var files = MAP[p].slice();
+    (function next() {
+      if (!files.length) {
+        state[p] = 'done';
+        if (curPage() === p) render(p);
+        return;
+      }
+      inject(files.shift()).then(next).catch(function () { state[p] = 'failed'; fail(p); });
+    })();
+  }
+  window.__mcLazy = {
+    needs: function (p) { return !!MAP[p] && state[p] !== 'done' && state[p] !== 'loading'; },
+    load: load,
+    render: render,
+    state: state
+  };
+})();
