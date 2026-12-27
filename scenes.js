@@ -78,6 +78,14 @@
     return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">' + style + '</head><body>' + body + '</body></html>';
   }
 
+  /* console scenes the JS worker can't run: Python files, or code whose output comes from a Promise */
+  function needsStaticRun(s) {
+    if (!isConsole(s)) return false;
+    var code = String((s && s.code) || '');
+    var file = String((s && s.file) || '');
+    return /\.py$/i.test(file) || /\bawait\b|\basync\b|\bPromise\b/.test(code);
+  }
+
   function previewDoc(code) {
     return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">' +
@@ -85,8 +93,8 @@
       '</head><body>' + String(code || '') + '</body></html>';
   }
 
-  function codeCard(s) {
-    var sql = isStaticPreview(s);
+  function codeCard(s, staticOnly) {
+    var sql = staticOnly || isStaticPreview(s);
     var file = s.file || (sql ? 'query.sql' : 'page.html');
     var head = '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
       '<span class="crumb" dir="ltr" style="margin:0">' + esc(file) + '</span>' +
@@ -98,7 +106,9 @@
         '<div class="crumb" style="margin-top:12px">النتيجة</div>' +
         '<pre dir="ltr" style="text-align:left;overflow:auto;background:#05050a;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;margin:6px 0 0;white-space:pre-wrap;color:#e5e7eb">' +
         (out ? esc(out) : '<span class="crumb">مفيش نتيجة متوقعة للمشهد ده.</span>') + '</pre>' +
-        '<div class="crumb" style="margin-top:8px">مفيش تنفيذ هنا — دي النتيجة المتوقعة للأمر ده.</div>' +
+        '<div class="crumb" style="margin-top:8px">' + (staticOnly
+          ? 'دي النتيجة المتوقعة — تقدر تشغّلها بنفسك في المحرر تحت.'
+          : 'مفيش تنفيذ هنا — دي النتيجة المتوقعة للأمر ده.') + '</div>' +
         '</div>';
     }
     return '<div class="card" style="margin-top:12px" id="scCodeCard">' + head + code +
@@ -261,7 +271,7 @@
       '<button class="btn btn-primary btn-sm" id="scPlay">' + (st.playing ? 'وقّف' : 'شغّل الشرح') + '</button>' +
       '<button class="btn btn-ghost btn-sm" id="scShowAll">اعرض الكلام كله</button></div>' +
       '</div>' +
-      (s.code ? (isConsole(s) ? consoleCard(s)
+      (s.code ? (isConsole(s) ? (needsStaticRun(s) ? codeCard(s, true) : consoleCard(s))
         : isCodePreview(s) ? codeCard(s)
         : '<div class="card" style="margin-top:12px"><div class="crumb">الكود</div>' +
         '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre></div>') : '') +
@@ -275,7 +285,7 @@
             : '<button class="btn btn-primary btn-sm" id="scNext">المشهد التالي</button>') +
       '</div></section>';
 
-    if (isConsole(s) && s.code) wireConsole(s);
+    if (isConsole(s) && s.code && !needsStaticRun(s)) wireConsole(s);
     if (isCodePreview(s) && s.code) wireCode(s);
     var play = a.querySelector('#scPlay');
     if (play) play.onclick = function () { st.playing ? stop() : start(); };
