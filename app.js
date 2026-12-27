@@ -61,6 +61,53 @@ function lessonTotal(t) {
   if (s && s > 0) return s;
   return (t.lessons || []).length;
 }
+async function loadCurriculum() {
+  try {
+    const r = await Promise.race([
+      fetch('https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1/curriculum', { headers: { accept: 'application/json' } }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('curriculum timeout')), 2500))
+    ]);
+    if (!r.ok) return false;
+    const j = await r.json();
+    const tracks = (j && j.tracks) || [];
+    if (!tracks.length) return false;
+    tracks.forEach((tr) => {
+      const t = trackOf(tr.id);
+      const srvLessons = (tr.lessons || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0));
+      if (!srvLessons.length) return;
+      if (t) {
+        const localById = {};
+        (t.lessons || []).forEach((l) => { localById[l.id] = l; });
+        t.lessons = srvLessons.map((x) => {
+          const base = localById[x.id] || {};
+          const id = x.id;
+          const kind = x.kind || base.kind || 'lesson';
+          let goal = base.goal;
+          if (!goal) {
+            if (/-review$/.test(id)) goal = 'مراجعة شاملة لكل اللي في المسار — أسئلة وتدريبات على الحاجات المهمة.';
+            else if (/-cap$/.test(id)) goal = 'مشروع تخرّج المسار: تبني حاجة كاملة بنفسك من غير خطوات مرقّمة.';
+            else goal = '';
+          }
+          return Object.assign({}, base, {
+            id: id,
+            title: x.title || base.title || id,
+            minutes: Number(x.minutes) || base.minutes || 0,
+            xp: Number(x.xp) || base.xp || 25,
+            kind: kind,
+            goal: goal,
+            track: tr.id
+          });
+        });
+        SRV_LESSONS[tr.id] = t.lessons.length;
+      } else {
+        SRV_LESSONS[tr.id] = srvLessons.length;
+      }
+    });
+    window.SRV_LESSONS = SRV_LESSONS;
+    window.SRV_CURRICULUM = tracks;
+    return true;
+  } catch (e) { return false; }
+}
 async function loadTrackCounts() {
   try {
     const r = await Promise.race([
@@ -1144,7 +1191,8 @@ function renderCertificate() {
 /* ---------- init ---------- */
 async function init() {
   paintStats();
-  await loadTrackCounts();
+  const curOk = await loadCurriculum();
+  if (!curOk) await loadTrackCounts();
   if (Data.online()) { try { await Data.me(); paintStats(); } catch (e) { } }
   try {
     if (localStorage.getItem('mcode.expired')) { localStorage.removeItem('mcode.expired'); toast('جلستك انتهت — سجّل دخول تاني', 'err'); }

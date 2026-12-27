@@ -65,10 +65,23 @@
     return !/\.html?$/i.test(f);
   }
 
+  /* result_html goes inside an iframe: force RTL so bullets, numbers and Arabic text align right */
+  function resultDoc(html) {
+    var body = String(html == null ? '' : html);
+    var style = '<style>html,body{direction:rtl;text-align:right}body{margin:0;padding:14px;font-family:system-ui,Segoe UI,Tahoma,sans-serif;line-height:1.75;color:#111;background:#fff}ul,ol{padding-inline-start:22px;padding-inline-end:0;margin-inline-start:0;text-align:right}li{text-align:right}img{max-width:100%}pre,code{direction:ltr;text-align:left;unicode-bidi:isolate}</style>';
+    if (/<html[\s>]/i.test(body)) {
+      if (/<\/head>/i.test(body)) return body.replace(/<\/head>/i, style + '</head>');
+      body = body.replace(/<html([^>]*)>/i, '<html$1 dir="rtl">');
+      if (/<body([^>]*)>/i.test(body)) return body.replace(/<body([^>]*)>/i, '<body$1>' + style);
+      return style + body;
+    }
+    return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">' + style + '</head><body>' + body + '</body></html>';
+  }
+
   function previewDoc(code) {
     return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">' +
-      '<style>body{font-family:system-ui,Segoe UI,Tahoma,sans-serif;margin:14px;color:#111;background:#fff;line-height:1.7}img{max-width:100%}</style>' +
+      '<style>body{font-family:system-ui,Segoe UI,Tahoma,sans-serif;margin:14px;color:#111;background:#fff;line-height:1.7}img{max-width:100%}ul,ol{padding-inline-start:22px;padding-inline-end:0;margin-inline-start:0;text-align:right}pre,code{direction:ltr;text-align:left;unicode-bidi:isolate}</style>' +
       '</head><body>' + String(code || '') + '</body></html>';
   }
 
@@ -252,8 +265,8 @@
         : isCodePreview(s) ? codeCard(s)
         : '<div class="card" style="margin-top:12px"><div class="crumb">الكود</div>' +
         '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre></div>') : '') +
-      (s.result_html ? '<div class="card" style="margin-top:12px"><div class="crumb">النتيجة</div>' +
-        '<iframe sandbox="allow-scripts" style="width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px" srcdoc="' + esc(s.result_html) + '"></iframe></div>' : '') +
+      (s.result_html ? '<div class="card" style="margin-top:12px" dir="rtl"><div class="crumb">النتيجة</div>' +
+        '<iframe sandbox="allow-scripts" title="النتيجة" dir="rtl" style="width:100%;height:280px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px;direction:rtl" srcdoc="' + esc(resultDoc(s.result_html)) + '"></iframe></div>' : '') +
       (s.illustration ? '<div class="card" style="margin-top:12px"><img src="' + esc(s.illustration) + '" alt="" style="width:100%;border-radius:12px"></div>' : '') +
       quizHtml(s) +
       '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap">' +
