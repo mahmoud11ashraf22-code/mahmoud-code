@@ -1,6 +1,6 @@
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
-  var V = '?v=mc17a3';
+  var V = '?v=mc17a4';
   var MAP = {
     codereview: ['reviewer.js'],
     card: ['extras2.js'], 'vs-ai': ['extras2.js'],
@@ -19,7 +19,7 @@
     insights: ['phase5.js'], 'admin-tools': ['phase5.js'], 'admin-content': ['admin-content.js'],
     gigs: ['gigs.js'], gig: ['gigs.js'], 'my-applications': ['gigs.js'], 'my-reviews': ['gigs.js'], staff: ['gigs.js']
   };
-  var state = {};
+  var state = {}; window.__mcWalletPrefetch = null; (function () { var t = ''; try { t = localStorage.getItem('mcode.token') || ''; } catch (e) { return; } if (!t) return; var url = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1/me/wallet'; var p = fetch(url, { headers: { authorization: 'Bearer ' + t } }).then(function (r) { return r.json().then(function (j) { if (!r.ok || (j && j.ok === false)) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return j; }); }); p.catch(function () { }); window.__mcWalletPrefetch = p; })();
   function curPage() { return (location.hash || '#/').slice(2).split('?')[0].split('/')[0]; }
   function inject(src) {
     return new Promise(function (res, rej) {
