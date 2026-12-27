@@ -11,7 +11,8 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   function app() { return document.getElementById('app'); }
   function tok() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function legacy() { try { return sessionStorage.getItem('mc.authLegacy') === '1'; } catch (e) { return false; } }
+  var useEmail = false;
+  function legacy() { return false; }
 
   /* ---------- styles ---------- */
   (function css() {
@@ -58,11 +59,13 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
           '<div class="mcauth-tabs"><button id="auTabLogin" class="' + (isSignup ? '' : 'on') + '">دخول</button>' +
           '<button id="auTabSignup" class="' + (isSignup ? 'on' : '') + '">حساب جديد</button></div>' +
           (isSignup ? field('auName', 'الاسم', 'text', 'اسمك') : '') +
-          field('auPhone', 'رقم التليفون', 'tel', '01xxxxxxxxx', ' dir="ltr" inputmode="tel" autocomplete="tel"') +
+          (isSignup || !useEmail
+            ? field('auPhone', 'رقم التليفون', 'tel', '01xxxxxxxxx', ' dir="ltr" inputmode="tel" autocomplete="tel"')
+            : field('auEmail', 'البريد الإلكتروني', 'email', 'you@example.com', ' dir="ltr" inputmode="email" autocomplete="email"')) +
           field('auPass', 'كلمة السر', 'password', '••••••••', ' autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '"') +
           (isSignup ? field('auPass2', 'تأكيد كلمة السر', 'password', '••••••••', ' autocomplete="new-password"') : '') +
           '<button class="mcauth-go" id="auGo">' + (isSignup ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-          (isSignup ? '' : '<a href="#/account" class="mcauth-alt" id="auMail">دخول بالبريد</a>') +
+          (isSignup ? '' : '<a href="#/account" class="mcauth-alt" id="auMail">' + (useEmail ? 'الدخول بالرقم' : 'دخول بالبريد') + '</a>') +
         '</div>' +
         '<p class="mcauth-note">' + (isSignup ? 'ابدأ من هنا.' : 'كمّل من حيث ما وقفت.') + '</p>' +
       '</div>';
@@ -72,9 +75,8 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
     var mailLink = document.getElementById('auMail');
     if (mailLink) mailLink.onclick = function (e) {
       e.preventDefault();
-      try { sessionStorage.setItem('mc.authLegacy', '1'); } catch (er) {}
-      window.__mcAuthLegacy = true;
-      location.reload();
+      useEmail = !useEmail;
+      render();
     };
     document.getElementById('auGo').onclick = submit;
     document.querySelectorAll('.mcauth-f input').forEach(function (inp) {
@@ -148,12 +150,14 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
     var label = go.textContent;
     go.textContent = '…';
     try {
+      var email = (document.getElementById('auEmail') || {}).value || '';
+      var creds = (useEmail && !isSignup) ? { email: email.trim(), password: pass } : { phone: phone, password: pass };
       var j = await phoneAuth(isSignup ? '/auth/register' : '/auth/login',
-        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, (function(){try{var m=(location.search||"").match(/[?&]ref=([A-Za-z0-9]+)/)||(location.hash||"").match(/[?&]ref=([A-Za-z0-9]+)/);return m?{ref:m[1]}:{};}catch(e){return {};}})()) : { phone: phone, password: pass });
+        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, (function(){try{var m=(location.search||"").match(/[?&]ref=([A-Za-z0-9]+)/)||(location.hash||"").match(/[?&]ref=([A-Za-z0-9]+)/);return m?{ref:m[1]}:{};}catch(e){return {};}})()) : creds);
       if (saveSession(j)) {
         try { if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); } } catch (e) {}
         document.body.classList.remove('mc-locked');
-        location.hash = isSignup ? '#/welcome' : '#/';
+        location.hash = isSignup ? '#/dashboard' : '#/';
         setTimeout(function () { location.reload(); }, 200);
         return;
       }
@@ -183,16 +187,22 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   /* ---------- routing + gate ---------- */
   function onAccount() { return (location.hash || '').indexOf('#/account') === 0; }
 
+  /* pages a visitor may read without an account */
+  function publicRoute() {
+    var p = (location.hash || '').replace(/^#\/?/, '').split('?')[0].split('/')[0];
+    return ['', 'roadmap', 'courses', 'lesson', 'gallery', 'u', 'portfolio'].indexOf(p) > -1;
+  }
+
   function gate() {
-    if (tok()) { document.body.classList.remove('mc-locked'); return; }
+    if (tok() || publicRoute()) { document.body.classList.remove('mc-locked'); return; }
     document.body.classList.add('mc-locked');
     if (!onAccount()) location.replace('#/account');
   }
 
   window.__mcAuthMount = maybeMount; function maybeMount() {
+    try { sessionStorage.removeItem('mc.authLegacy'); } catch (e) { }
     gate(); if (tok()) return;
     if (!onAccount()) return;
-    if (legacy() || window.__mcAuthLegacy) { document.body.classList.remove('mc-locked'); return; }
     if (document.getElementById('auGo') && document.getElementById('auTabLogin')) return;
     render();
   }

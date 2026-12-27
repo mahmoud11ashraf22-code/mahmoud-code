@@ -284,7 +284,7 @@ function renderRoadmap() {
   const cat = window.TRACK_CATALOG || CURRICULUM.map((t) => ({ id: t.id, title: t.title, ico: t.ico, desc: t.desc, level: '', n: 0 }));
   const html = `
   <div class="sec-head" style="margin-top:8px">
-    <div><h2>المسارات — 17 مسار</h2><p>من الصفر للاحتراف. كل مسار فيه دروس بتفتح بالترتيب، وكل مسار مبني على اللي قبله.</p></div>
+    <div><h2>المسارات — <span id="mcTrackCount">${(window.TRACK_CATALOG || CURRICULUM || []).length || 21}</span> مسار</h2><p>من الصفر للاحتراف. كل مسار فيه دروس بتفتح بالترتيب، وكل مسار مبني على اللي قبله.</p></div>
     <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${CORE().length} درس مكتمل</span>
   </div>
   <div class="path">
@@ -1585,7 +1585,7 @@ function renderAccount() {
         <label class="field"><span>البريد الإلكتروني</span><input id="logEmail" type="email" placeholder="you@example.com"></label>
         <label class="field"><span>كلمة السر</span><input id="logPass" type="password"></label>
         <button class="btn btn-primary" id="doLogin" style="width:100%;justify-content:center">تسجيل الدخول</button>
-        <p style="text-align:center;margin:12px 0 0"><a href="#/account" id="toReset" style="color:var(--cyan);font-size:13px">نسيت كلمة السر؟</a></p>
+        <p style="text-align:center;margin:14px 0 0;position:relative;z-index:5"><a href="#/account" id="toReset" style="color:var(--cyan);font-size:13.5px;display:inline-block;padding:8px 10px">نسيت كلمة السر؟</a></p>
         <div id="accMsg" style="margin-top:10px;font-size:13px"></div>
       </div>
       <div id="paneSignup" hidden>

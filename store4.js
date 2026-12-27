@@ -105,9 +105,10 @@
   /* ---------------- store ---------------- */
   function card(t) {
     var owned = !!t.owned;
-    var free = !t.price_egp || Number(t.price_egp) <= 0;
-    var state = owned ? ['مفتوح لك', '#4ade80', 'rgba(74,222,128,.16)'] : (free ? ['مجاني', '#22e1ff', 'rgba(34,225,255,.14)'] : ['مقفول', '#fbbf24', 'rgba(251,191,36,.14)']);
-    var price = owned ? 'مفتوح' : (free ? 'مجاني' : money(t.price_egp) + ' جنيه');
+    var known = !!tracks;                       /* prices are unknown until /tracks lands */
+    var free = known && (!t.price_egp || Number(t.price_egp) <= 0);
+    var state = owned ? ['مفتوح لك', '#4ade80', 'rgba(74,222,128,.16)'] : (!known ? ['…', '#8b8fa3', 'rgba(255,255,255,.08)'] : (free ? ['مجاني', '#22e1ff', 'rgba(34,225,255,.14)'] : ['مقفول', '#fbbf24', 'rgba(251,191,36,.14)']));
+    var price = owned ? 'مفتوح' : (!known ? '…' : (free ? 'مجاني' : money(t.price_egp) + ' جنيه'));
     var actions = owned
       ? '<a class="btn btn-ghost btn-sm" href="#/track/' + esc(t.id) + '">افتح المسار</a>'
       : (free
@@ -117,7 +118,7 @@
     return '<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">' +
       '<div style="width:6px;height:44px;border-radius:6px;background:' + esc(t.color || '#6C2BD9') + '"></div>' +
       '<div style="flex:1;min-width:170px">' +
-      '<div style="font-size:15px;font-weight:700">' + esc(title(t)) + '</div>' +
+      '<div style="font-size:15px;font-weight:700">' + nameHtml(t) + '</div>' +
       '<div class="crumb">' + (t.lessons || 0) + ' درس' + (t.subtitle ? ' · ' + esc(t.subtitle) : '') + '</div></div>' +
       '<span class="pill" style="background:' + state[2] + ';color:' + state[1] + '">' + state[0] + '</span>' +
       '<div style="font-weight:800;font-size:15px;min-width:86px;text-align:left;color:' + (owned || free ? '#4ade80' : '#e9e5ff') + '">' + price + '</div>' +
@@ -148,6 +149,17 @@
       '</div></div>';
   }
 
+  function guestHero() {
+    if (token()) return '';
+    return '<div class="card" style="margin-bottom:14px;border:1px solid rgba(124,92,255,.45);background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(10,10,20,.5))">' +
+      '<h2 style="margin:0 0 6px;font-size:clamp(19px,5vw,26px)">اتعلم برمجة من الصفر — بالعربي</h2>' +
+      '<p class="crumb" style="margin:0 0 12px">21 مسار مرتبين: من أول سطر كود لحد مشروع كامل. أول درس في كل مسار مجاني تجربه قبل ما تدفع.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<a class="btn btn-primary btn-sm" href="#/account">اعمل حساب مجاني</a>' +
+      '<a class="btn btn-ghost btn-sm" href="#/roadmap">شوف المسارات</a>' +
+      '<a class="btn btn-ghost btn-sm" href="#/lesson/html-01">جرّب درس مجاني</a></div></div>';
+  }
+
   function drawStore() {
     var a = app();
     if (!a) return;
@@ -162,7 +174,7 @@
     var allOwned = ownedCount === list.length && list.length > 0;
     var myOnly = ownedCount > 0 && !allOwned && !showAll;
     var pending = (orders || []).filter(function (p) { return p.status === 'pending'; });
-    a.innerHTML = '<section class="sec" style="padding-top:10px">' +
+    a.innerHTML = '<section class="sec" style="padding-top:10px">' + guestHero() +
       (staff() ? '<div class="card" style="margin-bottom:12px;border:1px solid rgba(251,191,36,.45);color:#fbbf24;font-size:13.5px">' +
         'معاينة كطالب جديد — الأرقام والحالة اللي الطالب بيشوفها. مفيش صلاحياتك كأدمن هنا.' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
@@ -201,8 +213,9 @@
     var bundle = target === 'bundle';
     var list = (tracks && tracks.tracks) || [];
     var t = bundle ? null : list.filter(function (x) { return x.id === target; })[0];
-    var price = bundle ? ((tracks && tracks.bundle && tracks.bundle.price_egp) || 0) : (t ? Number(t.price_egp || 0) : 0);
+    var price = bundle ? Number((tracks && tracks.bundle && tracks.bundle.price_egp) || 0) : (t ? Number(t.price_egp || 0) : 0);
     var name = bundle ? ((tracks && tracks.bundle && tracks.bundle.title) || 'الباقة الشاملة') : (t ? title(t) : target);
+    var nameH = /[\u0600-\u06FF]/.test(String(name)) ? esc(name) : '<bdi dir="ltr" style="unicode-bidi:isolate">' + esc(name) + '</bdi>';
     var w = (tracks && tracks.wallet) || (pricing && pricing.wallet) || {};
     var steps = (pricing && pricing.how_to_pay) || [];
     var refPct = (refs && refs.discount_percent) || 0;
@@ -230,7 +243,7 @@
       '<label class="field"><span>الرقم اللي حوّلت منه (11 رقم)</span>' +
       '<input id="cFrom" placeholder="01xxxxxxxxx" dir="ltr" inputmode="numeric" maxlength="11"></label>' +
       '<label class="field"><span>رقم العملية من رسالة المحفظة (اختياري)</span>' +
-      '<input id="cTx" placeholder="Transaction ID" dir="ltr" maxlength="64"></label>' +
+      '<input id="cTx" placeholder="رقم عملية التحويل" dir="ltr" maxlength="64"></label>' +
       '<button class="btn btn-primary" id="cSend" style="width:100%;justify-content:center"' + (staff() ? ' disabled' : '') + '>حوّلت — ابعت الطلب</button>' +
       (staff() ? '<div class="crumb" style="margin-top:8px;color:#fbbf24">وضع المعاينة: الزرار متوقف، مفيش طلب هيتسجل من حسابك.</div>' : '') +
       '<div class="crumb" style="margin-top:10px">الدفع مرة واحدة، والمسار مفتوح على طول.</div>' +
@@ -317,11 +330,24 @@
   }
 
   /* ---------------- referrals ---------------- */
+  function nameHtml(t) {
+    var n = title(t);
+    return /[\u0600-\u06FF]/.test(n) ? esc(n) : '<bdi dir="ltr" style="unicode-bidi:isolate">' + esc(n) + '</bdi>';
+  }
+
+  function shareLink(d) {
+    var code = String((d && d.code) || '').trim();
+    if (!code) return (d && d.link) || '';
+    var base = location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+    return base + '?ref=' + encodeURIComponent(code);
+  }
+
   function drawRefs() {
     var a = app();
     if (!a) return;
     if (!refs) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب إحالاتك…</div></section>'; return; }
     var d = refs;
+    d.link = shareLink(d);
     var pct = Number(d.discount_percent || 0), max = Number(d.max_percent || 30), step = Number(d.step_percent || 3);
     var verified = Number(d.verified_invites || 0), invites = Number(d.invites || 0);
     var list = d.invites_list || [];
