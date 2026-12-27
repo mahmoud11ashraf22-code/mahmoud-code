@@ -13,7 +13,8 @@
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.ok === false) {
       const code = (j.error && j.error.code) || ('http_' + r.status);
-      const map = { authentication_required: 'لازم تسجل دخول عشان المدرّس يرد.', rate_limited: 'وصلت لحد الرسايل النهاردة — جرّب بكرة.', quota_exceeded: 'وصلت لحد الرسايل النهاردة — جرّب بكرة.' };
+      const map = { authentication_required: 'لازم تسجل دخول عشان المدرّس يرد.', auth_required: 'لازم تسجل دخول عشان المدرّس يرد.', unauthorized: 'لازم تسجل دخول عشان المدرّس يرد.', rate_limited: 'وصلت لحد الرسايل النهاردة — جرّب بكرة.', quota_exceeded: 'وصلت لحد الرسايل النهاردة — جرّب بكرة.' };
+      if (r.status === 401) throw new Error('لازم تسجل دخول عشان المدرّس يرد.');
       throw new Error(map[code] || (j.error && j.error.message) || 'مش قدرنا نوصل للمدرّس');
     }
     return j;
