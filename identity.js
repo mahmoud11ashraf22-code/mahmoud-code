@@ -244,7 +244,7 @@
     if (!j.is_owner && token() && p.username) {
       followBtn = '<button class="btn ' + (soc.is_following ? 'btn-ghost' : 'btn-primary') + ' btn-sm" id="folBtn" data-u="' + esc(p.username) + '" data-on="' + (soc.is_following ? '1' : '0') + '">' + (soc.is_following ? 'إلغاء المتابعة' : 'متابعة') + '</button>';
     }
-    var socLine = '<div class="crumb" style="margin-top:4px"><a href="#/followers" style="color:inherit">' + (soc.followers || 0) + ' متابع</a> · <a href="#/following" style="color:inherit">' + (soc.following || 0) + ' يتابع</a></div>';
+    var socLine = '<div class="crumb" style="margin-top:4px"><a href="#/followers" style="color:inherit;display:inline-block;padding:7px 2px">' + (soc.followers || 0) + ' متابع</a> · <a href="#/following" style="color:inherit;display:inline-block;padding:7px 2px">' + (soc.following || 0) + ' يتابع</a></div>';
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>@' + esc(p.username || handle) + '</h2><p>صفحة مطوّر على MAHMOUD CODE' + (j.is_owner ? ' — دي صفحتك' : '') + '.</p>' + socLine + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + followBtn + '<a class="btn btn-ghost btn-sm" href="#/">الرئيسية</a></div></div>' +
       identityCard(p, j.stats || {}, j.achievements || {}, {}) +
