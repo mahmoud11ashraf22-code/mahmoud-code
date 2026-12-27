@@ -149,11 +149,12 @@
       '</div></div>';
   }
 
-  function guestHero() {
+  function guestHero(list) {
     if (token()) return '';
+    var n = (list && list.length) || 0;
     return '<div class="card" style="margin-bottom:14px;border:1px solid rgba(124,92,255,.45);background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(10,10,20,.5))">' +
       '<h2 style="margin:0 0 6px;font-size:clamp(19px,5vw,26px)">اتعلم برمجة من الصفر — بالعربي</h2>' +
-      '<p class="crumb" style="margin:0 0 12px">21 مسار مرتبين: من أول سطر كود لحد مشروع كامل. أول درس في كل مسار مجاني تجربه قبل ما تدفع.</p>' +
+      '<p class="crumb" style="margin:0 0 12px">' + (n ? n + ' مسار مرتبين' : 'مسارات مرتبة') + ': من أول سطر كود لحد مشروع كامل. أول درس في كل مسار مجاني تجربه قبل ما تدفع.</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<a class="btn btn-primary btn-sm" href="#/account">اعمل حساب مجاني</a>' +
       '<a class="btn btn-ghost btn-sm" href="#/roadmap">شوف المسارات</a>' +
@@ -174,7 +175,7 @@
     var allOwned = ownedCount === list.length && list.length > 0;
     var myOnly = ownedCount > 0 && !allOwned && !showAll;
     var pending = (orders || []).filter(function (p) { return p.status === 'pending'; });
-    a.innerHTML = '<section class="sec" style="padding-top:10px">' + guestHero() +
+    a.innerHTML = '<section class="sec" style="padding-top:10px">' + guestHero(list) +
       (staff() ? '<div class="card" style="margin-bottom:12px;border:1px solid rgba(251,191,36,.45);color:#fbbf24;font-size:13.5px">' +
         'معاينة كطالب جديد — الأرقام والحالة اللي الطالب بيشوفها. مفيش صلاحياتك كأدمن هنا.' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +

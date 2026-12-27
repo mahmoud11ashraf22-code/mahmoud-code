@@ -163,6 +163,15 @@
     busy = false;
   }
 
+  function firstMins() {
+    var tl = window.CURRICULUM || [];
+    for (var i = 0; i < tl.length; i++) {
+      if (tl[i].id !== 'basics') continue;
+      var l = (tl[i].lessons || [])[0];
+      if (l && Number(l.minutes) > 0) return ' — ' + Math.round(Number(l.minutes)) + ' دقايق';
+    }
+    return '';
+  }
   function tracks() { return (window.CURRICULUM || []).filter(function (t) { return (t.lessons || []).length; }); }
   function doneCount(t) { return (t.lessons || []).filter(function (l) { return prog && prog[l.id] && prog[l.id].status === 'completed'; }).length; }
   function totalDone() { var n = 0; tracks().forEach(function (t) { n += doneCount(t); }); return n; }
@@ -222,7 +231,7 @@
           '<a class="btn btn-primary btn-sm" href="#/lesson/' + esc(next.lesson.id) + '">كمّل الدرس</a></div></div>'
         : '<div class="card" style="margin-top:12px"><div class="crumb">ابدأ من هنا</div>' +
           '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
-          '<div style="flex:1;min-width:160px;font-weight:700">أول درس في أساسيات البرمجة مجاني — 6 دقايق</div>' +
+          '<div style="flex:1;min-width:160px;font-weight:700">أول درس في أساسيات البرمجة مجاني' + firstMins() + '</div>' +
           '<a class="btn btn-primary btn-sm" href="#/roadmap">اختار مسارك</a></div></div>') +
       '<div class="sec-head" style="margin-top:20px"><div><h2 style="margin:0">المسارات</h2><p class="crumb" style="margin:4px 0 0">' + (apiTracks || ts.length) + ' مسار — من الصفر للاحتراف</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/roadmap">الكل</a></div>' +

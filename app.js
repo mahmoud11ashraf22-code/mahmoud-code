@@ -998,7 +998,12 @@ async function runAndCheck(L, mode) {
     v.innerHTML = `🎉 تمام! الدرس خلص. ${S.done[L.id] ? '' : 'خدت +' + (L.xp || 25) + ' XP.'} <a href="#" id="goNext" style="color:#fff;text-decoration:underline">الدرس اللي بعده ←</a>`;
     if (!S.done[L.id]) {
       S.done[L.id] = { t: Date.now() };
-      if (Data.online()) Data.complete(L.id, results.filter((r) => r.ok).length, results.length).then((r) => { if (r && r.xp_awarded) toast('+' + r.xp_awarded + ' XP على السيرفر', 'ok'); }).catch(() => { });
+      if (Data.online()) Data.complete(L.id, results.filter((r) => r.ok).length, results.length).then((r) => {
+        if (!r) return;
+        /* XP is a server ledger: take the server total when it comes back so the chip never drifts */
+        if (r.user && typeof r.user.xp === 'number') { S.xp = r.user.xp; save(); paintStats(); }
+        if (r.xp_awarded) toast('+' + r.xp_awarded + ' XP على السيرفر', 'ok');
+      }).catch(() => { });
       addXp(L.xp || 25, window.innerWidth / 2, window.innerHeight * 0.4);
       touchDay();
       toast('درس مكتمل ✓', 'ok');
@@ -1206,7 +1211,7 @@ async function init() {
     modal(`<h3>مستواك: ${lv.name}</h3>
       <p>عندك <b>${S.xp} XP</b>. ${lv.next ? `فاضل ${lv.next.xp - S.xp} نقطة توصل لمستوى «${lv.next.name}».` : 'وصلت لأعلى مستوى 🏆'}</p>
       <div class="bar" style="margin-bottom:14px"><i style="width:${lv.progress}%"></i></div>
-      <p style="font-size:13px">كل درس مكتمل = 25 XP، المشروع = 60 XP، والاختبار النهائي = 150 XP.</p>`);
+      <p style="font-size:13px">كل درس بياخد XP حسب طوله في المنهج، والمشروع بيدّي أكتر، والاختبار النهائي 150 XP.</p>`);
   };
   $('#chipStreak').onclick = () => modal(`<h3>ستريك ${S.streak.count} يوم 🔥</h3>
     <p>أفضل ستريك ليك: <b>${S.streak.best} يوم</b>. ادخل كل يوم وخلّص درس واحد على الأقل عشان السلسلة متتقطعش.</p>`);
