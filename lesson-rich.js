@@ -95,7 +95,7 @@
       if (L.title && L.title !== titleEl.textContent.trim()) titleEl.textContent = L.title;
       if (L.content && L.content.trim().length > 40) {
         var fmt = j.content_format || L.content_format || '';
-        var html = (fmt === 'html' || fmt === 'markdown' || looksHtml(L.content)) ? sanitize(L.content) : toBlocks(L.content);
+        var html = looksHtml(L.content) ? sanitize(L.content) : toBlocks(L.content);
         if (prose.innerHTML.trim() !== html.trim()) { prose.innerHTML = html; prose.dataset.mcEnhanced = '1'; }
       }
     } catch (e) { /* offline or blocked: the bundled lesson stays */ }
