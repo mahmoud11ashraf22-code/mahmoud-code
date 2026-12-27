@@ -116,6 +116,7 @@
 
       (weekly.length ? '<div class="sec-head" style="margin-top:20px"><div><h3 style="margin:0">تحدي الأسبوع</h3></div></div><div class="grid g2">' + weekly.map(function (c) { return card(c, isApi); }).join('') + '</div>' : '') +
 
+      (window.listTrack ? '<div class="sec-head" style="margin-top:20px"><div><h3 style="margin:0">تحديات الدروس</h3><p>تحديات قصيرة بتست كيسز — كل واحدة بتديك XP.</p></div></div><div id="trackCh"></div>' : '') +
       '<div class="sec-head" style="margin-top:20px"><div><h3 style="margin:0">المتصدرين</h3><p>الترتيب من نشاط حقيقي على السيرفر.</p></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-lb="daily">يومي</button><button class="btn btn-ghost btn-sm" data-lb="weekly">أسبوعي</button><button class="btn btn-primary btn-sm" data-lb="season">الموسم</button></div></div>' +
       '<div class="card" id="lbBox"><span class="loader"></span></div>' +
@@ -136,6 +137,8 @@
       }).join('') : '<div class="crumb" style="padding:10px 0">مفيش نقاط مسجّلة في الفترة دي لسه.</div>') +
       (me && me.rank ? '<div class="crumb" style="margin-top:10px">ترتيبك: ' + me.rank + ' · نقاطك: ' + (me.challenge_points || 0) + '</div>' : '');
     }
+    var tc = document.getElementById('trackCh');
+    if (tc && window.listTrack) { try { tc.innerHTML = window.listTrack('challenges') || ''; } catch (e) {} }
     paintLb('season');
     app.querySelectorAll('[data-lb]').forEach(function (b) {
       b.onclick = function () {
