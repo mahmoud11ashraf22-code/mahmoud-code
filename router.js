@@ -11,8 +11,11 @@
     return !!a && (a.innerText || '').indexOf('ابدأ من الصفر') >= 0 && (a.innerText || '').indexOf('درس ومشروع') >= 0;
   }
   function keep() {
-    var p = curPage(), a = app(), fn = window.__mcRoutes[p];
-    if (!a || !fn) return;
+    var p = curPage(), a = app();
+    if (!a) return;
+    if (window.__mcLazy && window.__mcLazy.needs(p)) { window.__mcLazy.load(p); return; }
+    var fn = window.__mcRoutes[p];
+    if (!fn) return;
     if (a.dataset.mcPage === p && !looksHome()) return;
     a.dataset.mcPage = p;
     try { fn(); } catch (e) { /* let the chunk's own handler surface errors */ }
