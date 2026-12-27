@@ -89,7 +89,7 @@
       };
     });
     var first = document.querySelector('.mcauth-f input');
-    if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 250);
+    if (first && window.innerWidth > 700) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 250);
   }
 
   function setErr(id, text) {
