@@ -98,6 +98,11 @@
     if (!summary.length && les.task) summary.push(stripTags(les.task));
     return { scenes: scenes, summary: summary, quiz: null };
   }
+  function isolateAr(html) {
+    return String(html).replace(/[\u0600-\u06FF](?:[\u0600-\u06FF\s.,،؛:!؟()0-9A-Za-z_'"\-]*[\u0600-\u06FF])?/g, function (m) {
+      return '<bdi dir="rtl">' + m + '</bdi>';
+    });
+  }
   function hl(code) {
     const parts = code.split(/(\/\/[^\n]*|"(?:[^"\\]|\\.)*"|\b(?:function|const|let|var|return|if|else|for|while|console)\b|\b\d+\b)/g);
     return parts.map(function (tok) {
@@ -208,7 +213,7 @@
       const started = (audio.currentTime || 0) > 0.2;
       const chars = started ? Math.round(sc.p * full.length) : full.length;
       const partial = full.slice(0, chars);
-      codeEl.innerHTML = hl(partial) + '<span class="tu-caret"></span>';
+      codeEl.innerHTML = isolateAr(hl(partial)) + '<span class="tu-caret"></span>';
       if (audio.duration) seek.value = String((t / audio.duration) * 100);
       if (audio.duration && audio.currentTime >= audio.duration - 0.25 && !endShown) showEnd();
     }
@@ -261,7 +266,12 @@
       audio.playbackRate = speeds[si];
       speedBtn.textContent = speeds[si] + '×';
     };
-    card.querySelector('#tuHide').onclick = () => { card.remove(); };
+    const abox = document.getElementById('audioBox');
+    if (abox) abox.style.display = 'none';
+    card.querySelector('#tuHide').onclick = () => {
+      card.remove();
+      if (abox) abox.style.display = '';
+    };
 
     audio.addEventListener('timeupdate', paint);
     audio.addEventListener('ended', showEnd);
