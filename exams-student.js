@@ -54,6 +54,7 @@
       return;
     }
     var rows = j.exams || [];
+    idsCache = { at: Date.now(), ids: rows.map(function (x) { return x.id; }) };
     var tracks = [];
     rows.forEach(function (x) { if (x.track_id && tracks.indexOf(x.track_id) < 0) tracks.push(x.track_id); });
     var chips = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">' +
@@ -72,21 +73,49 @@
   }
 
   /* ---------------- open one exam ---------------- */
+  var badIds = {};
+  var idsCache = { at: 0, ids: null };
+  var opening = '';
+
+  function notFoundCard() {
+    shell('<div class="card" style="text-align:center;padding:30px"><h3>الاختبار ده مش موجود.</h3>' +
+      '<p style="color:var(--muted);margin:6px 0 14px">يمكن اللينك قديم أو الاختبار اتشال.</p>' +
+      '<a class="btn btn-primary btn-sm" href="#/exams">كل الاختبارات</a></div>', 'الاختبار', '');
+  }
+
+  async function knownIds() {
+    if (idsCache.ids && Date.now() - idsCache.at < 60000) return idsCache.ids;
+    try {
+      var j = await api('/exams?limit=100');
+      var rows = j.exams || [];
+      idsCache = { at: Date.now(), ids: rows.map(function (x) { return x.id; }) };
+    } catch (e) { idsCache = { at: Date.now(), ids: null }; }
+    return idsCache.ids;
+  }
+
   async function openExam(id) {
-    if (st.id === id && st.exam && !st.submitted && st.endsAt > Date.now()) { drawQuestion(); return; }
+    if (st.id === id && st.exam && !st.submitted) { if (st.endsAt > Date.now()) drawQuestion(); else drawStart(); return; }
+    if (badIds[id]) { st.id = id; st.exam = null; notFoundCard(); return; }
+    if (opening === id) return;
+    opening = id;
     st.id = id; st.exam = null; st.answers = []; st.idx = 0; st.submitted = false; st.endsAt = 0;
     if (st.timer) { clearInterval(st.timer); st.timer = null; }
     shell('<div class="card">بجيب الاختبار…</div>', 'الاختبار', '');
     var j;
+    var ids = await knownIds();
+    if (ids && ids.indexOf(id) < 0) { opening = ''; badIds[id] = 1; notFoundCard(); return; }
     try { j = await api('/exams/' + encodeURIComponent(id)); }
     catch (e) {
-      var msg = e.code === 'exam_not_found' ? 'الاختبار ده مش موجود.' : e.code === 'exam_empty' ? 'الاختبار ده لسه من غير أسئلة.' : (e.message || 'مش قادر أفتح الاختبار.');
+      opening = '';
+      if (e.code === 'exam_not_found') { badIds[id] = 1; notFoundCard(); return; }
+      var msg = e.code === 'exam_empty' ? 'الاختبار ده لسه من غير أسئلة.' : (e.message || 'مش قادر أفتح الاختبار.');
       shell('<div class="card" style="text-align:center;padding:30px"><h3>' + esc(msg) + '</h3><a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', '');
       return;
     }
     var x = j.exam || {};
     var qs = x.questions || [];
-    if (!qs.length) { shell('<div class="card" style="text-align:center;padding:30px"><h3>الاختبار ده لسه من غير أسئلة.</h3><a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', ''); return; }
+    if (!qs.length) { opening = ''; shell('<div class="card" style="text-align:center;padding:30px"><h3>الاختبار ده لسه من غير أسئلة.</h3><a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', ''); return; }
+    opening = '';
     st.exam = x;
     st.answers = qs.map(function () { return null; });
     drawStart();

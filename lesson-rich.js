@@ -74,6 +74,32 @@
     prose.innerHTML = toBlocks(raw);
   }
 
+  /* deleted lessons (404 unknown_lesson) are remembered for the session so no page keeps asking */
+  (function guardDeletedLessons() {
+    var BAD_KEY = 'mc.badLessons';
+    function badMap() { try { return JSON.parse(sessionStorage.getItem(BAD_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function markBad(id) { try { var m = badMap(); if (!m[id]) { m[id] = 1; sessionStorage.setItem(BAD_KEY, JSON.stringify(m)); } } catch (e) { } }
+    function idOf(url) {
+      var m = /\/v1\/lessons\/([^\/?]+)/.exec(url || '');
+      if (!m) return '';
+      try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    }
+    function gone() {
+      var body = JSON.stringify({ ok: false, error: { code: 'unknown_lesson', message: 'this lesson does not exist' } });
+      return new Response(body, { status: 404, headers: { 'content-type': 'application/json' } });
+    }
+    var orig = window.fetch;
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var id = idOf(url);
+      if (id && badMap()[id]) return Promise.resolve(gone());
+      return orig.apply(this, arguments).then(function (res) {
+        try { if (id && res && res.status === 404) markBad(id); } catch (e) { }
+        return res;
+      });
+    };
+  })();
+
   function currentId() {
     var h = location.hash || '';
     if (h.indexOf('#/lesson/') !== 0) return '';

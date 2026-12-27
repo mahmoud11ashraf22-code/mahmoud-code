@@ -21,6 +21,7 @@ window.Data = (function () {
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } };
 
   async function call(path, opts = {}) {
+    if (!path || path === '/') throw new Error('missing api path');
     const res = await fetch(BASE + '/v1' + path, {
       method: opts.method || 'GET',
       headers: Object.assign({ 'content-type': 'application/json' }, token ? { authorization: 'Bearer ' + token } : {}, opts.headers || {}),
