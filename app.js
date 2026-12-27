@@ -1639,7 +1639,7 @@ async function renderPortfolio(username) {
     $('#pfBox').innerHTML = `<div style="text-align:center;padding:12px">
       <div style="font-size:40px">👤</div>
       <h2 style="margin:8px 0 4px">${esc(pf.name)}</h2>
-      <div class="crumb">@${esc(pf.username)} · ${esc(pf.level_name || '')} · ${pf.xp || 0} XP</div>
+      <div class="crumb"><bdi dir="ltr">@${esc(pf.username)}</bdi> · ${esc(pf.level_name || '')} · ${pf.xp || 0} XP</div>
       ${pf.bio ? `<p style="color:var(--muted);margin-top:10px">${esc(pf.bio)}</p>` : ''}
       ${pf.stats ? `<div class="grid g3" style="gap:8px;margin-top:16px"><div class="stat"><b>${pf.stats.lessons_completed || 0}</b><span>درس</span></div><div class="stat"><b>${pf.stats.certificates || 0}</b><span>شهادة</span></div><div class="stat"><b>${pf.xp || 0}</b><span>XP</span></div></div>` : ''}
       ${(pf.certificates || []).length ? `<div style="margin-top:16px"><div class="crumb">الشهادات</div>${pf.certificates.map((c) => `<div class="pill" style="margin:6px 4px">${esc(c.id)}</div>`).join('')}</div>` : ''}
