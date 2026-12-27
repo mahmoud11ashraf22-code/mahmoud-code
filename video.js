@@ -24,6 +24,62 @@
   window.TUTOR = TUTOR;
 
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* --- generic builder: any lesson that has narration audio gets a smart video --- */
+  function stripTags(h) {
+    return String(h == null ? '' : h)
+      .replace(/<[^>]*>/g, '')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function splitLong(t, max) {
+    const out = [];
+    String(t).replace(/([.!؟:])\s+/g, '$1\u0001').split('\u0001').forEach(function (part) {
+      const words = part.trim().split(/\s+/).filter(Boolean);
+      if (words.length <= max) { if (words.length) out.push(words.join(' ')); return; }
+      for (let i = 0; i < words.length; i += max) out.push(words.slice(i, i + max).join(' '));
+    });
+    return out;
+  }
+  function findLesson(id) {
+    const cur = window.CURRICULUM || [];
+    for (let i = 0; i < cur.length; i++) {
+      const ls = (cur[i] && cur[i].lessons) || [];
+      for (let k = 0; k < ls.length; k++) if (ls[k] && ls[k].id === id) return ls[k];
+    }
+    return null;
+  }
+  function autoConf(id) {
+    const les = findLesson(id);
+    if (!les) return null;
+    const scenes = [];
+    const push = function (text, code) { if (text || code) scenes.push({ text: text || '', code: code || '' }); };
+    if (les.goal) splitLong('هدف الدرس: ' + stripTags(les.goal), 26).forEach(function (t) { push(t, ''); });
+    (les.blocks || []).forEach(function (b) {
+      if (b.p) splitLong(stripTags(b.p), 26).forEach(function (t) { push(t, ''); });
+      (b.list || []).forEach(function (li) { splitLong(stripTags(li), 26).forEach(function (t) { push(t, ''); }); });
+      if (b.note) push('ملاحظة: ' + stripTags(b.note), '');
+      if (b.tip) push('نصيحة: ' + stripTags(b.tip), '');
+      if (b.code) push('الكود ده بيوضّح الفكرة:', b.code);
+    });
+    if (les.task) push('المطلوب منك: ' + stripTags(les.task), '');
+    if (!scenes.length) return null;
+    if (scenes.length > 28) {
+      const keep = [];
+      const step = scenes.length / 28;
+      for (let i = 0; i < 28; i++) keep.push(scenes[Math.floor(i * step)]);
+      scenes.length = 0;
+      keep.forEach(function (x) { scenes.push(x); });
+    }
+    const summary = [];
+    if (les.goal) summary.push(stripTags(les.goal));
+    (les.checks || []).slice(0, 3).forEach(function (c) { if (c && c.label) summary.push(stripTags(c.label)); });
+    if (!summary.length && les.task) summary.push(stripTags(les.task));
+    return { scenes: scenes, summary: summary, quiz: null };
+  }
   function hl(code) {
     const parts = code.split(/(\/\/[^\n]*|"(?:[^"\\]|\\.)*"|\b(?:function|const|let|var|return|if|else|for|while|console)\b|\b\d+\b)/g);
     return parts.map(function (tok) {
@@ -42,11 +98,11 @@
     const m = (location.hash || '').match(/lesson\/([a-z0-9-]+)/i);
     if (!m) return;
     const id = m[1].toLowerCase();
-    const conf = TUTOR[id];
-    if (!conf) return;
     if (app.querySelector('#tutorBox')) return;
     const audio = document.getElementById('auEl');
     if (!audio) return;
+    const conf = TUTOR[id] || autoConf(id);
+    if (!conf || !conf.scenes || !conf.scenes.length) return;
 
     const card = document.createElement('div');
     card.className = 'card';
@@ -134,10 +190,11 @@
       endShown = true;
       playBtn.textContent = '↻ من الأول';
       endBox.hidden = false;
-      endBox.innerHTML = '<div class="crumb">ملخص سريع</div><ul>' + conf.summary.map((s) => '<li>' + s + '</li>').join('') + '</ul>' +
-        '<div class="tu-quiz"><b>' + conf.quiz.q + '</b><div class="tu-opts">' +
-        conf.quiz.opts.map((o, i) => '<button class="btn btn-ghost btn-sm" data-o="' + i + '">' + o + '</button>').join('') +
-        '</div><div id="tuA" class="tu-ans"></div></div>';
+      const sum = (conf.summary || []).map((s) => '<li>' + s + '</li>').join('');
+      endBox.innerHTML = (sum ? '<div class="crumb">ملخص سريع</div><ul>' + sum + '</ul>' : '') +
+        (conf.quiz ? '<div class="tu-quiz"><b>' + conf.quiz.q + '</b><div class="tu-opts">' +
+          conf.quiz.opts.map((o, i) => '<button class="btn btn-ghost btn-sm" data-o="' + i + '">' + o + '</button>').join('') +
+          '</div><div id="tuA" class="tu-ans"></div></div>' : '');
       endBox.querySelectorAll('[data-o]').forEach((b) => {
         b.onclick = () => {
           const ok = Number(b.dataset.o) === conf.quiz.a;
