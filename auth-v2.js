@@ -58,14 +58,15 @@
           field('auPass', 'كلمة السر', 'password', '••••••••', ' autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '"') +
           (isSignup ? field('auPass2', 'تأكيد كلمة السر', 'password', '••••••••', ' autocomplete="new-password"') : '') +
           '<button class="mcauth-go" id="auGo">' + (isSignup ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-          '<a href="#/account" class="mcauth-alt" id="auMail">دخول بالبريد</a>' +
+          (isSignup ? '' : '<a href="#/account" class="mcauth-alt" id="auMail">دخول بالبريد</a>') +
         '</div>' +
         '<p class="mcauth-note">' + (isSignup ? 'ابدأ من هنا.' : 'كمّل من حيث ما وقفت.') + '</p>' +
       '</div>';
 
     document.getElementById('auTabLogin').onclick = function () { mode = 'login'; render(); };
     document.getElementById('auTabSignup').onclick = function () { mode = 'signup'; render(); };
-    document.getElementById('auMail').onclick = function (e) {
+    var mailLink = document.getElementById('auMail');
+    if (mailLink) mailLink.onclick = function (e) {
       e.preventDefault();
       try { sessionStorage.setItem('mc.authLegacy', '1'); } catch (er) {}
       window.__mcAuthLegacy = true;
