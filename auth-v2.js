@@ -186,7 +186,7 @@
   }
 
   function maybeMount() {
-    gate();
+    gate(); if (tok()) return;
     if (!onAccount()) return;
     if (legacy() || window.__mcAuthLegacy) { document.body.classList.remove('mc-locked'); return; }
     if (document.getElementById('auGo') && document.getElementById('auTabLogin')) return;
