@@ -55,7 +55,7 @@
       '<div style="font-weight:800;font-size:16px">' + xp + ' XP' + (nextXp ? ' <span style="font-weight:400;color:var(--muted);font-size:12.5px">من ' + nextXp + '</span>' : '') + '</div>' +
       '<div class="d-bar">' + (pct > 0 ? '<i style="width:' + pct + '%"></i>' : '') + '</div></div>' +
       '<div class="stat" style="min-width:96px"><b>' + done + '</b><span>درس مكتمل</span></div>' +
-      '<div class="stat" style="min-width:96px"><b>' + (u.streak && (u.streak.count || u.streak) || 0) + '</b><span>يوم ستريك</span></div>' +
+      '<div class="stat" style="min-width:96px"><b>' + (u.streak && u.streak.count != null ? u.streak.count : 0) + '</b><span>يوم ستريك</span></div>' +
       '</div></div>' +
       '<div class="sec-head" style="margin-top:18px"><div><h3 style="margin:0">مهاراتك</h3><p class="crumb" style="margin:4px 0 0">أعلى 5 مسارات في التقدم</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/roadmap">كل المسارات</a></div>' +

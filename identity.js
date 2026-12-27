@@ -84,7 +84,11 @@
     if (!certs || !certs.length) return '';
     return '<div class="card" style="margin-bottom:14px"><div class="crumb">الشهادات</div>' +
       certs.map(function (c) {
-        return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px"><span>🎓</span><span style="flex:1">' + esc(c.title || c.track_id || '') + '</span><span class="crumb">' + esc(String(c.id || '').slice(0, 12)) + '</span></div>';
+        var ok = c.verified !== false;
+        return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px"><span>' + (ok ? '🎓' : '⏳') + '</span>' +
+          '<span style="flex:1">' + esc(c.title || c.track_id || '') + '</span>' +
+          '<span class="pill" style="background:' + (ok ? 'rgba(74,222,128,.16)' : 'rgba(251,191,36,.14)') + ';color:' + (ok ? '#4ade80' : '#fbbf24') + '">' + (ok ? 'موثّقة' : 'مش موثّقة') + '</span>' +
+          '<span class="crumb">' + esc(String(c.id || '').slice(0, 10)) + '</span></div>';
       }).join('') + '</div>';
   }
   function projectsBlock(projs) {

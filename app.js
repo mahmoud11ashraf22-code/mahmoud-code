@@ -1038,9 +1038,14 @@ function submitExam() {
   const today = new Date().toISOString().slice(0, 10);
   const prev = S.exam && S.exam.score || 0;
   if (score >= prev) S.exam = { score, passed: st.passed, date: today };
-  if (st.passed && !(S.exam && S.exam.rewarded)) { S.exam.rewarded = true; S.xp += 150; }
   save(); paintStats();
-  if (Data.online()) Data.submitExam(score, st.passed).then((r) => { if (r && r.certificate) toast('شهادة الأكاديمية اتصدرت: ' + r.certificate.id, 'ok'); }).catch(() => { });
+  if (Data.online()) Data.submitExam(score, st.passed).then((r) => {
+    if (!r) return;
+    if (typeof r.xp_awarded === 'number' && r.xp_awarded > 0) { S.xp += r.xp_awarded; save(); paintStats(); }
+    if (r.certificate && r.verified !== false) toast('شهادة الأكاديمية اتصدرت ✓', 'ok');
+    else if (r.curriculum && r.curriculum.done != null) toast('خلصت ' + r.curriculum.done + ' من ' + r.curriculum.total + ' درس — الشهادة بتفتح بعد ما تخلص المسار كله', 'info');
+    else if (r.verified === false) toast('النتيجة اتسجلت — الشهادة والـXP بعد ما تخلّص دروس المسار', 'info');
+  }).catch(() => { });
   paintExamResult();
   $('#examResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }

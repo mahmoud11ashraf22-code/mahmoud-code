@@ -153,7 +153,7 @@ window.Data = (function () {
     async battles() { return call('/battles'); },
     async createBattle(challenge_id) { return call('/battles', { method: 'POST', body: { challenge_id } }); },
     async joinBattle(id) { return call('/battles/' + id + '/join', { method: 'POST', body: {} }); },
-    async battleResult(id, passed, code) { return call('/battles/' + id + '/result', { method: 'POST', body: { passed, code } }); },
+    async battleResult(id, passed, code) { try { return await call('/battles/' + id + '/result', { method: 'POST', body: { passed, code } }); } catch (e) { if (e.status === 409 && e.code === 'battle_waiting') return { ok: true, waiting: true, xp_awarded: 0 }; throw e; } },
 
     // ---- admin ----
     async adminOverview() { return call('/admin/overview'); },

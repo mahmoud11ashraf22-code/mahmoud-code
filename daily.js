@@ -165,7 +165,8 @@
         if (r.ok && r.j && r.j.ok) {
           CLAIMED[id] = true;
           BONUS += (r.j.xp_awarded || xp);
-          if (r.j.already_claimed) toast('استلمت التحدي ده قبل كده', 'err');
+          if (r.j.pending_review) toast('اتسجل ✓ — النقاط بتتحسب بعد مراجعة التحدي', 'ok');
+          else if (r.j.already_claimed) toast('استلمت التحدي ده قبل كده', 'err');
           else toast('استلمت ' + (r.j.xp_awarded || xp) + ' XP ✓', 'ok');
           render();
           try {

@@ -33,7 +33,7 @@
   /* text */
   --mc-txt:#edeff7;
   --mc-muted:#a4a6bd;
-  --mc-dim:#787b93;
+  --mc-dim:#8a8da6;
 
   /* state */
   --mc-gold:#f2c76a;
@@ -771,8 +771,8 @@ body .mcauth-e{font-size:12px}
     --mc-surface:#ffffff;--mc-surface-2:#fbfbfe;
     --mc-glass:rgba(255,255,255,.82);
     --mc-line:rgba(22,24,48,.09);--mc-line-2:rgba(22,24,48,.17);
-    --mc-txt:#14162a;--mc-muted:#545873;--mc-dim:#787c95;
-    --mc-brand:#5b3fd6;--mc-brand-deep:#4a31b8;--mc-brand-soft:#6d4aff;--mc-cyan:#0b7f9e;
+    --mc-txt:#14162a;--mc-muted:#545873;--mc-dim:#5f6379;
+    --mc-brand:#5b3fd6;--mc-brand-deep:#4a31b8;--mc-brand-soft:#6d4aff;--mc-cyan:#0a6f8b;
     --mc-gold:#a9741a;--mc-green:#0d8a68;--mc-red:#c62f4a;
     --mc-shadow-sm:0 2px 6px -4px rgba(24,26,60,.25);
     --mc-shadow:0 16px 40px -32px rgba(24,26,60,.55);
@@ -843,8 +843,8 @@ html[data-theme="light"],html.theme-light{
   --mc-surface:#ffffff;--mc-surface-2:#fbfbfe;
   --mc-glass:rgba(255,255,255,.82);
   --mc-line:rgba(22,24,48,.09);--mc-line-2:rgba(22,24,48,.17);
-  --mc-txt:#14162a;--mc-muted:#545873;--mc-dim:#787c95;
-  --mc-brand:#5b3fd6;--mc-brand-deep:#4a31b8;--mc-brand-soft:#6d4aff;--mc-cyan:#0b7f9e;
+  --mc-txt:#14162a;--mc-muted:#545873;--mc-dim:#5f6379;
+  --mc-brand:#5b3fd6;--mc-brand-deep:#4a31b8;--mc-brand-soft:#6d4aff;--mc-cyan:#0a6f8b;
   --mc-gold:#a9741a;--mc-green:#0d8a68;--mc-red:#c62f4a;
   --mc-shadow-sm:0 2px 6px -4px rgba(24,26,60,.25);
   --mc-shadow:0 16px 40px -32px rgba(24,26,60,.55);
@@ -934,9 +934,62 @@ html[data-theme="light"] .tutor-text,html.theme-light .tutor-text{background:lin
   html:not([data-theme="dark"]) [style*="color:#4ade80"]{color:#0a7a58!important}
   html:not([data-theme="dark"]) [style*="color:#fbbf24"]{color:#8a5e10!important}
   html:not([data-theme="dark"]) [style*="color:#f87171"]{color:#b02a3c!important}
-  html:not([data-theme="dark"]) [style*="color:#fff"],
-  html:not([data-theme="dark"]) [style*="color:#ffffff"]{color:#14162a!important}
+  html:not([data-theme="dark"]) [style*="color:#fff"]:not(textarea):not(input):not(select):not(pre):not(code):not(.pg-ta):not(.console):not(.trace-code):not(.tutor-code),
+  html:not([data-theme="dark"]) [style*="color:#ffffff"]:not(textarea):not(input):not(select):not(pre):not(code):not(.pg-ta):not(.console):not(.trace-code):not(.tutor-code){color:#14162a!important}
   /* keep white text on the violet buttons and pills that use a solid brand fill */
   html:not([data-theme="dark"]) .btn-primary[style*="color:#fff"],
   html:not([data-theme="dark"]) .btn-primary [style*="color:#fff"]{color:#fff!important}
 }
+
+/* --------------------------------------------------------------------------
+   26. LIGHT THEME — inline dark fields and panels
+   Many module templates paint their inputs/panels inline as
+   background:#0a0a14 with an explicit light text colour. On the light canvas
+   that leaves dark boxes in a white card, so the pair is flipped together:
+   background and text always change as one, which keeps contrast intact.
+   Mono/code surfaces keep their dark skin (the colour pair is not present).
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: light){
+  html:not([data-theme="dark"]) [style*="background:#0a0a14"][style*="color:#eee"],
+  html:not([data-theme="dark"]) [style*="background:#0a0a14"][style*="color:#fff"],
+  html:not([data-theme="dark"]) [style*="background:#0a0a14"][style*="color:#eee;"],
+  html:not([data-theme="dark"]) [style*="background:#0b0b16"][style*="color:#eee"],
+  html:not([data-theme="dark"]) [style*="background:#08080f"][style*="color:#eee"]{
+    background:#ffffff!important;
+    color:#14162a!important;
+    border-color:rgba(22,24,48,.16)!important;
+  }
+  html:not([data-theme="dark"]) textarea[style*="background:#0a0a14"],
+  html:not([data-theme="dark"]) input[style*="background:#0a0a14"],
+  html:not([data-theme="dark"]) select[style*="background:#0a0a14"]{
+    background:#ffffff!important;color:#14162a!important;border-color:rgba(22,24,48,.16)!important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   27. LIGHT THEME — leftover low-contrast spots found by a WCAG pass
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: light){
+  /* "لم يبدأ" / idle state pills are painted inline with a light grey */
+  html:not([data-theme="dark"]) [style*="color:#9aa0b5"]{color:#5f6379!important}
+  /* the code surfaces stay dark, so their tabs and file labels keep light text */
+  html:not([data-theme="dark"]) .pg-editors .tab,
+  html:not([data-theme="dark"]) .pg-editors .file-name,
+  html:not([data-theme="dark"]) .pg-preview .file-name,
+  html:not([data-theme="dark"]) .editor-panel .tab,
+  html:not([data-theme="dark"]) .editor-panel .file-name,
+  html:not([data-theme="dark"]) .pg-tabs .tab{color:#b9bdd4}
+  html:not([data-theme="dark"]) .pg-editors .tab.active,
+  html:not([data-theme="dark"]) .editor-panel .tab.active{color:#fff;background:rgba(255,255,255,.10)}
+  /* auth helper links */
+  html:not([data-theme="dark"]) .mcauth-alt{color:#4a4f66}
+  html:not([data-theme="dark"]) .mcauth-alt:hover{color:#4a31b8}
+}
+
+/* wallet chip in the header: JS sets its colour through cssText, so a class
+   rule is the only way to keep it readable on the light canvas */
+.stat-chip{font-weight:800}
+@media (prefers-color-scheme: light){
+  html:not([data-theme="dark"]) .stat-chip{color:#3f2a9e!important;background:rgba(91,63,214,.12)!important}
+}
+html[data-theme="light"] .stat-chip,html.theme-light .stat-chip{color:#3f2a9e!important;background:rgba(91,63,214,.12)!important}

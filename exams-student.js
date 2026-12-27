@@ -108,6 +108,7 @@
     catch (e) {
       opening = '';
       if (e.code === 'exam_not_found') { badIds[id] = 1; notFoundCard(); return; }
+      if (e.status === 429 || e.code === 'rate_limited') { shell('<div class="card" style="text-align:center;padding:30px"><h3>وصلت لحد ٥ محاولات النهاردة</h3><p style="color:var(--muted);margin:6px 0 14px">جرّب تاني بكرة، أو راجع دروس المسار الأول.</p><a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', ''); return; }
       var msg = e.code === 'exam_empty' ? 'الاختبار ده لسه من غير أسئلة.' : (e.message || 'مش قادر أفتح الاختبار.');
       shell('<div class="card" style="text-align:center;padding:30px"><h3>' + esc(msg) + '</h3><a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', '');
       return;
@@ -234,7 +235,7 @@
       r = await api('/me/exams/' + encodeURIComponent(st.exam.id) + '/submit', { method: 'POST', body: { answers: st.answers } });
     } catch (e) {
       st.submitted = false;
-      var m = e.code === 'exam_empty' ? 'الاختبار ده من غير أسئلة.' : e.code === 'invalid_answers' ? 'الإجابات مش مظبوطة — جرّب تحدّث الصفحة.' : e.status === 429 ? 'حاولت كتير — استنى شوية قبل ما تسلّم تاني.' : (e.message || 'مش قادر أسلّم.');
+      var m = e.code === 'exam_empty' ? 'الاختبار ده من غير أسئلة.' : e.code === 'invalid_answers' ? 'الإجابات مش مظبوطة — جرّب تحدّث الصفحة.' : (e.status === 429 || e.code === 'rate_limited') ? 'وصلت لحد ٥ محاولات النهاردة للاختبار ده — جرّب تاني بكرة.' : (e.message || 'مش قادر أسلّم.');
       if (msg) { msg.textContent = m; msg.style.color = '#f87171'; }
       if (btn) btn.disabled = false;
       return;
@@ -254,20 +255,22 @@
       '<div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">' +
       '<a class="btn btn-primary btn-sm" href="#/exams">اختبارات تانية</a>' +
       '<a class="btn btn-ghost btn-sm" href="#/exams/' + esc(st.exam.id) + '" id="exRetry">حاول تاني</a></div></div>' +
-      '<div class="sec-head"><div><h2>مراجعة الأسئلة</h2><p>الإجابة الصح والشرح لكل سؤال.</p></div></div>' +
+      '<div class="sec-head"><div><h2>مراجعة الأسئلة</h2><p>الأسئلة اللي جاوبتها ونتيجتها.</p></div></div>' +
       rows.map(function (x, i) {
         var opts = (st.exam.questions[i] && st.exam.questions[i].options) || [];
         return '<div class="card" style="margin-bottom:10px">' +
           '<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;font-size:14.5px;line-height:1.7">' + (i + 1) + '. ' + esc(x.text) + '</div>' +
           '<span class="pill" style="background:' + (x.correct ? 'rgba(74,222,128,.2)' : 'rgba(248,113,113,.18)') + ';color:' + (x.correct ? '#4ade80' : '#f87171') + '">' + (x.correct ? 'صح' : 'غلط') + '</span></div>' +
           opts.map(function (o, k) {
-            var isCorrect = k === x.correct_index;
+            var keyKnown = x.correct_index != null && x.correct_index !== '';
+            var isCorrect = keyKnown && k === x.correct_index;
             var isChosen = k === x.chosen;
             var col = isCorrect ? '#4ade80' : (isChosen ? '#f87171' : 'var(--muted)');
             var mark = isCorrect ? '✓ ' : (isChosen ? '✕ ' : '· ');
             return '<div class="crumb" style="color:' + col + ';margin-top:4px">' + mark + esc(o) + (isChosen && !isCorrect ? ' (اختيارك)' : '') + '</div>';
           }).join('') +
           (x.explain ? '<div style="margin-top:8px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px">الشرح: ' + esc(x.explain) + '</div>' : '') +
+          (x.correct_index == null ? '<div class="crumb" style="margin-top:8px">الإجابة الصح والشرح بيظهروا بعد محاولة ناجحة.</div>' : '') +
           '</div>';
       }).join(''), 'النتيجة', '');
     var retry = document.getElementById('exRetry');
