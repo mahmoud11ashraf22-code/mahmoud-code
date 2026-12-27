@@ -1675,8 +1675,24 @@ async function renderGallery() {
       <label class="field"><span>وصف قصير</span><input id="gDesc" maxlength="200"></label>
       <label class="field"><span>اللغة</span><select id="gLang"><option value="html">HTML</option><option value="css">CSS</option><option value="js">JavaScript</option><option value="python">Python</option></select></label>
       <label class="field"><span>الكود</span><textarea id="gCode" rows="6" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line-2);background:rgba(0,0,0,.3);color:#fff;font-family:var(--mono);direction:ltr">${esc((pg.html || '') + '\n' + (pg.css ? '<style>' + pg.css + '</style>\n' : '') + (pg.js ? '<script>' + pg.js + '<\/script>' : ''))}</textarea></label>
+      <div class="card" style="margin:10px 0;padding:12px" id="gScore"><span class="crumb">جودة الكود</span><div id="gScoreBody" style="margin-top:6px;font-size:13px">…</div></div>
       <button class="btn btn-primary" id="gSend" style="width:100%;justify-content:center">انشر</button>`);
+    const gcode = () => $('#gCode').value;
+    const scoreNow = () => {
+      const box = $('#gScoreBody');
+      if (!box) return null;
+      if (!window.MCReview) { box.textContent = 'المراجع الآلي مش محمّل'; return null; }
+      const r = window.MCReview.review(gcode());
+      const g = window.MCReview.grade(r.score);
+      box.innerHTML = '<b style="font-size:22px;color:' + g.c + '">' + r.score + '</b><span class="crumb"> /100 · ' + g.t + (r.notes.length ? ' · ' + r.notes.length + ' ملاحظة' : ' · مفيش ملاحظات') + '</span>' +
+        (r.notes.length ? '<div class="crumb" style="margin-top:6px">' + esc(r.notes[0].why) + '</div>' : '');
+      return r.score;
+    };
+    scoreNow();
+    $('#gCode').addEventListener('input', () => { clearTimeout(window.__gT); window.__gT = setTimeout(scoreNow, 500); });
     $('#gSend').onclick = async () => {
+      const sc = scoreNow();
+      if (sc != null && sc < 60 && !confirm('جودة الكود ' + sc + '/100 — تنشر كده برضه؟')) return;
       try { await Data.publishGallery($('#gTitle').value.trim(), $('#gDesc').value.trim(), $('#gLang').value, $('#gCode').value); closeModal(); toast('اتنشر ✓', 'ok'); draw('new'); }
       catch (e) { toast(Data.err(e), 'err'); }
     };
