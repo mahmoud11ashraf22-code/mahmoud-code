@@ -67,7 +67,12 @@
     var sw = document.getElementById('auSwitch');
     if (sw) sw.onclick = function (e) { e.preventDefault(); mount(mode === 'signup' ? 'login' : 'signup'); };
     var mail = document.getElementById('auMail');
-    if (mail) mail.onclick = function (e) { e.preventDefault(); window.__mcAuthLegacy = true; try { location.reload(); } catch (er) {} };
+    if (mail) mail.onclick = function (e) {
+      e.preventDefault();
+      try { sessionStorage.setItem('mc.authLegacy', '1'); } catch (er) {}
+      window.__mcAuthLegacy = true;
+      try { location.reload(); } catch (er) {}
+    };
     go.onclick = async function () {
       var phone = normPhone(document.getElementById('auPhone').value);
       var pass = document.getElementById('auPass').value;
@@ -95,9 +100,22 @@
   }
 
   /* take over #/account only when the legacy renderer is not explicitly requested */
+  function legacyMode() {
+    try { return sessionStorage.getItem('mc.authLegacy') === '1'; } catch (e) { return false; }
+  }
   function currentIsAccount() { return (location.hash || '').indexOf('#/account') === 0; }
+
+  /* ---- gate: no account, no entry (except the sign-in screen itself) ---- */
+  function gate() {
+    if (tok()) return;
+    if (currentIsAccount()) return;
+    var h = location.hash || '#/';
+    if (h === '#/' || h === '' ) { /* home is public-looking but still gated per product decision */ }
+    location.replace('#/account');
+  }
   function maybeMount() {
-    if (!currentIsAccount() || window.__mcAuthLegacy) return;
+    gate();
+    if (!currentIsAccount() || window.__mcAuthLegacy || legacyMode()) return;
     if (document.getElementById('auGo')) return;
     var a = app();
     if (!a) return;
@@ -110,5 +128,7 @@
   }
 
   window.addEventListener('hashchange', function () { setTimeout(maybeMount, 700); });
+  window.addEventListener('load', function () { setTimeout(gate, 60); });
   setTimeout(maybeMount, 1200);
+  setTimeout(gate, 150);
 })();
