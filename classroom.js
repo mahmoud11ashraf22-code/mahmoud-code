@@ -80,7 +80,7 @@
     if (my !== gen) return;
     var c = state.classroom || {}, board = state.board || {}, parts = c.participants || [];
     lastSeq = 0;
-    boardVersion = board.version || 0;
+    boardVersion = 0;
 
     app.innerHTML = '<section class="sec" style="padding-top:28px">' +
       '<div class="sec-head"><div><h2>' + esc(c.title) + '</h2><p>' + (c.status === 'open' ? 'مفتوح' : 'مقفول') + ' · المضيف ' + esc((c.host && c.host.name) || '') + ' · ' + (c.present_count || 0) + ' حاضر</p></div>' +
@@ -95,7 +95,7 @@
               (c.is_host && p.role !== 'host' ? '<button class="btn btn-ghost btn-sm" data-kick="' + esc(p.id) + '">طرد</button>' : '') + '</div>';
           }).join('') + '</div></div>' +
         '<div class="card"><div class="crumb">الحالة</div>' +
-          '<div style="margin-top:8px;font-size:13px">نسخة السبورة: <b id="cVer">' + boardVersion + '</b></div>' +
+          '<div style="margin-top:8px;font-size:13px">نسخة السبورة: <b id="cVer">' + (board.version || 0) + '</b></div>' +
           '<div class="crumb" style="margin-top:4px">الشات والسبورة بيتحدّثوا كل 2.5 ثانية.</div>' +
           (c.is_host ? '<button class="btn btn-ghost btn-sm" style="margin-top:10px" id="cClear">امسح السبورة للكل</button>' : '') + '</div>' +
       '</div>' +
@@ -149,6 +149,7 @@
       });
     }
     applyOps(board.ops || []);
+    boardVersion = Math.max(boardVersion, board.version || 0);
 
     var pending = [];
     function flush() {
