@@ -236,7 +236,7 @@ function route() {
   if (page === 'lesson') {
     if (window.__mcScenesPlayer) {
       const A = $('#app');
-      A.innerHTML = '<section class="sec" style="min-height:1150px;padding-top:10px" id="mcLessonSkel"><div class="card"><span class="loader"></span></div></section>';
+      A.innerHTML = '<section class="sec" style="min-height:1470px;padding-top:10px" id="mcLessonSkel"><div class="card"><span class="loader"></span></div></section>';
       /* if the player has nothing to draw (a lesson without scenes), fall back to the classic page */
       setTimeout(() => {
         if ((location.hash || '').indexOf('#/lesson/' + arg) !== 0) return;
