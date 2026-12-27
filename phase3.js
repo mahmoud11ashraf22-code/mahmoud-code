@@ -172,7 +172,7 @@
     if (parts[0] === 'smart') return renderSmart();
     if (parts[0] === 'track-quiz' && parts[1]) return renderTrackQuiz(decodeURIComponent(parts[1]));
   }
-  window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200].forEach(function (t) { setTimeout(handle, t); }); });
+  window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000, 4200].forEach(function (t) { setTimeout(handle, t); }); });
   setTimeout(() => {
     const nav = document.getElementById('mainnav');
     if (nav && !nav.querySelector('[data-nav="smart"]')) {
