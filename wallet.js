@@ -268,7 +268,7 @@
     if (p === 'admin-wallet') return renderAdminWallet();
     if (p === 'pricing') { [200, 500, 900, 1500, 2400, 4000, 6500].forEach(function (t) { setTimeout(hookPricing, t); }); }
   }
-  window.addEventListener('hashchange', function () { setTimeout(handle, 60); });
+  window.addEventListener('hashchange', function () { [0, 120, 350, 700].forEach(function (t) { setTimeout(handle, t); }); });
   setTimeout(function () {
     var nav = document.getElementById('mainnav');
     if (nav && !nav.querySelector('[data-nav="wallet"]')) {
@@ -276,7 +276,8 @@
       a.href = '#/wallet'; a.dataset.nav = 'wallet'; a.textContent = 'المحفظة';
       nav.insertBefore(a, nav.querySelector('[data-nav="pricing"]'));
     }
-    handle(); refreshBalance();
+    [0, 300, 700, 1400, 2200].forEach(function (t) { setTimeout(handle, t); });
+    refreshBalance();
     setInterval(refreshBalance, 60000);
   }, 560);
   window.mcodeBuyFromBalance = buy;
