@@ -1,40 +1,86 @@
-/* MAHMOUD CODE — auth screen v2: phone + password, single centred card.
-   Falls back to the email form until /v1/auth/* (phone) is live. */
+/* MAHMOUD CODE — auth screen: minimal, phone + password.
+   Guests see the logo and the card only; the rest of the platform stays behind the gate. */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
-  var READY = null;   /* null = unknown, true = phone auth live */
+  var mode = 'login';
 
   function app() { return document.getElementById('app'); }
   function tok() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function legacy() { try { return sessionStorage.getItem('mc.authLegacy') === '1'; } catch (e) { return false; } }
 
-  function card(inner) {
-    return '<section class="sec" style="padding-top:24px"><div style="max-width:440px;margin:0 auto"><div class="card">' + inner + '</div></div></section>';
+  /* ---------- styles ---------- */
+  (function css() {
+    var st = document.createElement('style');
+    st.textContent = [
+      'body.mc-locked header{display:none}',
+      'body.mc-locked .app{padding:0}',
+      '.mcauth{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;box-sizing:border-box}',
+      '.mcauth-logo{font-weight:900;font-size:17px;letter-spacing:.5px;color:#fff;display:flex;align-items:center;gap:8px;margin-bottom:22px;direction:ltr}',
+      '.mcauth-logo i{font-style:normal;color:var(--cyan)}',
+      '.mcauth-card{width:100%;max-width:380px;background:rgba(16,18,32,.92);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}',
+      '.mcauth-tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border-radius:11px;padding:4px;margin-bottom:18px}',
+      '.mcauth-tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:9px 0;border-radius:8px;cursor:pointer}',
+      '.mcauth-tabs button.on{background:rgba(124,92,255,.9);color:#fff}',
+      '.mcauth-f{display:block;margin-bottom:12px}',
+      '.mcauth-f span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}',
+      '.mcauth-f input{width:100%;box-sizing:border-box;background:#0a0b14;border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:12px 13px;color:#fff;font:inherit;font-size:14px}',
+      '.mcauth-f input:focus{outline:none;border-color:rgba(124,92,255,.8)}',
+      '.mcauth-e{color:#f87171;font-size:12px;margin-top:5px;min-height:0}',
+      '.mcauth-go{width:100%;border:0;border-radius:11px;padding:13px 0;font:inherit;font-size:14.5px;font-weight:700;color:#fff;background:linear-gradient(120deg,#7c5cff,#4f7bff);cursor:pointer;margin-top:4px}',
+      '.mcauth-go:disabled{opacity:.6}',
+      '.mcauth-note{color:rgba(255,255,255,.34);font-size:12px;margin:18px 0 0;text-align:center}',
+      '.mcauth-alt{display:block;text-align:center;margin-top:12px;color:rgba(255,255,255,.45);font-size:12px;text-decoration:none}',
+      '@media(max-height:640px){.mcauth{padding:14px 16px}.mcauth-logo{margin-bottom:12px}.mcauth-card{padding:16px}}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
+  function field(id, label, type, placeholder, extra) {
+    return '<label class="mcauth-f"><span>' + label + '</span>' +
+      '<input id="' + id + '" type="' + type + '"' + (extra || '') + ' placeholder="' + esc(placeholder) + '">' +
+      '<div class="mcauth-e" id="' + id + 'E"></div></label>';
   }
 
-  function form(mode) {
+  function render() {
     var isSignup = mode === 'signup';
-    return card(
-      '<h2 style="margin:0 0 4px;font-size:22px;text-align:center">' + (isSignup ? 'إنشاء حساب' : 'تسجيل الدخول') + '</h2>' +
-      '<p style="color:var(--muted);font-size:13px;margin:0 0 18px;text-align:center">' +
-      (isSignup ? 'برقم تليفونك وكلمة سر. مفيش إيميل.' : 'ادخل برقم تليفونك وكلمة السر.') + '</p>' +
-      (isSignup ? '<label class="field"><span>الاسم</span><input id="auName" maxlength="40" placeholder="اسمك"></label>' : '') +
-      '<label class="field"><span>رقم التليفون</span><input id="auPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>' +
-      '<label class="field"><span>كلمة السر</span><input id="auPass" type="password" placeholder="8 حروف على الأقل"></label>' +
-      (isSignup ? '<label class="field"><span>تأكيد كلمة السر</span><input id="auPass2" type="password" placeholder="اكتبها تاني"></label>' : '') +
-      '<button class="btn btn-primary" id="auGo" style="width:100%;justify-content:center">' + (isSignup ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-      '<div id="auMsg" style="margin-top:10px;font-size:13px;text-align:center"></div>' +
-      '<p style="text-align:center;margin:14px 0 0"><a href="#/account" id="auSwitch" style="color:var(--cyan);font-size:13px">' +
-      (isSignup ? 'عندك حساب؟ سجّل دخول' : 'معندكش حساب؟ اعمل واحد') + '</a></p>' +
-      (!isSignup ? '<p style="text-align:center;margin:8px 0 0"><a href="#/account" id="auMail" style="color:var(--muted);font-size:12.5px">الدخول بالبريد الإلكتروني</a></p>' : '')
-    );
+    document.body.classList.add('mc-locked');
+    app().innerHTML =
+      '<div class="mcauth">' +
+        '<div class="mcauth-logo"><i>&lt;/&gt;</i> MAHMOUD CODE</div>' +
+        '<div class="mcauth-card">' +
+          '<div class="mcauth-tabs"><button id="auTabLogin" class="' + (isSignup ? '' : 'on') + '">دخول</button>' +
+          '<button id="auTabSignup" class="' + (isSignup ? 'on' : '') + '">حساب جديد</button></div>' +
+          (isSignup ? field('auName', 'الاسم', 'text', 'اسمك') : '') +
+          field('auPhone', 'رقم التليفون', 'tel', '01xxxxxxxxx', ' dir="ltr" inputmode="tel" autocomplete="tel"') +
+          field('auPass', 'كلمة السر', 'password', '••••••••', ' autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '"') +
+          (isSignup ? field('auPass2', 'تأكيد كلمة السر', 'password', '••••••••', ' autocomplete="new-password"') : '') +
+          '<button class="mcauth-go" id="auGo">' + (isSignup ? 'إنشاء الحساب' : 'دخول') + '</button>' +
+          '<a href="#/account" class="mcauth-alt" id="auMail">دخول بالبريد</a>' +
+        '</div>' +
+        '<p class="mcauth-note">' + (isSignup ? 'ابدأ من هنا.' : 'كمّل من حيث ما وقفت.') + '</p>' +
+      '</div>';
+
+    document.getElementById('auTabLogin').onclick = function () { mode = 'login'; render(); };
+    document.getElementById('auTabSignup').onclick = function () { mode = 'signup'; render(); };
+    document.getElementById('auMail').onclick = function (e) {
+      e.preventDefault();
+      try { sessionStorage.setItem('mc.authLegacy', '1'); } catch (er) {}
+      window.__mcAuthLegacy = true;
+      location.reload();
+    };
+    document.getElementById('auGo').onclick = submit;
+    document.querySelectorAll('.mcauth-f input').forEach(function (inp) {
+      inp.onkeydown = function (ev) { if (ev.key === 'Enter') submit(); };
+      inp.oninput = function () { var e = document.getElementById(inp.id + 'E'); if (e) e.textContent = ''; };
+    });
+    var first = document.querySelector('.mcauth-f input');
+    if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 250);
   }
 
-  function msg(t, bad) {
-    var m = document.getElementById('auMsg');
-    if (!m) return;
-    m.textContent = t;
-    m.style.color = bad ? '#f87171' : '#4ade80';
+  function setErr(id, text) {
+    var e = document.getElementById(id + 'E');
+    if (e) e.textContent = text || '';
   }
 
   function normPhone(v) { return String(v || '').replace(/[^\d+]/g, ''); }
@@ -44,9 +90,10 @@
     var j = {};
     try { j = await r.json(); } catch (e) {}
     if (!r.ok) {
-      var e = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
-      e.status = r.status;
-      throw e;
+      var err = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
+      err.status = r.status;
+      err.code = j && j.error && j.error.code;
+      throw err;
     }
     return j;
   }
@@ -61,80 +108,73 @@
     return true;
   }
 
-  function mount(mode) {
-    app().innerHTML = form(mode);
+  async function submit() {
+    var isSignup = mode === 'signup';
     var go = document.getElementById('auGo');
-    var sw = document.getElementById('auSwitch');
-    if (sw) sw.onclick = function (e) { e.preventDefault(); mount(mode === 'signup' ? 'login' : 'signup'); };
-    var mail = document.getElementById('auMail');
-    if (mail) mail.onclick = function (e) {
-      e.preventDefault();
-      try { sessionStorage.setItem('mc.authLegacy', '1'); } catch (er) {}
-      window.__mcAuthLegacy = true;
-      try { location.reload(); } catch (er) {}
-    };
-    go.onclick = async function () {
-      var phone = normPhone(document.getElementById('auPhone').value);
-      var pass = document.getElementById('auPass').value;
-      var name = document.getElementById('auName') ? document.getElementById('auName').value.trim() : '';
-      var p2 = document.getElementById('auPass2') ? document.getElementById('auPass2').value : null;
-      if (phone.length < 10) return msg('اكتب رقم تليفون صح (١١ رقم).', true);
-      if (pass.length < 8) return msg('كلمة السر لازم ٨ حروف على الأقل.', true);
-      if (p2 !== null && p2 !== pass) return msg('كلمتين السر مش متطابقتين.', true);
-      go.disabled = true;
-      msg(mode === 'signup' ? 'بنعمل الحساب…' : 'بندخل…', false);
-      try {
-        var j = await phoneAuth(mode === 'signup' ? '/auth/register' : '/auth/login',
-          mode === 'signup' ? { phone: phone, password: pass, password_confirm: p2, name: name } : { phone: phone, password: pass });
-        if (saveSession(j)) {
-          msg('تمام ✓', false);
-          try { if (mode === 'signup') { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); } } catch (e) {}
-          location.hash = mode === 'signup' ? '#/welcome' : '#/';
-          setTimeout(function () { location.reload(); }, 200);
-          return;
-        }
-        msg('السيرفر رجّع رد غير متوقع.', true);
-      } catch (e) {
-        if (e.status === 404 || e.status === 405 || e.status === 501) {
-          msg('الدخول بالرقم لسه مش متاح على السيرفر — استخدم «الدخول بالبريد» تحت.', true);
-        } else {
-          msg(e.message || 'مش قادر أدخّلك دلوقتي.', true);
-        }
+    var phone = normPhone(document.getElementById('auPhone').value);
+    var pass = document.getElementById('auPass').value;
+    var name = document.getElementById('auName') ? document.getElementById('auName').value.trim() : '';
+    var p2 = document.getElementById('auPass2') ? document.getElementById('auPass2').value : null;
+    ['auPhone', 'auPass', 'auPass2', 'auName'].forEach(function (id) { setErr(id, ''); });
+    if (isSignup && !name) return setErr('auName', 'اكتب اسمك.');
+    if (phone.length < 10) return setErr('auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.');
+    if (pass.length < 8) return setErr('auPass', 'الباسورد ضعيف، استخدم 8 حروف على الأقل مع أرقام.');
+    if (isSignup && p2 !== pass) return setErr('auPass2', 'كلمتا السر مش متطابقتين.');
+    go.disabled = true;
+    var label = go.textContent;
+    go.textContent = '…';
+    try {
+      var j = await phoneAuth(isSignup ? '/auth/register' : '/auth/login',
+        isSignup ? { phone: phone, password: pass, password_confirm: p2, name: name } : { phone: phone, password: pass });
+      if (saveSession(j)) {
+        try { if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); } } catch (e) {}
+        document.body.classList.remove('mc-locked');
+        location.hash = isSignup ? '#/welcome' : '#/';
+        setTimeout(function () { location.reload(); }, 200);
+        return;
       }
-      go.disabled = false;
-    };
+      setErr('auPhone', 'السيرفر رجّع رد غير متوقع.');
+    } catch (e) {
+      var map = {
+        invalid_phone: ['auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.'],
+        phone_taken: ['auPhone', 'الرقم ده متسجل عليه حساب بالفعل، جرّب تسجل دخول'],
+        password_mismatch: ['auPass2', 'كلمتا السر مش متطابقتين'],
+        weak_password: ['auPass', 'الباسورد ضعيف، استخدم 8 حروف على الأقل مع أرقام'],
+        invalid_name: ['auName', 'اكتب اسمك صح']
+      };
+      if (e.status === 404 || e.status === 405 || e.status === 501) {
+        setErr('auPhone', 'الدخول بالرقم لسه مش متاح — استخدم «دخول بالبريد».');
+      } else if (map[e.code]) {
+        setErr(map[e.code][0], map[e.code][1]);
+      } else if (e.status === 401) {
+        setErr('auPass', 'الرقم أو الباسورد غلط.');
+      } else {
+        setErr('auPass', e.message || 'مش قادر أدخّلك دلوقتي.');
+      }
+    }
+    go.disabled = false;
+    go.textContent = label;
   }
 
-  /* take over #/account only when the legacy renderer is not explicitly requested */
-  function legacyMode() {
-    try { return sessionStorage.getItem('mc.authLegacy') === '1'; } catch (e) { return false; }
-  }
-  function currentIsAccount() { return (location.hash || '').indexOf('#/account') === 0; }
+  /* ---------- routing + gate ---------- */
+  function onAccount() { return (location.hash || '').indexOf('#/account') === 0; }
 
-  /* ---- gate: no account, no entry (except the sign-in screen itself) ---- */
   function gate() {
-    if (tok()) return;
-    if (currentIsAccount()) return;
-    var h = location.hash || '#/';
-    if (h === '#/' || h === '' ) { /* home is public-looking but still gated per product decision */ }
-    location.replace('#/account');
+    if (tok()) { document.body.classList.remove('mc-locked'); return; }
+    document.body.classList.add('mc-locked');
+    if (!onAccount()) location.replace('#/account');
   }
+
   function maybeMount() {
     gate();
-    if (!currentIsAccount() || window.__mcAuthLegacy || legacyMode()) return;
-    if (document.getElementById('auGo')) return;
-    var a = app();
-    if (!a) return;
-    /* wait for the legacy renderer to finish, then replace it */
-    setTimeout(function () {
-      if (!currentIsAccount() || window.__mcAuthLegacy) return;
-      if (document.getElementById('auGo')) return;
-      mount('login');
-    }, 900);
+    if (!onAccount()) return;
+    if (legacy() || window.__mcAuthLegacy) { document.body.classList.remove('mc-locked'); return; }
+    if (document.getElementById('auGo') && document.getElementById('auTabLogin')) return;
+    render();
   }
 
-  window.addEventListener('hashchange', function () { setTimeout(maybeMount, 700); });
-  window.addEventListener('load', function () { setTimeout(gate, 60); });
-  setTimeout(maybeMount, 1200);
-  setTimeout(gate, 150);
+  window.addEventListener('hashchange', function () { setTimeout(maybeMount, 260); });
+  window.addEventListener('load', function () { setTimeout(gate, 40); });
+  setTimeout(maybeMount, 150);
+  setTimeout(maybeMount, 900);
 })();
