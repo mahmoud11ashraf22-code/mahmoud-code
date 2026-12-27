@@ -182,4 +182,5 @@
     }
     handle();
   }, 500);
+  if (window.mcRoute) { window.mcRoute('smart', handle); window.mcRoute('track-quiz', handle); }
 })();
