@@ -321,6 +321,13 @@
     if (parts[0] === 'gig' && parts[1]) return renderGig(decodeURIComponent(parts[1]));
     if (parts[0] === 'my-applications') return renderMine();
     if (parts[0] === 'my-reviews') return renderMyReviews();
+    if (parts[0] === 'staff') {
+      if (!window.mcStaff || !window.mcStaff()) {
+        try { if (window.toast) window.toast('الصفحة دي للمدرّسين والإدارة بس', 'err'); } catch (e) {}
+        location.hash = '#/gigs';
+        return;
+      }
+    }
     if (parts[0] === 'staff' && parts[1] === 'gigs') return renderStaff();
     if (parts[0] === 'staff' && parts[1] === 'gig' && parts[2]) return renderStaffGig(decodeURIComponent(parts[2]));
   }
