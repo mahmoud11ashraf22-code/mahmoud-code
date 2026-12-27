@@ -26,15 +26,15 @@
       code_expired: 'الكود انتهت صلاحيته — اطلب كود جديد.',
       invalid_reset_token: 'الجلسة انتهت — ارجع للخطوة الأولى واطلب كود تاني.',
       reset_token_expired: 'الجلسة انتهت — ارجع للخطوة الأولى واطلب كود تاني.',
-      user_not_found: 'مفيش حساب بالإيميل ده.',
-      email_not_found: 'مفيش حساب بالإيميل ده.',
+      user_not_found: 'مفيش حساب بالإيميل أو الرقم ده.',
+      email_not_found: 'مفيش حساب بالإيميل أو الرقم ده.',
       invalid_email: 'اكتب إيميل صحيح.',
       weak_password: 'الباسورد ضعيف — 8 حروف على الأقل ومعاه أرقام.',
       rate_limited: 'حاولت كتير — استنى شوية وجرّب تاني.',
       too_many_attempts: 'حاولت كتير — استنى شوية وجرب تاني.'
     };
     if (map[c]) return map[c];
-    if (e && e.status === 404) return phase === 'start' ? 'مفيش حساب بالإيميل ده.' : 'الجلسة انتهت — ابدأ من الأول.';
+    if (e && e.status === 404) return phase === 'start' ? 'مفيش حساب بالإيميل أو الرقم ده.' : 'الجلسة انتهت — ابدأ من الأول.';
     if (e && e.status === 400) return phase === 'start' ? 'البيانات مش مظبوطة — راجع الإيميل والكود.' : 'الباسورد مش مقبول — جرّب واحد أقوى.';
     if (e && e.status === 429) return 'حاولت كتير — استنى شوية وجرّب تاني.';
     return (e && e.message) || 'حصلت مشكلة — جرّب تاني.';
@@ -73,8 +73,8 @@
     var wrap = document.createElement('div');
     wrap.setAttribute('data-mc-reset', '1');
     wrap.innerHTML = '<h3 style="margin:0 0 4px;font-size:17px">استرجاع كلمة السر</h3>' +
-      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 14px">اكتب إيميل حسابك والكود اللي وصلك، وبعدها تختار باسورد جديد.</p>' +
-      field('rsEmail', 'الإيميل', 'email', ' dir="ltr" autocomplete="email" placeholder="you@example.com"') +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 14px">اكتب إيميل حسابك أو رقم موبايلك، والكود اللي وصلك، وبعدها تختار باسورد جديد.</p>' +
+      field('rsEmail', 'الإيميل أو رقم الموبايل', 'text', ' dir="ltr" autocomplete="username" placeholder="you@example.com أو 01xxxxxxxxx"') +
       field('rsCode', 'الكود', 'text', ' dir="ltr" autocomplete="one-time-code" placeholder="الكود اللي في الرسالة"') +
       '<button class="mcauth-go" id="rsGo" data-mc-reset="1">تحقق</button>' +
       '<a href="#" class="mcauth-alt" id="rsBack" data-mc-reset="1">رجوع للدخول</a>';
@@ -98,13 +98,13 @@
     var code = (document.getElementById('rsCode') || {}).value || '';
     email = email.trim(); code = code.trim();
     setErr('rsEmail', ''); setErr('rsCode', '');
-    if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 3) { setErr('rsEmail', 'اكتب إيميل صحيح.'); return; }
+    var isMail = email.indexOf('@') > 0 && email.indexOf('.') > 2; var isPhone = email.replace(/[^0-9]/g, '').length >= 8 && /^[+0-9 ]+$/.test(email); if (!email || (!isMail && !isPhone)) { setErr('rsEmail', 'اكتب إيميل أو رقم موبايل صح.'); return; }
     if (code.length < 4) { setErr('rsCode', 'اكتب الكود اللي وصلك.'); return; }
     var btn = document.getElementById('rsGo');
     st.busy = true;
     if (btn) { btn.disabled = true; btn.textContent = '…'; }
     try {
-      var j = await post('/auth/reset/start', { email: email, code: code });
+      var j = await post('/auth/reset/start', { identifier: email, code: code });
       st.email = email; st.code = code;
       st.reset = j.reset_token || (j.data && j.data.reset_token) || '';
       if (!st.reset) { setErr('rsCode', 'السيرفر رجّع رد غير متوقع — جرّب تاني.'); return; }
