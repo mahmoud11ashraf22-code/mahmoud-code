@@ -36,7 +36,7 @@
 
   async function loadRows(force) {
     if (state.rows && !force) return state.rows;
-    try { var j = await call('/admin/payments?status=' + encodeURIComponent(state.tab) + '&limit=50'); state.rows = j.payments || []; state.err = ''; }
+    try {      var j;      try { j = await call('/admin/orders?status=' + encodeURIComponent(state.tab) + '&limit=50'); }      catch (e1) { j = await call('/admin/payments?status=' + encodeURIComponent(state.tab) + '&limit=50'); }      state.rows = j.orders || j.payments || [];      state.err = '';    }
     catch (e) { state.rows = null; state.err = e.status === 403 ? 'الحساب ده مش أدمن.' : (e.message || 'مش قادر أجيب الطلبات.'); }
     return state.rows;
   }
@@ -76,9 +76,9 @@
       '<div style="flex:1;min-width:190px">' +
       '<div class="crumb">الطلب</div>' +
       '<div style="font-weight:700">' + esc(items || '—') + '</div>' +
-      '<div style="font-size:13px;color:var(--muted)">' + money(p.amount) + ' جنيه' +
+      '<div style="font-size:13px;color:var(--muted)">' + money(p.price_egp || p.amount) + ' جنيه' +
       (p.amount_mismatch ? ' <span style="color:#fbbf24">(الطالب كتب ' + money(p.client_amount) + ')</span>' : '') + '</div>' +
-      (p.tx_ref ? '<div class="crumb">رقم العملية: <span dir="ltr">' + esc(p.tx_ref) + '</span> <button class="btn btn-ghost btn-sm" data-copy="' + esc(p.tx_ref) + '">انسخ</button></div>' : '<div class="crumb" style="color:#fbbf24">من غير رقم عملية</div>') +
+      ((p.reference || p.tx_ref) ? '<div class="crumb">رقم العملية: <span dir="ltr">' + esc(p.reference || p.tx_ref) + '</span> <button class="btn btn-ghost btn-sm" data-copy="' + esc(p.reference || p.tx_ref) + '">انسخ</button></div>' : '<div class="crumb" style="color:#fbbf24">من غير رقم عملية</div>') +
       '<div class="crumb">' + (p.created_at ? new Date(p.created_at).toLocaleString('ar-EG') : '') + (p.note ? ' · ' + esc(p.note) : '') + '</div>' +
       (p.reject_reason ? '<div style="color:#f87171;font-size:13px">سبب الرفض: ' + esc(p.reject_reason) + '</div>' : '') +
       '</div>' +
