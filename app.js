@@ -158,7 +158,7 @@ function route() {
   if (page === 'mentor') return renderMentor();
   if (page === 'leaderboard') return renderLeaderboard();
   if (page === 'forum') return renderForum();
-  if (page === 'account') return renderAccount();
+  if (page === 'account') { if (!Data.online() && window.__mcAuthMount) { window.__mcAuthMount(); return; } return renderAccount(); }
   if (page === 'verify') return renderVerify(arg);
   if (page === 'track') return renderTrack(arg);
   if (page === 'lesson') return renderLesson(arg);
@@ -1648,7 +1648,7 @@ function renderAccount() {
       $$('[data-kill]').forEach((b) => b.onclick = async () => { try { await Data.killSession(b.dataset.kill); toast('اتقفلت', 'ok'); closeModal(); } catch (e) { toast(Data.err(e), 'err'); } });
     } catch (e) { toast(Data.err(e), 'err'); }
   };
-  if ($('#logoutBtn')) $('#logoutBtn').onclick = async () => { await Data.logout(); toast('خرجت', 'ok'); renderAccount(); };
+  if ($('#logoutBtn')) $('#logoutBtn').onclick = async () => { const b = $('#logoutBtn'); if (b) { b.disabled = true; b.textContent = 'بخرج…'; } await Data.logout(); try { sessionStorage.removeItem('mc.authLegacy'); localStorage.removeItem('mc.onboard'); } catch (e) { } if (window.__mcAuthToggle) window.__mcAuthToggle(); paintStats(); if ($('#userVal')) $('#userVal').textContent = 'حسابي'; toast('خرجت', 'ok'); location.hash = '#/account'; setTimeout(() => location.reload(), 80); };
 }
 
 /* ---------- leaderboard ---------- */
