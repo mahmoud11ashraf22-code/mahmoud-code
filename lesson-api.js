@@ -1,0 +1,97 @@
+/* MAHMOUD CODE — lesson page: read from the API, fall back to the bundled curriculum */
+(function () {
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+
+  /* ---------- reading comfort ---------- */
+  (function css() {
+    var st = document.createElement('style');
+    st.textContent = [
+      '.lesson-title{font-size:clamp(22px,3.2vw,32px);line-height:1.35;margin:6px 0 10px}',
+      '#lessonProse{max-width:720px;line-height:1.85;font-size:15.5px}',
+      '#lessonProse p{margin:0 0 14px}',
+      '#lessonProse h3{margin:26px 0 10px;font-size:17px;color:#c9b8ff;line-height:1.5}',
+      '#lessonProse h3:first-child{margin-top:0}',
+      '#lessonProse pre{background:#08080f;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;margin:14px 0;direction:ltr;text-align:left;font-size:13px;line-height:1.7}',
+      '#lessonProse code{background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px;font-size:.92em}',
+      '#lessonProse pre code{background:none;padding:0}',
+      '#lessonProse ul,#lessonProse ol{margin:0 0 14px;padding-inline-start:22px}',
+      '#lessonProse li{margin:0 0 6px}',
+      '#lessonProse .lead{background:rgba(124,92,255,.10);border:1px solid rgba(124,92,255,.35);border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:15px}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  /* split a plain-text lesson body into readable blocks */
+  function toBlocks(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var out = [], buf = [], code = null;
+    function flushP() { if (buf.length) { out.push('<p>' + esc(buf.join(' ')) + '</p>'); buf = []; } }
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (/^\s*```/.test(ln)) {
+        flushP();
+        if (code === null) { code = []; } else { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = null; }
+        continue;
+      }
+      if (code !== null) { code.push(ln); continue; }
+      if (!ln.trim()) { flushP(); continue; }
+      if (/^\s*(▸|#{1,3}\s|—\s)/.test(ln)) { flushP(); out.push('<h3>' + esc(ln.replace(/^\s*(▸|#{1,3})\s*/, '')) + '</h3>'); continue; }
+      buf.push(ln.trim());
+    }
+    if (code !== null && code.length) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+    flushP();
+    return out.join('');
+  }
+
+  function enhanceProse() {
+    var prose = document.getElementById('lessonProse');
+    if (!prose || prose.dataset.mcEnhanced) return;
+    var raw = prose.innerText || '';
+    if (raw.length < 40) return;
+    if (prose.querySelector('h3, pre')) { prose.dataset.mcEnhanced = '1'; return; }
+    prose.dataset.mcEnhanced = '1';
+    prose.innerHTML = toBlocks(raw);
+  }
+
+  function currentId() {
+    var h = location.hash || '';
+    if (h.indexOf('#/lesson/') !== 0) return '';
+    return decodeURIComponent(h.slice(9).split('?')[0]);
+  }
+
+  async function sync() {
+    var id = currentId();
+    if (!id) return;
+    var titleEl = document.querySelector('h1.lesson-title');
+    var prose = document.getElementById('lessonProse');
+    if (!titleEl || !prose) return;
+    try {
+      var r = await fetch(API + '/lessons/' + encodeURIComponent(id), { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
+      if (!r.ok) return;                       // 403 = locked lesson: keep the local copy
+      var j = await r.json();
+      var L = j.lesson || j;
+      if (!L || !L.title) return;
+      if (L.title && L.title !== titleEl.textContent.trim()) titleEl.textContent = L.title;
+      if (L.content && L.content.trim().length > 40) {
+        var blocks = toBlocks(L.content);
+        if (prose.innerHTML.trim() !== blocks.trim()) { prose.innerHTML = blocks; prose.dataset.mcEnhanced = '1'; }
+      }
+    } catch (e) { /* offline or blocked: the bundled lesson stays */ }
+  }
+
+  function run() {
+    var tries = 0;
+    (function tick() {
+      var prose = document.getElementById('lessonProse');
+      if (!prose && tries < 12) { tries++; return setTimeout(tick, 300); }
+      enhanceProse();
+      sync();
+    })();
+  }
+
+  window.addEventListener('hashchange', function () { setTimeout(run, 900); setTimeout(run, 2600); });
+  setTimeout(run, 1200);
+})();
