@@ -221,6 +221,10 @@
   function renderAdminPay() {
     const app = document.getElementById('app');
     if (!app) return;
+    if (!window.mcStaff || !window.mcStaff()) {
+      app.innerHTML = '<section class="sec" style="padding-top:36px"><div class="card" style="max-width:520px;margin:0 auto;text-align:center"><h3>الصفحة دي للإدارة بس</h3><p style="color:var(--muted)">مراجعة طلبات الدفع للأدمن والمدرّسين.</p><a class="btn btn-primary btn-sm" href="#/pricing">الأسعار</a></div></section>';
+      return;
+    }
     app.innerHTML = `
     <section class="sec" style="padding-top:28px">
       <div class="sec-head"><div><h2>طلبات الدفع</h2><p>راجع رقم العملية، وبعدها اقبل أو ارفض.</p></div>
