@@ -48,6 +48,15 @@
   const ST = { pending: 'مستني الرد', accepted: 'مقبول', rejected: 'مرفوض', completed: 'خلص', withdrawn: 'مسحوب' };
   const SUB = { submitted: 'مستني المراجعة', approved: 'مقبول', changes_requested: 'محتاج تعديل', rejected: 'مرفوض', in_review: 'بيتراجع' };
   function app() { return document.getElementById('app'); }
+  function needStaff() {
+    if (!need()) return false;
+    if (!window.mcStaff || !window.mcStaff()) {
+      app().innerHTML = '<section class="sec" style="padding-top:36px"><div class="card" style="max-width:520px;margin:0 auto;text-align:center"><h3>الصفحة دي للإدارة بس</h3><p style="color:var(--muted)">لوحة المراجع متاحة للأدمن والمدرّسين.</p><a class="btn btn-primary" href="#/gigs">الشغلانات العامة</a></div></section>';
+      return false;
+    }
+    return true;
+  }
+
   function need() {
     if (!token()) { app().innerHTML = '<section class="sec" style="padding-top:36px"><div class="card" style="max-width:520px;margin:0 auto;text-align:center"><h3>لازم تسجل دخول</h3><p style="color:var(--muted)">الشغلانات محتاجة حساب على المنصة.</p><a class="btn btn-primary" href="#/account">تسجيل الدخول</a></div></section>'; return false; }
     return true;
@@ -231,7 +240,7 @@
 
   /* ---------- 5. staff panel ---------- */
   async function renderStaff() {
-    if (!need()) return;
+    if (!needStaff()) return;
     app().innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>لوحة المراجع</h2><p>الشغلانات، الطلبات، والتسليمات.</p></div><a class="btn btn-ghost btn-sm" href="#/gigs">الشغلانات العامة</a></div><div id="stList"><div class="card">بنجيب…</div></div></section>';
     const box = app().querySelector('#stList');
     try {
@@ -247,7 +256,7 @@
   }
 
   async function renderStaffGig(id) {
-    if (!need()) return;
+    if (!needStaff()) return;
     app().innerHTML = '<section class="sec" style="padding-top:28px"><div id="sgBox"><div class="card">بنجيب…</div></div></section>';
     const box = app().querySelector('#sgBox');
     try {
