@@ -233,7 +233,20 @@ function route() {
   if (page === 'account') { if (!Data.online() && window.__mcAuthMount) { window.__mcAuthMount(); return; } return renderAccount(); }
   if (page === 'verify') return renderVerify(arg);
   if (page === 'track') return renderTrack(arg);
-  if (page === 'lesson') return renderLesson(arg);
+  if (page === 'lesson') {
+    if (window.__mcScenesPlayer) {
+      const A = $('#app');
+      A.innerHTML = '<section class="sec" style="min-height:1150px;padding-top:10px" id="mcLessonSkel"><div class="card"><span class="loader"></span></div></section>';
+      /* if the player has nothing to draw (a lesson without scenes), fall back to the classic page */
+      setTimeout(() => {
+        if ((location.hash || '').indexOf('#/lesson/' + arg) !== 0) return;
+        if (document.getElementById('mcScenes')) return;
+        if (document.getElementById('mcLessonSkel')) renderLesson(arg);
+      }, 2600);
+      return;
+    }
+    return renderLesson(arg);
+  }
   if (page === 'exam') return renderExam();
   if (page === 'certificate') return renderCertificates();
   if (page === 'thread') return renderThread(arg);
@@ -515,7 +528,22 @@ function initEditor(L, mode, file) {
   const start = saved != null ? saved : (L.starter || '');
   const ta = $('#editor');
   ta.value = start;
+  /* reserve the editor box before CodeMirror lands, so mounting cannot move the page */
+  const cmH = Math.max(240, Math.min(430, (start.split('\n').length + 2) * 22));
+  try { ta.style.height = cmH + 'px'; ta.style.minHeight = cmH + 'px'; ta.style.width = '100%'; } catch (e) { }
   const cmMode = mode === 'html' ? 'htmlmixed' : mode === 'js' ? 'javascript' : mode === 'python' ? 'python' : mode === 'cpp' ? 'clike' : null;
+  if (!window.CodeMirror) {
+    /* CM loads on demand: mount into this same textarea when it lands, without re-rendering the page */
+    var wantId = L.id;
+    window.__mcMountCM = function () {
+      if (!window.CodeMirror || CM) return;
+      if ((location.hash || '').indexOf('#/lesson/' + wantId) !== 0 && (location.hash || '').indexOf('#/playground') !== 0) return;
+      if (!document.getElementById('editor')) return;
+      try { initEditor(L, mode, file); } catch (e) { }
+    };
+    if (window.__mcLoadCM) window.__mcLoadCM();
+    return;
+  }
   if (window.CodeMirror) {
     CM = CodeMirror.fromTextArea(ta, {
       mode: cmMode, lineNumbers: true, theme: 'default', lineWrapping: true,
@@ -526,7 +554,7 @@ function initEditor(L, mode, file) {
         Tab: (cm) => cm.replaceSelection('  ', 'end')
       }
     });
-    CM.setSize(null, Math.max(240, Math.min(430, (start.split('\n').length + 2) * 22)));
+    CM.setSize(null, cmH);
     CM.on('change', () => { S.code[L.id] = CM.getValue(); save(); });
   } else {
     ta.style.cssText = 'width:100%;height:300px;background:#0a0a14;color:#e6e2ff;border:0;padding:14px;font-family:var(--mono);direction:ltr';

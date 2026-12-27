@@ -2,6 +2,7 @@
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
   var st = { id: '', data: null, i: 0, shown: 0, timer: null, playing: false, err: '' };
+  window.__mcScenesPlayer = true;   /* the scenes player owns #/lesson/:id — the app router keeps its hands off */
 
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function app() { return document.getElementById('app'); }
@@ -78,12 +79,15 @@
     return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">' + style + '</head><body>' + body + '</body></html>';
   }
 
-  /* console scenes the JS worker can't run: Python files, or code whose output comes from a Promise */
+  /* Python console scenes: the JS worker can't run them, so show the code with its expected result */
   function needsStaticRun(s) {
     if (!isConsole(s)) return false;
-    var code = String((s && s.code) || '');
-    var file = String((s && s.file) || '');
-    return /\.py$/i.test(file) || /\bawait\b|\basync\b|\bPromise\b/.test(code);
+    return /\.py$/i.test(String((s && s.file) || ''));
+  }
+  /* JS console scenes whose output comes from a Promise: run in the iframe (it awaits), not the worker */
+  function isAsyncScene(s) {
+    if (!isConsole(s) || needsStaticRun(s)) return false;
+    return /\bawait\b|\basync\b|\bPromise\b/.test(String((s && s.code) || ''));
   }
 
   function previewDoc(code) {
@@ -95,9 +99,9 @@
 
   function codeCard(s, staticOnly) {
     var sql = staticOnly || isStaticPreview(s);
-    var file = s.file || (sql ? 'query.sql' : 'page.html');
+    var file = String(s.file || '');
     var head = '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
-      '<span class="crumb" dir="ltr" style="margin:0">' + esc(file) + '</span>' +
+      '<span class="crumb"' + (file ? ' dir="ltr"' : '') + ' style="margin:0">' + esc(file || 'الكود') + '</span>' +
       (sql ? '' : '<button class="btn btn-ghost btn-sm" id="scReRun">شغّل تاني</button>') + '</div>';
     var code = '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre>';
     if (sql) {
@@ -199,7 +203,10 @@
       var d = e.data;
       if (!d || typeof d !== 'object') return;
       if (d.mc === 'scOut') { lines.push({ kind: d.kind || 'log', text: String(d.text == null ? '' : d.text) }); paint(); }
-      else if (d.mc === 'scDone') finish('');
+      else if (d.mc === 'scDone') {
+        if (isAsyncScene(s)) { clearTimeout(timer); timer = setTimeout(function () { finish(''); }, 1500); }
+        else finish('');
+      }
     }
     window.addEventListener('message', onMsg);
     function runFrame() {
@@ -215,6 +222,7 @@
       lines = []; done = false; kill();
       out.innerHTML = '<span class="crumb">بيشتغل…</span>';
       if (note) note.textContent = '';
+      if (isAsyncScene(s)) { runFrame(); timer = setTimeout(function () { finish(''); }, 6000); return; }
       if (window.Worker && window.Blob && window.URL) {
         try {
           url = URL.createObjectURL(new Blob([workerSrc(s.code)], { type: 'text/javascript' }));

@@ -9,10 +9,9 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="data.js?v=my5apdv7"></script>
 <script src="router.js?v=mc16r3" defer></script>
-  <script src="lazy.js?v=mc17a6" defer></script>
-  <script src="lesson-rich.js?v=mc23l3" defer></script>
-  <script src="lockdown.js?v=mc38k2" defer></script>
-  <script src="auth-v2.js?v=mc16b12" defer></script>
+  <script src="lazy.js?v=mc17a10" defer></script>
+  <script src="lesson-rich.js?v=mc23l3" defer></script><script src="lockdown.js?v=mc38k2" defer></script>
+  <script src="auth-v2.js?v=mc16b13" defer></script>
   <script src="onboarding.js?v=mc16o2" defer></script>
 <script src="guest.js?v=mc16g1" defer></script>
 <script src="l1.js?v=mc16x5" defer></script>
@@ -24,14 +23,14 @@
 <script src="l9.js?v=mc16x5" defer></script>
 <script src="app2.js?v=my5apdv4" defer></script>
 <script src="cat2.js?v=mc16x3" defer></script>
-<script src="app.js?v=mc16c13" defer></script><script src="exam-admin.js?v=mc18e2" defer></script><script src="exams-student.js?v=mc18s5" defer></script><script src="auth-reset.js?v=mc18r5" defer></script><script src="auth-reset-page.js?v=mc18p1" defer></script><script src="store4.js?v=mc31s5" defer></script><script src="track2.js?v=mc32t2" defer></script><script src="lesson2.js?v=mc33l1" defer></script><script src="dashboard2.js?v=mc35d2" defer></script><script src="adminhub.js?v=mc36a1" defer></script><script src="walletadmin2.js?v=mc37w1" defer></script><script src="admin-refs.js?v=mc25a1" defer></script><script src="scenes.js?v=mc26s7" defer></script><script src="home3.js?v=mc28h7" defer></script>
+<script src="app.js?v=mc16c16" defer></script><script src="exam-admin.js?v=mc18e2" defer></script><script src="exams-student.js?v=mc18s5" defer></script><script src="auth-reset.js?v=mc18r5" defer></script><script src="auth-reset-page.js?v=mc18p1" defer></script><script src="store4.js?v=mc31s5" defer></script><script src="track2.js?v=mc32t2" defer></script><script src="lesson2.js?v=mc33l1" defer></script><script src="dashboard2.js?v=mc35d2" defer></script><script src="adminhub.js?v=mc36a1" defer></script><script src="walletadmin2.js?v=mc37w1" defer></script><script src="admin-refs.js?v=mc25a1" defer></script><script src="scenes.js?v=mc26s10" defer></script><script src="home3.js?v=mc28h7" defer></script>
 <script src="bidi.js?v=mc16q1" defer></script>
 <script src="capstone.js?v=mc16x3" defer></script>
 <script src="trace.js?v=my5apdv4" defer></script>
 <script src="glossary.js?v=my5apdv4" defer></script>
 <script src="explain.js?v=my5apdv4" defer></script>
 <script src="anim.js?v=my5apdv4" defer></script>
-<script src="notify.js?v=mc16n4" defer></script>
+<script src="notify.js?v=mc16n5" defer></script>
 <script src="lab.js?v=my5apdv4" defer></script>
 <script src="phase2.js?v=my5apdv4" defer></script>
 <script src="video.js?v=mc16v11" defer></script>
@@ -45,9 +44,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" media="print" onload="this.media='all'">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=optional">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="app.css?v=my5apdv4">
 <style>
 /* zero-confusion trace panel */
@@ -113,10 +111,10 @@
 @media(max-width:900px){.mainnav{z-index:60;background:#0c0c16}}
 </style>
 <style>.chip .ico{display:none!important}</style>
-<link rel="stylesheet" href="premium.css?v=pm3">
+<style>html.mc-guest #loginBtn,html.mc-guest #signupBtn{display:inline-flex}html.mc-auth #loginBtn,html.mc-auth #signupBtn{display:none}html.mc-guest #chipUser,html.mc-guest #bellSlot{display:none}html.mc-auth #chipUser{display:inline-flex}</style>
 </head>
 <body>
-<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}if(!t){if(h.indexOf("#/account")!==0){location.replace("#/account");return;}}var stf=false;try{var u=JSON.parse(localStorage.getItem("mcode.user")||"{}")||{};stf=(u.role==="admin"||u.role==="teacher");}catch(e2){}if(t&&(h==="#/"||h==="")){location.replace(stf?"#/admin-hub":"#/courses");}}catch(e){}})();</script>
+<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");try{document.documentElement.className=t?"mc-auth":"mc-guest";}catch(e0){}var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}if(!t){if(h.indexOf("#/account")!==0){location.replace("#/account");return;}}var stf=false;try{var u=JSON.parse(localStorage.getItem("mcode.user")||"{}")||{};stf=(u.role==="admin"||u.role==="teacher");}catch(e2){}if(t&&(h==="#/"||h==="")){location.replace(stf?"#/admin-hub":"#/courses");}}catch(e){}})();</script>
 <div class="bg-layer" aria-hidden="true">
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
@@ -142,6 +140,7 @@
     <a href="#/certificate" data-nav="certificate">شهادتي</a>
   </nav>
   <div class="topstats" id="topstats">
+    <a href="#/notifications" data-bell="1" id="bellSlot" title="الإشعارات" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);text-decoration:none;font-size:15px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.2L4.2 16h15.6L18 12.2V9a6 6 0 0 0-6-6z"/><path d="M9.6 19a2.4 2.4 0 0 0 4.8 0"/></svg></a>
     <button class="chip chip-xp" id="chipXp" title="نقاط الخبرة"><span class="ico">⚡</span><b id="xpVal">0</b><span class="lbl">XP</span></button>
     <button class="chip chip-streak" id="chipStreak" title="ستريك الأيام"><span class="ico">🔥</span><b id="streakVal">0</b></button>
     <a class="btn btn-primary btn-sm" id="loginBtn" href="#/account" style="padding:7px 14px">تسجيل الدخول</a>
@@ -164,13 +163,6 @@
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="xp-burst" id="xpBurst" aria-hidden="true"></div>
 
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 
 
 

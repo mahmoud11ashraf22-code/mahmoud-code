@@ -65,7 +65,8 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
           field('auPass', 'كلمة السر', 'password', '••••••••', ' autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '"') +
           (isSignup ? field('auPass2', 'تأكيد كلمة السر', 'password', '••••••••', ' autocomplete="new-password"') : '') +
           '<button class="mcauth-go" id="auGo">' + (isSignup ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-          (isSignup ? '' : '<a href="#/account" class="mcauth-alt" id="auMail">' + (useEmail ? 'الدخول بالرقم' : 'دخول بالبريد') + '</a>') +
+          (isSignup ? '' : '<a href="#/account" class="mcauth-alt" id="auMail">' + (useEmail ? 'الدخول بالرقم' : 'دخول بالبريد') + '</a>' +
+            '<a href="#/account/reset" class="mcauth-alt" id="mcForgot" data-mc-rp-link="1">نسيت كلمة السر؟</a>') +
         '</div>' +
         '<p class="mcauth-note">' + (isSignup ? 'ابدأ من هنا.' : 'كمّل من حيث ما وقفت.') + '</p>' +
       '</div>';

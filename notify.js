@@ -42,9 +42,17 @@
     return available;
   }
 
-  async function bell() {
+  var lastBellAt = 0, bellP = null;
+  async function bell(force) {
     var stats = document.getElementById('topstats');
     if (!stats || !token()) return;
+    /* the many boot timers used to fire a request each: one network call per 30s */
+    if (!force && bellP && Date.now() - lastBellAt < 30000) return bellP;
+    lastBellAt = Date.now();
+    bellP = bellNow(stats);
+    return bellP;
+  }
+  async function bellNow(stats) {
     var ok = await probe();
     if (!ok) return;
     var chip = stats.querySelector('[data-bell]');

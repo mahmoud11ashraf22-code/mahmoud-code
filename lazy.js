@@ -92,24 +92,37 @@
   setInterval(authToggle, 2500);
 
 
-  /* CodeMirror is deferred for first paint — re-render a lesson once it lands */
-  (function () {
-    var tries = 0, done = false;
-    function check() {
-      if (done) return;
-      if (!window.CodeMirror) return;
-      var isLesson = (location.hash || '').indexOf('#/lesson') === 0 || (location.hash || '').indexOf('#/playground') === 0;
-      if (isLesson && !document.querySelector('.CodeMirror') && tries < 3) {
-        tries++;
-        var a = document.getElementById('app');
-        if (a) { a.dataset.mcPage = ''; try { window.dispatchEvent(new Event('hashchange')); } catch (e) {} }
-        return;
-      }
-      done = true;
-    }
-    var t = setInterval(check, 400);
-    setTimeout(function () { clearInterval(t); }, 15000);
-  })();
+  /* CodeMirror loads only on the pages that need it, then mounts into the editor already on screen.
+     No route re-render: re-rendering #app once CM arrived is what caused the 0.6+ CLS on lesson pages. */
+  var CM_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/';
+  var CM_URLS = [CM_BASE + 'codemirror.min.css', CM_BASE + 'codemirror.min.js', CM_BASE + 'mode/xml/xml.min.js',
+    CM_BASE + 'mode/css/css.min.js', CM_BASE + 'mode/javascript/javascript.min.js', CM_BASE + 'mode/python/python.min.js',
+    CM_BASE + 'addon/edit/closebrackets.min.js', CM_BASE + 'addon/edit/matchbrackets.min.js'];
+  var cmP = null;
+  function addAsset(u) {
+    return new Promise(function (res) {
+      var el;
+      if (/\.css$/.test(u)) { el = document.createElement('link'); el.rel = 'stylesheet'; el.href = u; }
+      else { el = document.createElement('script'); el.src = u; el.async = false; }
+      el.onload = function () { res(); };
+      el.onerror = function () { res(); };
+      (el.tagName === 'LINK' ? document.head : document.body).appendChild(el);
+    });
+  }
+  function loadCM() {
+    if (window.CodeMirror) { try { window.__mcMountCM && window.__mcMountCM(); } catch (e) { } return Promise.resolve(); }
+    if (cmP) return cmP;
+    cmP = CM_URLS.reduce(function (chain, u) { return chain.then(function () { return addAsset(u); }); }, Promise.resolve())
+      .then(function () { try { window.__mcMountCM && window.__mcMountCM(); } catch (e) { } });
+    return cmP;
+  }
+  window.__mcLoadCM = loadCM;
+  function cmRoute() {
+    /* only the classic lesson editor uses CodeMirror: scenes pages and the playground do not */
+    if (document.getElementById('editor')) loadCM();
+  }
+  window.addEventListener('hashchange', cmRoute);
+  setTimeout(cmRoute, 300);
 
   window.__mcLazy = {
     needs: function (p) { return !!MAP[p] && state[p] !== 'done' && state[p] !== 'loading'; },
