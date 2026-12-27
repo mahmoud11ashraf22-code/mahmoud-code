@@ -1145,11 +1145,49 @@ function pgState() {
   return { active: 'f1', seq: 2, files: [{ id: 'f1', name: 'main', html: base.html, css: base.css, js: base.js }], versions: {} };
 }
 function pgSave(st) { try { localStorage.setItem('mcode.pg.files', JSON.stringify(st)); } catch (e) {} }
+const PG_API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+function pgToken() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+async function pgApi(p, o) {
+  o = o || {};
+  const r = await fetch(PG_API + p, { method: o.method || 'GET', headers: Object.assign({ 'content-type': 'application/json' }, pgToken() ? { authorization: 'Bearer ' + pgToken() } : {}), body: o.body ? JSON.stringify(o.body) : undefined });
+  const j = await r.json().catch(function () { return {}; });
+  if (!r.ok || j.ok === false) { const e = new Error((j.error && j.error.message) || ('HTTP ' + r.status)); e.code = j.error && j.error.code; throw e; }
+  return j;
+}
+let pgPushTimer = null;
+function pgPush(st) {
+  if (!pgToken()) return;
+  clearTimeout(pgPushTimer);
+  pgPushTimer = setTimeout(async function () {
+    try {
+      await pgApi('/me/playground/files', { method: 'PUT', body: { files: st.files.map(function (f) { return { name: f.name, html: f.html, css: f.css, js: f.js }; }) } });
+      const el = document.getElementById('pgSaved');
+      if (el) el.textContent = 'محفوظ على حسابك ✓ ' + pgTime(Date.now());
+    } catch (e) {
+      const el = document.getElementById('pgSaved');
+      if (el) el.textContent = 'محفوظ على الجهاز (السيرفر مش متاح)';
+    }
+  }, 1200);
+}
+async function pgPull(st) {
+  if (!pgToken()) return st;
+  try {
+    const j = await pgApi('/me/playground/files');
+    const files = (j.files || []).map(function (f, i) { return { id: 's' + (i + 1), name: f.name, html: f.html || '', css: f.css || '', js: f.js || '' }; });
+    if (!files.length) return st;
+    st.files = files;
+    st.active = files[0].id;
+    st.seq = files.length + 1;
+    pgSave(st);
+    return st;
+  } catch (e) { return st; }
+}
 function pgFile(st) { return st.files.filter((f) => f.id === st.active)[0] || st.files[0]; }
 function pgTime(t) { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
-function renderPlayground() {
-  const st = pgState();
+async function renderPlayground() {
+  let st = pgState();
+  st = await pgPull(st);
   const f = pgFile(st);
   $('#app').innerHTML = `
   <div class="sec-head" style="margin-top:8px"><div><h2>مساحة التجربة</h2><p>ملفات متعددة، حفظ تلقائي، وتاريخ نسخ — كله على جهازك.</p></div>
@@ -1198,6 +1236,7 @@ function renderPlayground() {
     cur.html = els.html.value; cur.css = els.css.value; cur.js = els.js.value;
     pgSave(st);
     mark('اتحفظ ' + pgTime(Date.now()));
+    pgPush(st);
   };
   ['html', 'css', 'js'].forEach((k) => els[k].addEventListener('input', () => {
     mark('بيتحفظ…');
@@ -1214,6 +1253,7 @@ function renderPlayground() {
     list.push({ t: Date.now(), html: cur.html, css: cur.css, js: cur.js });
     while (list.length > 15) list.shift();
     pgSave(st);
+    if (pgToken()) pgApi('/me/playground/files/' + encodeURIComponent(cur.name) + '/snapshots', { method: 'PUT', body: { html: cur.html, css: cur.css, js: cur.js } }).catch(function () {});
     if (!silent) { toast('اتحفظت نسخة ✓', 'ok'); paintHist(); }
   };
   const paintHist = () => {
