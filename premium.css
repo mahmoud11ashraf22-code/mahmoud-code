@@ -993,3 +993,30 @@ html[data-theme="light"] .tutor-text,html.theme-light .tutor-text{background:lin
   html:not([data-theme="dark"]) .stat-chip{color:#3f2a9e!important;background:rgba(91,63,214,.12)!important}
 }
 html[data-theme="light"] .stat-chip,html.theme-light .stat-chip{color:#3f2a9e!important;background:rgba(91,63,214,.12)!important}
+
+/* --------------------------------------------------------------------------
+   28. FINAL POLISH (pm3)
+   -------------------------------------------------------------------------- */
+
+/* Arabic headlines break more evenly */
+h1,h2,.lesson-title,.hero h1{text-wrap:balance}
+
+/* anchors land below the sticky header */
+[id]{scroll-margin-top:92px}
+
+/* section headers on a phone: title first, actions on their own row */
+@media (max-width:620px){
+  .sec-head{align-items:flex-start;gap:10px;margin-bottom:14px}
+  .sec-head > div:first-child{flex:1 1 100%;min-width:0}
+  .sec-head > div:last-child{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:6px}
+  .sec-head h2{line-height:1.4}
+  .stat{padding:14px 12px}
+  .stat b{font-size:22px}
+  .stat span{font-size:11.5px}
+}
+
+/* toasts clear the home indicator on notched phones */
+.toast-wrap{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+
+/* a touch more air between repeated rows inside cards */
+.card > div[style*="border-top:1px solid var(--line)"]{padding-top:10px}
