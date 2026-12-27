@@ -67,12 +67,12 @@
       '<div class="grid g3" style="margin-bottom:14px">' +
         '<div class="card" style="text-align:center"><div class="crumb">متقنة</div><h3 style="margin:6px 0 0">' + mastered + ' من ' + total + '</h3>' +
           '<div class="bar" style="margin-top:8px"><i style="width:' + pct + '%"></i></div>' +
-          (MY ? '<div class="crumb" style="margin-top:6px">مفتوحة دلوقتي: ' + open + '</div>' : '<div class="crumb" style="margin-top:6px">سجّل دخول عشان تشوف حالتك</div>') + '</div>' +
+          (token() ? '<div class="crumb" style="margin-top:6px">مفتوحة دلوقتي: ' + open + '</div>' : '<div class="crumb" style="margin-top:6px">سجّل دخول عشان تشوف حالتك</div>') + '</div>' +
         '<div class="card"><div class="crumb">الخطوة الجاية</div>' + (nextNode
           ? '<div style="font-size:14px;margin-top:8px">' + esc(nextNode.title) + '</div><div class="crumb">' + esc(nextNode.track_title || '') + '</div>' +
             '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-skill="' + esc(nextNode.id) + '" data-state="open">اختبر إتقاني</button>' +
             '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(nextNode.id) + '">الدرس</a></div>'
-          : (MY ? '<p style="color:var(--muted);margin:8px 0 0">' + esc((NEXT && NEXT.reason) || 'خلصت كل المتاح 🎉') + '</p>' : '<p style="color:var(--muted);margin:8px 0 0">سجّل دخول عشان نحدد خطوتك الجاية.</p>')) + '</div>' +
+          : (token() ? '<p style="color:var(--muted);margin:8px 0 0">' + esc((NEXT && NEXT.reason) || 'خلصت كل المتاح 🎉') + '</p>' : '<p style="color:var(--muted);margin:8px 0 0">سجّل دخول عشان نحدد خطوتك الجاية.</p>')) + '</div>' +
         '<div class="card"><div class="crumb">إزاي بتتقن</div><p style="color:var(--muted);font-size:13px;margin:8px 0 0">افتح الدرس، وبعدها «اختبر إتقاني» — ' + PASS + '% أو أكتر = المهارة متقنة والمهارة اللي بعدها بتفتح.</p></div>' +
       '</div>' +
       (T.tracks || []).map(function (tr) {
