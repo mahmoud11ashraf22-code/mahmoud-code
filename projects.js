@@ -45,6 +45,15 @@
     return '';
   }
 
+  var LAST = null;
+  function scoreHtml(r) {
+    var g = window.MCReview.grade(r.score);
+    return '<div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:32px;color:' + g.c + '">' + r.score + '</b><span class="crumb">/100 · ' + g.t + '</span></div>' +
+      (r.notes.length ? r.notes.map(function (n) {
+        return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="font-size:12.5px"><b style="color:#c9b8ff">' + n.catName + '</b>' + (n.line ? ' · سطر ' + n.line : '') + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(n.why) + '</div></div>';
+      }).join('') : '<p style="color:#4ade80;font-size:13px;margin:8px 0 0">مفيش ملاحظات — كود نضيف.</p>');
+  }
+
   async function render() {
     var app = document.getElementById('app');
     if (!app) return;
@@ -65,7 +74,7 @@
           '<textarea id="prCode" dir="ltr" spellcheck="false" style="width:100%;height:200px;margin-top:6px;background:#0a0a14;border:1px solid var(--line);border-radius:12px;padding:12px;color:#d8d3f5;font-family:var(--mono);font-size:12.5px;line-height:1.8"></textarea>' +
           '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="prPull">هات كود مساحة التجربة</button><button class="btn btn-primary btn-sm" id="prSend">راجع وسلّم</button></div>' +
           '<div id="prMsg" style="margin-top:8px;font-size:13px"></div></div>' +
-        '<div class="card"><div class="crumb">تقييم الجودة</div><div id="prScore" style="margin-top:8px;color:var(--muted);font-size:13px">لسه مفيش تقييم — دوس «راجع وسلّم».</div></div>' +
+        '<div class="card"><div class="crumb">تقييم الجودة</div><div id="prScore" style="margin-top:8px;' + (LAST ? '' : 'color:var(--muted);font-size:13px') + '">' + (LAST ? scoreHtml(LAST) : 'لسه مفيش تقييم — دوس «راجع وسلّم».') + '</div></div>' +
       '</div>' +
       '<div class="sec-head" style="margin-top:22px"><div><h3 style="margin:0">تسليماتي (' + list.length + ')</h3><p>محفوظة على جهازك لحد ما يبقى فيه endpoint للتسليم على السيرفر.</p></div></div>' +
       (list.length ? '<div class="grid g2">' + list.slice().reverse().map(function (p, i) {
@@ -92,11 +101,10 @@
       if (!body.trim()) { msg.style.color = '#f87171'; msg.textContent = 'الكود فاضي.'; return; }
       if (!window.MCReview) { msg.style.color = '#f87171'; msg.textContent = 'المراجع الآلي مش محمّل — حدّث الصفحة.'; return; }
       var r = window.MCReview.review(body);
-      var g = window.MCReview.grade(r.score);
-      box.innerHTML = '<div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:32px;color:' + g.c + '">' + r.score + '</b><span class="crumb">/100 · ' + g.t + '</span></div>' +
-        (r.notes.length ? r.notes.map(function (n) {
-          return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="font-size:12.5px"><b style="color:#c9b8ff">' + n.catName + '</b>' + (n.line ? ' · سطر ' + n.line : '') + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(n.why) + '</div></div>';
-        }).join('') : '<p style="color:#4ade80;font-size:13px;margin:8px 0 0">مفيش ملاحظات — كود نضيف.</p>');
+      LAST = r;
+      box.style.color = '';
+      box.style.fontSize = '';
+      box.innerHTML = scoreHtml(r);
       if (r.score < MIN) {
         msg.style.color = '#fbbf24';
         msg.textContent = 'الدرجة ' + r.score + ' أقل من ' + MIN + ' — صلّح الملاحظات اللي على الشمال وبعدها سلّم.';
