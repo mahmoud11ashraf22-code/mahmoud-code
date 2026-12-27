@@ -1,7 +1,7 @@
 /* MAHMOUD CODE — module 10: community (groups, study rooms, follows) */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
-  var pollTimer = null;
+  var pollTimers = [];
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function user() { try { return JSON.parse(localStorage.getItem('mcode.user') || 'null'); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -21,7 +21,7 @@
     }
     return j;
   }
-  function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+  function stopPoll() { pollTimers.forEach(function (t) { clearInterval(t); }); pollTimers = []; }
   function when(s) { return s ? String(s).slice(0, 16).replace('T', ' ') : ''; }
 
   /* ---------------- groups list ---------------- */
@@ -206,7 +206,7 @@
       if (room.status === 'closed') stopPoll();
     }
     await pull();
-    pollTimer = setInterval(pull, 3000);
+    pollTimers.push(setInterval(pull, 3000));
   }
 
   /* ---------------- follows ---------------- */
