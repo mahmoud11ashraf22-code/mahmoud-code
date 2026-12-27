@@ -125,6 +125,8 @@
     if (app.querySelector('#tutorBox')) return;
     const conf = TUTOR[id] || autoConf(id);
     if (!conf || !conf.scenes || !conf.scenes.length) return;
+    /* no narration text left in the bundle (stripped content): the scenes player owns this lesson */
+    if (!conf.scenes.some(function (s) { return String((s && s.text) || '').trim().length > 12; })) return;
     const audio0 = document.getElementById('auEl');
     const audioSrc = (window.LESSON_AUDIO || {})[id];
     if (!audio0 && !audioSrc) return;

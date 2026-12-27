@@ -396,22 +396,26 @@
     if (!info) {
       try {
         var r = await fetch(API + '/lessons/' + encodeURIComponent(id), { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
-        if (r.status === 403) {
+        if (r.status === 402 || r.status === 403) {
           var j = await r.json().catch(function () { return {}; });
-          var er = (j && j.error) || {};
+          var er = (j && j.error) || j || {};
           var t = ((tracks && tracks.tracks) || []).filter(function (x) { return x.id === er.track_id; })[0];
           info = {
             locked: true,
             track: er.track_id || '',
             trackTitle: t ? title(t) : '',
-            price: t ? t.price_egp : 0,
+            price: er.price_egp || (t ? t.price_egp : 0),
             preview: er.preview_lesson_id || (t && t.preview_lesson_id) || ''
           };
         } else { info = { locked: false }; }
       } catch (e) { return; }
       lockCache[id] = info;
     }
-    if (!info.locked) return;
+    if (!info.locked) {
+      try { document.body.classList.remove('mc-locked-lesson'); } catch (e) { }
+      try { if (window.__mcLockObs) { window.__mcLockObs.disconnect(); window.__mcLockObs = null; } } catch (e) { }
+      return;
+    }
     if (lessonId() !== id) return;
     lockScreen(info);
     /* the app router and lazy lesson chunks repaint #app; keep the lock on top */

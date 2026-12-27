@@ -31,11 +31,14 @@
 
   function scene() { return (st.data.scenes || [])[st.i] || {}; }
 
+  function lineText(n) { return String((n && (n.t != null ? n.t : (n.text != null ? n.text : n.line))) || ''); }
   function narrationHtml(s, shown) {
     var lines = s.narration || [];
+    if (!lines.length) return '<p class="crumb" style="margin:0">المشهد ده من غير شرح نصي.</p>';
+    var reveal = shown > 0;                  /* 0 = show the whole scene, >0 = progressive reveal while playing */
     return lines.map(function (n, k) {
-      var on = k < shown;
-      return '<p class="sc-line" style="margin:0 0 8px;opacity:' + (on ? 1 : 0) + ';transition:opacity .25s;font-size:15px;line-height:1.85">' + esc(n.line || '') + '</p>';
+      var on = !reveal || k < shown;
+      return '<p class="sc-line" style="margin:0 0 8px;opacity:' + (on ? 1 : 0) + ';transition:opacity .25s;font-size:15px;line-height:1.85">' + esc(lineText(n)) + '</p>';
     }).join('');
   }
 
@@ -111,6 +114,7 @@
 
   function start() {
     st.playing = true;
+    st.shown = 1;
     var audio = document.getElementById('scAudio');
     if (audio) { try { audio.play(); } catch (e) {} }
     step();
@@ -123,7 +127,8 @@
     var line = lines[st.shown] || {};
     st.shown++;
     draw();
-    st.timer = setTimeout(step, Math.max(1400, Number(line.t || 0) * 1000 || 2200));
+    var chars = lineText(line).length;
+    st.timer = setTimeout(step, Math.max(1500, Math.min(9000, chars * 55)));
   }
   function stop() { st.playing = false; clearTimeout(st.timer); var audio = document.getElementById('scAudio'); if (audio) { try { audio.pause(); } catch (e) {} } }
 
