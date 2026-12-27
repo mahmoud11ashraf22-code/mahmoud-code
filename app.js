@@ -1,4 +1,30 @@
 /* MAHMOUD CODE — app engine */
+/* QA hooks: in-page error + failed-request log (no network, no storage) */
+window.__mcErrs = window.__mcErrs || [];
+window.__mcFails = window.__mcFails || [];
+window.addEventListener('error', function (e) {
+  try { window.__mcErrs.push('ERR ' + (e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); } catch (x) {}
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason;
+  try { window.__mcErrs.push('REJ ' + ((r && (r.message || r.code)) || String(r))); } catch (x) {}
+});
+(function () {
+  if (window.__mcFetchWrapped) return;
+  window.__mcFetchWrapped = 1;
+  var f = window.fetch;
+  window.fetch = function (u, o) {
+    var url = typeof u === 'string' ? u : (u && u.url) || '';
+    var short = url.replace('https://mahmoud-code-api.mahmoud11ashraf2.workers.dev', '');
+    return f.apply(this, arguments).then(function (r) {
+      if (r && r.status >= 400) window.__mcFails.push(r.status + ' ' + short);
+      return r;
+    }, function (e) {
+      window.__mcFails.push('NET ' + short);
+      throw e;
+    });
+  };
+})();
 window.CURRICULUM = window.CURRICULUM || [];
 window.EXAM = window.EXAM || null;
 
