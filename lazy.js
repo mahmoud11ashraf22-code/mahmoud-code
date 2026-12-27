@@ -1,6 +1,6 @@
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
-  var V = '?v=mc17a4';
+  var V = '?v=mc17a5';
   var MAP = {
     codereview: ['reviewer.js'],
     card: ['extras2.js'], 'vs-ai': ['extras2.js'],
@@ -8,7 +8,7 @@
     smart: ['phase3.js'], 'track-quiz': ['phase3.js'],
     center: ['control.js'],
     skills: ['skills.js'],
-    pricing: ['pay.js', 'wallet.js'], pay: ['pay.js'], 'admin-pay': ['pay.js'],
+    pricing: ['pay.js', 'wallet.js'], pay: ['pay.js'], 'admin-pay': ['admin-pay.js'],
     projects: ['reviewer.js', 'projects.js'],
     achievements: ['phase4.js'],
     profile: ['identity.js'], u: ['identity.js'],
