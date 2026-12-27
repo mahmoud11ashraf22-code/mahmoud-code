@@ -6,9 +6,9 @@ window.CURRICULUM.push({
       id: 'cpp-01', title: 'أول برنامج C++', minutes: 7, mode: 'cpp',
       goal: 'تعرف هيكل أي برنامج C++ وتكتب أول واحد.',
       blocks: [],
-      task: 'اكتب برنامج كامل يطبع <b>أهلاً يا محمود</b> باستخدام <code>std::cout</code>، وجوّه <code>main</code>، وبيرجع 0.',
+      task: 'اكتب برنامج كامل يطبع <b>Hello Mahmoud</b> باستخدام <code>std::cout</code>، وجوّه <code>main</code>، وبيرجع 0.',
       starter: '// اكتب البرنامج كامل\n',
-      solution: '#include <iostream>\n\nint main() {\n    std::cout << "أهلاً يا محمود" << std::endl;\n    return 0;\n}',
+      solution: '#include <iostream>\n\nint main() {\n    std::cout << "Hello Mahmoud" << std::endl;\n    return 0;\n}',
       hints: ['ابدأ بـ #include <iostream>', 'الدالة int main() { } وبعدين cout.'],
       checks: [
         { label: 'جبت مكتبة الإدخال والإخراج', must: ['#include\\s*<iostream>'] },
@@ -35,13 +35,13 @@ window.CURRICULUM.push({
       id: 'cpp-03', title: 'الشروط والحلقات', minutes: 9, mode: 'cpp',
       goal: 'تتحكم في مسار البرنامج وتلف على القيم.',
       blocks: [],
-      task: 'اكتب حلقة <code>for</code> تطبع الأرقام من 1 لـ 5، وجوّه الحلقة شرط <code>if</code> يطبع «زوجي» لما الرقم يقبل القسمة على 2.',
+      task: 'اكتب حلقة <code>for</code> تطبع الأرقام من 1 لـ 5، وجوّه الحلقة شرط <code>if</code> يطبع «even» لما الرقم يقبل القسمة على 2.',
       starter: '#include <iostream>\n\nint main() {\n    // الحلقة\n    return 0;\n}',
-      solution: '#include <iostream>\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        std::cout << i;\n        if (i % 2 == 0) {\n            std::cout << " زوجي";\n        }\n        std::cout << std::endl;\n    }\n    return 0;\n}',
+      solution: '#include <iostream>\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        std::cout << i;\n        if (i % 2 == 0) {\n            std::cout << " even";\n        }\n        std::cout << std::endl;\n    }\n    return 0;\n}',
       hints: ['for (int i = 1; i <= 5; i++)', 'if (i % 2 == 0)'],
       checks: [
         { label: 'في حلقة for من 1 لـ 5', must: ['for\\s*\\(\\s*int\\s+i\\s*=\\s*1\\s*;\\s*i\\s*<=\\s*5'] },
-        { label: 'في شرط للزوجي', must: ['i\\s*%\\s*2\\s*==\\s*0'] },
+        { label: 'في شرط للeven', must: ['i\\s*%\\s*2\\s*==\\s*0'] },
         { label: 'الطباعة جوه الحلقة', must: ['std::cout'] }
       ]
     },
@@ -160,7 +160,7 @@ window.CURRICULUM.push({
       hints: ['قارن classify(xs[i], threshold) بـ ys[i]', 'اقسم عدد الصح على len(xs)'],
       checks: [
         { label: 'الدقة 1.0 لما العتبة مثالية', expr: 'accuracy([30,45,60,75], [0,0,1,1], 52.5)', expect: 1 },
-        { label: 'الدقة 0.5 لما العتبة غلط', expr: 'accuracy([30,45,60,75], [0,0,1,1], 10)', expect: 0.5 },
+        { label: 'الدقة 0.5 لما العتبة wrong', expr: 'accuracy([30,45,60,75], [0,0,1,1], 10)', expect: 0.5 },
         { label: 'طبعت الناتج', stdout: '1.0', mode: 'contains' }
       ]
     },
@@ -174,7 +174,7 @@ window.CURRICULUM.push({
       hints: ['tp = توقع 1 والحقيقة 1', 'fp = توقع 1 والحقيقة 0'],
       checks: [
         { label: 'الدقة 2/3 في الحالة دي', expr: 'round(precision([1,1,0,1], [1,0,0,1]), 2)', expect: 0.67 },
-        { label: 'مفيش توقعات = صفر مش خطأ', expr: 'precision([0,0], [1,0])', expect: 0 },
+        { label: 'nothing توقعات = صفر مش خطأ', expr: 'precision([0,0], [1,0])', expect: 0 },
         { label: 'كل التوقعات صح = 1.0', expr: 'precision([1,1], [1,1])', expect: 1 }
       ]
     }
@@ -282,7 +282,7 @@ window.CURRICULUM.push({
       id: 'ds-01', title: 'تنظيف البيانات', minutes: 8, mode: 'python',
       goal: 'تشيل القيم الناقصة والغلط قبل أي تحليل.',
       blocks: [],
-      task: 'اكتب <code>clean(values)</code> بترجع الأرقام الصحيحة الموجبة بس (تشيل None والنصوص والسالب).',
+      task: 'اكتب <code>clean(values)</code> بترجع الأرقام الcorrectة الموجبة بس (تشيل None والنصوص والسالب).',
       starter: 'def clean(values):\n    # اكتب التنظيف\n    pass\n',
       solution: 'def clean(values):\n    out = []\n    for v in values:\n        if isinstance(v, bool):\n            continue\n        if not isinstance(v, (int, float)):\n            continue\n        if v < 0:\n            continue\n        out.append(v)\n    return out\n\nprint(clean([120, None, 300, "", 150, -1]))',
       hints: ['isinstance(v, (int, float))', 'شيل السالب بـ if v < 0: continue'],
@@ -296,13 +296,13 @@ window.CURRICULUM.push({
       id: 'ds-02', title: 'المتوسط والوسيط', minutes: 9, mode: 'python',
       goal: 'تلخّص مجموعة أرقام برقم واحد صح.',
       blocks: [],
-      task: 'اكتب <code>median(values)</code> بترجع الوسيط صح للعدد الفردي والزوجي.',
+      task: 'اكتب <code>median(values)</code> بترجع الوسيط صح للعدد الفردي والeven.',
       starter: 'def median(values):\n    # اكتب الحساب\n    pass\n',
       solution: 'def median(values):\n    s = sorted(values)\n    n = len(s)\n    mid = n // 2\n    if n % 2 == 1:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2\n\nprint(median([5000, 6000, 7000, 8000, 500000]))\nprint(median([1, 2, 3, 4]))',
       hints: ['sorted(values) الأول', 'لو n % 2 == 0 خد متوسط الرقمين'],
       checks: [
         { label: 'عدد فردي', expr: 'median([3, 1, 2])', expect: 2 },
-        { label: 'عدد زوجي', expr: 'median([1, 2, 3, 4])', expect: 2.5 },
+        { label: 'عدد even', expr: 'median([1, 2, 3, 4])', expect: 2.5 },
         { label: 'مش بيتأثر بالشاذ', expr: 'median([5000, 6000, 7000, 8000, 500000])', expect: 7000 }
       ]
     },
@@ -330,8 +330,8 @@ window.CURRICULUM.push({
       hints: ['math.sqrt(var)', 'abs(v - m) > k * sd'],
       checks: [
         { label: 'لقى القيمة الشاذة', expr: 'outliers([10,11,12,13,14,200])', expect: [200] },
-        { label: 'بيانات منتظمة = مفيش شواذ', expr: 'outliers([10,10,10,10])', expect: [] },
-        { label: 'k أكبر = شواذ أقل', expr: 'len(outliers([10,11,12,13,14,200], 5))', expect: 0 }
+        { label: 'بيانات منتظمة = nothing شواذ', expr: 'outliers([10,10,10,10])', expect: [] },
+        { label: 'k higher = شواذ أقل', expr: 'len(outliers([10,11,12,13,14,200], 5))', expect: 0 }
       ]
     },
     {
@@ -340,11 +340,11 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اكتب <code>totals(rows)</code> بترجع قاموس: كل مدينة ومجموع مبيعاتها.',
       starter: 'def totals(rows):\n    # اكتب الحساب\n    pass\n',
-      solution: 'def totals(rows):\n    out = {}\n    for city, amount in rows:\n        out[city] = out.get(city, 0) + amount\n    return out\n\nprint(totals([("القاهرة", 300), ("أسيوط", 120), ("القاهرة", 200)]))',
+      solution: 'def totals(rows):\n    out = {}\n    for city, amount in rows:\n        out[city] = out.get(city, 0) + amount\n    return out\n\nprint(totals([("Cairo", 300), ("Assiut", 120), ("Cairo", 200)]))',
       hints: ['out.get(city, 0) + amount'],
       checks: [
-        { label: 'جمع القاهرة صح', expr: 'totals([("القاهرة",300),("أسيوط",120),("القاهرة",200)])["القاهرة"]', expect: 500 },
-        { label: 'جمع أسيوط صح', expr: 'totals([("القاهرة",300),("أسيوط",120),("القاهرة",200)])["أسيوط"]', expect: 120 },
+        { label: 'جمع Cairo صح', expr: 'totals([("Cairo",300),("Assiut",120),("Cairo",200)])["Cairo"]', expect: 500 },
+        { label: 'جمع Assiut صح', expr: 'totals([("Cairo",300),("Assiut",120),("Cairo",200)])["Assiut"]', expect: 120 },
         { label: 'قائمة فاضية = قاموس فاضي', expr: 'totals([])', expect: {} }
       ]
     },
@@ -359,7 +359,7 @@ window.CURRICULUM.push({
       checks: [
         { label: 'علاقة طردية تامة = 1', expr: 'round(corr([1,2,3,4],[2,4,6,8]), 2)', expect: 1 },
         { label: 'علاقة عكسية = -1', expr: 'round(corr([1,2,3,4],[8,6,4,2]), 2)', expect: -1 },
-        { label: 'علاقة ضعيفة', expr: 'round(corr([1,2,3,4],[1,3,2,4]), 2)', expect: 0.8 }
+        { label: 'علاقة Weakة', expr: 'round(corr([1,2,3,4],[1,3,2,4]), 2)', expect: 0.8 }
       ]
     }
   ]
