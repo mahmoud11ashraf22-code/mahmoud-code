@@ -311,7 +311,7 @@
   }
 
   /* ---------------- mounting ---------------- */
-  function tick() {
+  function tick() { if (cur && !document.getElementById('mcExForm')) cur = null;
     if (cur) return;
     paintList();
   }
