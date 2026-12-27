@@ -133,11 +133,12 @@
 
   function hookPricing() {
     var grid = document.querySelector('#priceGrid');
-    if (grid && !grid.querySelector('[data-buy]')) {
+    if (grid && !grid.querySelector('[data-buy="track:"],[data-buy]')) {
       Array.prototype.forEach.call(grid.querySelectorAll('.price-card'), function (card) {
         var a = card.querySelector('a[href^="#/pay/"]');
         if (!a) return;
         var id = a.getAttribute('href').slice(6);
+        if (card.querySelector('[data-buy]')) return;
         var b = document.createElement('button');
         b.className = 'btn btn-primary btn-sm'; b.textContent = 'اشتري من الرصيد'; b.dataset.buy = 'track:' + id;
         a.className = 'btn btn-ghost btn-sm';
@@ -146,7 +147,7 @@
       });
     }
     var sec = document.querySelector('#priceSections') || document.getElementById('app');
-    if (sec && !sec.querySelector('[data-buy]')) {
+    if (sec && !sec.querySelector('[data-buy="bundle:all"]')) {
       var ba = sec.querySelector('a[href="#/pay/bundle"]');
       if (ba) {
         var bb = document.createElement('button');
