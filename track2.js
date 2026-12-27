@@ -51,7 +51,8 @@
     var api = (apiTracks || []).filter(function (x) { return x.id === id; })[0] || {};
     var lessons = t.lessons || [];
     var done = lessons.filter(function (l) { return stateOf(l.id)[0] === 'مكتمل'; }).length;
-    var pct = lessons.length ? Math.round(done * 100 / lessons.length) : 0;
+    var total = Number(api.lessons) > 0 ? Number(api.lessons) : lessons.length;
+    var pct = total ? Math.round(done * 100 / total) : 0;
     var owned = !!api.owned || staff();
     var price = Number(api.price_egp || 0);
     var size = 5;
@@ -60,7 +61,7 @@
 
     a.innerHTML = '<section class="sec" style="padding-top:10px" id="mcTrack">' +
       '<div class="sec-head"><div><h1 style="margin:0;font-size:clamp(20px,5vw,28px)">' + esc(t.title || id) + '</h1>' +
-      '<p class="crumb" style="margin:6px 0 0">' + lessons.length + ' درس · ' + done + ' مكتمل · ' + pct + '%</p></div>' +
+      '<p class="crumb" style="margin:6px 0 0">' + total + ' درس · ' + done + ' مكتمل · ' + pct + '%</p></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
       '<a class="btn btn-ghost btn-sm" href="#/courses">الكورسات</a>' +
       (owned ? '' : '<a class="btn btn-primary btn-sm" href="#/courses/pay/' + esc(id) + '">اشترك — ' + money(price) + ' جنيه</a>') +

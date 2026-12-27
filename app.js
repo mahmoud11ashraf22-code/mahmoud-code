@@ -52,6 +52,31 @@ function doneCount(t) { return t.lessons.filter((l) => S.done[l.id]).length; }
 function totalDone() { return ALL().filter((l) => S.done[l.id]).length; }
 function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
 
+/* عدد الدروس: مصدر واحد للحقيقة هو /v1/tracks. الملفات المحلية بتحمل نسخة ناقصة،
+   فبنعرض الرقم اللي جاي من السيرفر وأي حاجة مش موجودة على السيرفر بترجع للمحلي. */
+const SRV_LESSONS = {};
+function lessonTotal(t) {
+  if (!t) return 0;
+  const s = SRV_LESSONS[t.id];
+  if (s && s > 0) return s;
+  return (t.lessons || []).length;
+}
+async function loadTrackCounts() {
+  try {
+    const r = await Promise.race([
+      fetch('https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1/tracks', { headers: { accept: 'application/json' } }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('tracks timeout')), 2500))
+    ]);
+    if (!r.ok) return false;
+    const j = await r.json();
+    const list = Array.isArray(j) ? j : (j.tracks || []);
+    let n = 0;
+    list.forEach((x) => { if (x && x.id && Number(x.lessons) > 0) { SRV_LESSONS[x.id] = Number(x.lessons); n++; } });
+    window.SRV_LESSONS = SRV_LESSONS;
+    return n > 0;
+  } catch (e) { return false; }
+}
+
 const LEVELS = [
   { n: 1, name: 'مبتدئ', xp: 0 }, { n: 2, name: 'متعلّم', xp: 120 }, { n: 3, name: 'مبتدئ+', xp: 300 },
   { n: 4, name: 'متوسط', xp: 600 }, { n: 5, name: 'متقدم', xp: 1000 }, { n: 6, name: 'محترف', xp: 1600 },
@@ -215,7 +240,7 @@ function renderHome() {
       <a class="btn btn-ghost btn-sm" href="#/roadmap">المسار الكامل</a></div>
     <div class="grid g3">
       ${CURRICULUM.map((t) => {
-        const d = doneCount(t), p = pct(d, t.lessons.length);
+        const tot = lessonTotal(t), d = doneCount(t), p = pct(d, tot);
         return `<a class="track" href="#/track/${t.id}">
           <div class="track-top">
             <div class="track-ico" style="background:linear-gradient(135deg,${t.color},var(--violet))">${t.ico}</div>
@@ -223,7 +248,7 @@ function renderHome() {
           </div>
           <p class="desc">${esc(t.desc)}</p>
           <div class="bar"><i style="width:${p}%"></i></div>
-          <div class="track-foot"><span>${d} / ${t.lessons.length} درس</span><span>${p}%</span></div>
+          <div class="track-foot"><span>${d} / ${tot} درس</span><span>${p}%</span></div>
         </a>`;
       }).join('')}
     </div>
@@ -285,12 +310,12 @@ function renderRoadmap() {
   const html = `
   <div class="sec-head" style="margin-top:8px">
     <div><h2>المسارات — <span id="mcTrackCount">${(window.TRACK_CATALOG || CURRICULUM || []).length || 21}</span> مسار</h2><p>من الصفر للاحتراف. كل مسار فيه دروس بتفتح بالترتيب، وكل مسار مبني على اللي قبله.</p></div>
-    <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${CORE().length} درس مكتمل</span>
+    <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${CURRICULUM.filter((t) => !t.hidden).reduce((a, t) => a + lessonTotal(t), 0)} درس مكتمل</span>
   </div>
   <div class="path">
     ${cat.map((c) => {
       const t = trackOf(c.id);
-      const d = t ? doneCount(t) : 0, total = t ? t.lessons.length : 0;
+      const d = t ? doneCount(t) : 0, total = t ? lessonTotal(t) : 0;
       const full = t && d === total && total > 0;
       return `<div class="path-item ${full ? 'done' : ''}" style="${t ? 'cursor:pointer' : 'opacity:.6'}" ${t ? `onclick="location.hash='#/track/${c.id}'"` : ''}>
         <div class="path-num">${full ? '✓' : String(c.n || '').padStart(2, '0')}</div>
@@ -329,7 +354,7 @@ function renderTrack(id) {
       <h2>${esc(t.title)} — ${esc(t.subtitle)}</h2>
       <p>${esc(t.desc)}</p>
     </div>
-    <div style="text-align:center"><div style="font-size:26px;font-weight:900">${pct(d, t.lessons.length)}%</div><div class="crumb">${d}/${t.lessons.length}</div></div>
+    <div style="text-align:center"><div style="font-size:26px;font-weight:900">${pct(d, lessonTotal(t))}%</div><div class="crumb">${d}/${lessonTotal(t)}</div></div>
   </div>
   <div class="grid g2">
     ${t.lessons.map((l, i) => {
@@ -1119,6 +1144,7 @@ function renderCertificate() {
 /* ---------- init ---------- */
 async function init() {
   paintStats();
+  await loadTrackCounts();
   if (Data.online()) { try { await Data.me(); paintStats(); } catch (e) { } }
   try {
     if (localStorage.getItem('mcode.expired')) { localStorage.removeItem('mcode.expired'); toast('جلستك انتهت — سجّل دخول تاني', 'err'); }
