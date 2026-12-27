@@ -268,12 +268,12 @@
     var a = app();
     if (!a) return;
     try { document.body.classList.add('mc-locked-lesson'); } catch (e) {}
-    var price = info.price ? money(info.price) + ' جنيه' : '';
+    var price = info.price ? money(info.price) + ' جنيه' : '';    var wallet = ((tracks && tracks.wallet) || {}).number || '';
     a.innerHTML = '<section class="sec" style="padding-top:36px" id="mcLockScreen">' +
       '<div class="card" style="max-width:640px;margin:0 auto;text-align:center;border:1px solid rgba(124,92,255,.45)">' +
       '<div style="font-size:38px">🔒</div>' +
       '<h2 style="margin:8px 0">الدرس ده جوه ' + esc(info.trackTitle || 'مسار مدفوع') + '</h2>' +
-      '<p style="color:var(--muted)">أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.</p>' +
+      '<p style="color:var(--muted)">' + esc(info.msg || ('أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.')) + '</p>' + (wallet ? '<div class="crumb" style="margin-top:10px">التحويل: فودافون كاش على <b style="font-family:var(--mono);direction:ltr">' + esc(wallet) + '</b></div>' : '') +
       '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
       (info.track ? '<a class="btn btn-primary" href="#/courses/pay/' + esc(info.track) + '">اشترك في المسار</a>' : '') +
       '<a class="btn btn-ghost" href="#/courses/pay/bundle">الباقة الشاملة</a>' +
@@ -288,7 +288,7 @@
     if (!info) {
       try {
         var r = await fetch(API + '/lessons/' + encodeURIComponent(id), { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
-        if (r.status === 403) {
+        if (r.status === 402 || r.status === 403) {
           var j = await r.json().catch(function () { return {}; });
           var er = (j && j.error) || {};
           var t = ((tracks && tracks.tracks) || []).filter(function (x) { return x.id === er.track_id; })[0];
@@ -296,8 +296,8 @@
             locked: true,
             track: er.track_id || '',
             trackTitle: t ? title(t) : '',
-            price: t ? t.price_egp : 0,
-            preview: er.preview_lesson_id || (t && t.preview_lesson_id) || ''
+            price: Number(er.price_egp || (t ? t.price_egp : 0)) || 0,
+            preview: er.preview_lesson_id || (t && t.preview_lesson_id) || '', msg: er.message || ''
           };
         } else { info = { locked: false }; }
       } catch (e) { return; }
