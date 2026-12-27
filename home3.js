@@ -18,7 +18,8 @@
       '#mcHome2 .h2-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:8px}' +
       '#mcHome2 .h2-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7c5cff,#22e1ff)}' +
       '#mcHome2 details{margin-top:10px}#mcHome2 summary{cursor:pointer;color:#c9b8ff;font-weight:700}' +
-      'body.mc-home2 .chip .ico{display:none!important}';
+      '.chip .ico{display:none!important}' +
+      '#mainnav a[data-nav="home"]{display:none!important}';
     document.head.appendChild(st);
   })();
 
@@ -119,6 +120,14 @@
   }
 
   async function render() {
+    if (isHome()) {
+      try {
+        var u = null; try { u = JSON.parse(localStorage.getItem('mcode.user') || 'null'); } catch (e) {}
+        var staff = u && (u.role === 'admin' || u.role === 'teacher');
+        location.replace(staff ? '#/admin' : '#/courses');
+        return;
+      } catch (e) {}
+    }
     if (!isHome()) { try { document.body.classList.remove('mc-home2'); } catch (e) {} return; }
     draw();
     await load();
@@ -133,4 +142,3 @@
   window.addEventListener('hashchange', function () { setTimeout(render, 250); setTimeout(render, 1100); });
   setTimeout(render, 800);
 })();
-
