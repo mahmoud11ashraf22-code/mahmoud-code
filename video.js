@@ -37,7 +37,7 @@
   }
   function splitLong(t, max) {
     const out = [];
-    String(t).replace(/([.!؟:])\s+/g, '$1\u0001').split('\u0001').forEach(function (part) {
+    String(t).replace(/([.!؟])\s+/g, '$1\u0001').split('\u0001').forEach(function (part) {
       const words = part.trim().split(/\s+/).filter(Boolean);
       if (words.length <= max) { if (words.length) out.push(words.join(' ')); return; }
       for (let i = 0; i < words.length; i += max) out.push(words.slice(i, i + max).join(' '));
