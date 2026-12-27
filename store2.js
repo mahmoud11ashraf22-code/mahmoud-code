@@ -202,10 +202,10 @@
       '<input id="cTx" placeholder="Transaction ID" dir="ltr" maxlength="64"></label>' +
       '<button class="btn btn-primary" id="cSend" style="width:100%;justify-content:center"' + (staff() ? ' disabled' : '') + '>حوّلت — ابعت الطلب</button>' +
       (staff() ? '<div class="crumb" style="margin-top:8px;color:#fbbf24">وضع المعاينة: الزرار متوقف، مفيش طلب هيتسجل من حسابك.</div>' : '') +
-      '<div id="cOut" style="margin-top:12px;font-size:13.5px"></div>' +
+      '<div class="crumb" style="margin-top:10px">الدفع مرة واحدة، والمسار مفتوح على طول.</div>' +      '<div id="cOut" style="margin-top:12px;font-size:13.5px"></div>' +
       '</div></div>' +
       '<div class="card" style="margin-top:14px"><div class="crumb">بعد الإرسال</div>' +
-      '<p style="color:var(--muted);font-size:13.5px;margin:0">الطلب بيروح للإدارة، وحالته تفضل «مستني المراجعة». أول ما يتأكد، المسار بيتفتح على حسابك — تقدر تتابع الحالة من «طلباتي».</p></div>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:0">الطلب بيروح للإدارة، وحالته تفضل «مستني المراجعة». بنأكد الطلب خلال ١٢ ساعة كأقصى مدة، وأول ما يتأكد المسار بيتفتح على حسابك — تقدر تتابع الحالة من «طلباتي».</p>' +      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">' +      '<span class="crumb">محتاج مساعدة؟ واتساب <b dir="ltr" style="font-family:var(--mono)">01558288143</b></span>' +      '<a class="btn btn-ghost btn-sm" href="https://wa.me/201558288143" target="_blank" rel="noopener">كلّمنا على واتساب</a></div></div>' +
       '</section>';
 
     var copyBtn = a.querySelector('#cCopy');
@@ -232,7 +232,7 @@
         out.innerHTML = '<div class="card" style="border:1px solid rgba(74,222,128,.4);color:#4ade80;margin-top:6px">تم إرسال الطلب ✓ رقم الطلب <b dir="ltr">' + esc(o.id || '') + '</b> — ' + money(o.price_egp || price) + ' جنيه' +
           (o.discount_percent ? ' <span style="color:#a78bfa">(بعد خصم ' + o.discount_percent + '% من ' + money(o.list_price_egp) + ')</span>' : '') +
           ' · ' + pill(o.status || 'pending') + '</div>' +
-          '<a class="btn btn-ghost btn-sm" href="#/courses/orders" style="margin-top:8px">شوف طلباتي</a>';
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +          '<a class="btn btn-ghost btn-sm" href="#/courses/orders">شوف طلباتي</a>' +          '<a class="btn btn-ghost btn-sm" href="https://wa.me/201558288143?text=' + encodeURIComponent('تحويل اشتراك — رقم الطلب ' + (o.id || '') + ' — ' + name + ' — ' + money(o.price_egp || price) + ' جنيه') + '" target="_blank" rel="noopener">ابعت صورة التحويل</a></div>';
         tracks = null;
       } catch (e) {
         var msg = e.message || 'مش قادر أبعت الطلب.';
@@ -257,7 +257,7 @@
     if (!a) return;
     if (!orders) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب طلباتك…</div></section>'; return; }
     var rows = orders.map(function (p) {
-      var rawItems = p.items && p.items.length ? p.items : (p.product_id ? [p.product_id] : []);
+      var rawItems = p.items && p.items.length ? p.items : (p.product_id ? [p.product_id] : []);      var firstId = String(rawItems[0] || '').replace(/^track:/, '');      var retarget = (firstId === 'bundle' || firstId === 'bundle:all') ? 'bundle' : firstId;
       var items = rawItems.map(function (i) {
         var id = String(i).replace(/^track:/, '');
         return (id === 'bundle' || id === 'bundle:all') ? 'الباقة الشاملة' : window.mcTrackTitle(id, p.title || id);
@@ -267,7 +267,7 @@
         '<div style="flex:1;min-width:170px"><div style="font-weight:700">' + esc(items || '—') + '</div>' +
         '<div class="crumb">' + money(p.price_egp || p.amount) + ' جنيه' + (p.discount_percent ? ' (خصم ' + p.discount_percent + '%)' : '') + ' · ' + (p.created_at ? new Date(p.created_at).toLocaleString('ar-EG') : '') + (p.sender_phone || p.from_wallet ? ' · من ' + esc(p.sender_phone || p.from_wallet) : '') + '</div>' +
         ((p.reference || p.tx_ref) ? '<div class="crumb">رقم العملية: <span dir="ltr">' + esc(p.reference || p.tx_ref) + '</span></div>' : '') +
-        (p.reject_reason ? '<div style="color:#f87171;font-size:13px;margin-top:4px">سبب الرفض: ' + esc(p.reject_reason) + '</div>' : '') +
+        (p.reject_reason ? '<div style="color:#f87171;font-size:13px;margin-top:4px">سبب الرفض: ' + esc(p.reject_reason) + '</div>' : '') +        (p.status === 'rejected' ? '<div style="margin-top:6px"><a class="btn btn-ghost btn-sm" href="#/courses/pay/' + esc(retarget) + '">إعادة الإرسال</a></div>' : '') +
         '</div>' + pill(p.status) + '</div></div>';
     }).join('');
     a.innerHTML = '<section class="sec" style="padding-top:10px">' +
@@ -449,7 +449,7 @@
       '<a class="btn btn-ghost btn-sm" href="#/courses">معاينة كطالب</a></div>' +
       (rows.length ? rows.map(function (p) {
         var stu = p.student || {};
-        var rawItems = p.items && p.items.length ? p.items : (p.product_id ? [p.product_id] : []);
+        var rawItems = p.items && p.items.length ? p.items : (p.product_id ? [p.product_id] : []);      var firstId = String(rawItems[0] || '').replace(/^track:/, '');      var retarget = (firstId === 'bundle' || firstId === 'bundle:all') ? 'bundle' : firstId;
       var items = rawItems.map(function (i) {
         var id = String(i).replace(/^track:/, '');
         return (id === 'bundle' || id === 'bundle:all') ? 'الباقة الشاملة' : window.mcTrackTitle(id, p.title || id);
