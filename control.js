@@ -1,0 +1,148 @@
+/* MAHMOUD CODE — module 11: student control center */
+(function () {
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function user() { try { return JSON.parse(localStorage.getItem('mcode.user') || 'null'); } catch (e) { return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function localDone() { try { return JSON.parse(localStorage.getItem('mcode.v1') || '{}').done || {}; } catch (e) { return {}; } }
+  async function api(p) {
+    var r = await fetch(API + p, { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.ok === false) throw new Error((j.error && (j.error.message || j.error.code)) || ('HTTP ' + r.status));
+    return j;
+  }
+  function pick(j, keys) { for (var i = 0; i < keys.length; i++) { var v = j[keys[i]]; if (v != null) return v; } return null; }
+  function notes() { try { return JSON.parse(localStorage.getItem('mc.notes') || '[]'); } catch (e) { return []; } }
+  function saveNotes(a) { try { localStorage.setItem('mc.notes', JSON.stringify(a)); } catch (e) {} }
+  function bookmarks() { try { return JSON.parse(localStorage.getItem('mc.marks') || '[]'); } catch (e) { return []; } }
+  function saveMarks(a) { try { localStorage.setItem('mc.marks', JSON.stringify(a)); } catch (e) {} }
+  function tile(label, val, sub, href) {
+    return '<a href="' + esc(href || '#/') + '" class="card" style="text-decoration:none;color:inherit;display:block">' +
+      '<div class="crumb">' + esc(label) + '</div><h3 style="margin:6px 0 0;font-size:22px">' + esc(String(val)) + '</h3>' +
+      (sub ? '<div class="crumb" style="margin-top:4px">' + esc(sub) + '</div>' : '') + '</a>';
+  }
+
+  async function render() {
+    var app = document.getElementById('app');
+    if (!token()) {
+      app.innerHTML = '<section class="sec" style="padding-top:30px"><div class="card" style="text-align:center;padding:34px"><h3>مركز التحكم بيجمع كل حاجة عنك</h3><p style="color:var(--muted)">سجّل دخول عشان تشوف تقدمك ومهامك في مكان واحد.</p><a class="btn btn-primary btn-sm" href="#/account">تسجيل الدخول</a></div></section>';
+      return;
+    }
+    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>مركز التحكم</h2><p>كل حاجة عنك في شاشة واحدة.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/smart">المراجعة الذكية</a><a class="btn btn-ghost btn-sm" href="#/profile">هويتي</a></div></div><div id="ccBox"><div class="card">بجمع بياناتك…</div></div></section>';
+    var box = app.querySelector('#ccBox');
+    var d = {};
+    var jobs = {
+      me: api('/me').catch(function () { return null; }),
+      prog: api('/me/progress').catch(function () { return null; }),
+      skills: api('/me/skills').catch(function () { return null; }),
+      certs: api('/me/certificates').catch(function () { return null; }),
+      snips: api('/me/snippets?kind=all').catch(function () { return null; }),
+      errs: api('/me/errors?open=1&limit=10').catch(function () { return null; }),
+      cards: api('/me/flashcards').catch(function () { return null; }),
+      ses: api('/me/sessions?limit=7').catch(function () { return null; }),
+      follow: api('/me/following?limit=10').catch(function () { return null; }),
+      ivs: api('/me/interviews').catch(function () { return null; })
+    };
+    var keys = Object.keys(jobs);
+    var vals = await Promise.all(keys.map(function (k) { return jobs[k]; }));
+    keys.forEach(function (k, i) { d[k] = vals[i]; });
+    var me = d.me || {}, stats = me.stats || {};
+    var study = me.study || {};
+    var done = localDone();
+    var prog = d.prog || {};
+    var skills = (d.skills && d.skills.nodes) || [];
+    var mastered = skills.filter(function (n) { return n.state === 'mastered'; }).length;
+    var openSkills = skills.filter(function (n) { return n.state === 'open'; });
+    var certs = (d.certs && (d.certs.certificates || d.certs.items)) || [];
+    var snips = (d.snips && (d.snips.snippets || [])) || [];
+    var errs = (d.errs && (d.errs.mistakes || d.errs.errors)) || [];
+    var cards = (d.cards && (d.cards.cards || d.cards.due)) || [];
+    var days = (d.ses && d.ses.days) || [];
+    var following = (d.follow && (d.follow.users || d.follow.following)) || [];
+    var ivs = (d.ivs && (d.ivs.sessions || d.ivs.interviews)) || [];
+    var nextSkill = openSkills[0];
+    var trackRows = (prog.tracks || []).filter(function (t) { return t.done > 0; }).slice(0, 5);
+    var streak = (me.streak && (me.streak.count || me.streak.current)) || 0;
+    var n = notes(), marks = bookmarks();
+
+    box.innerHTML =
+      '<div class="grid g4" style="margin-bottom:14px">' +
+        tile('مذاكرة النهاردة', (study.today_minutes || 0) + ' د', 'الأسبوع: ' + (study.week_minutes || 0) + ' د', '#/focus') +
+        tile('XP', (stats.xp != null ? stats.xp : (me.xp || 0)), (stats.level_name || '') + (stats.rank ? ' · ترتيب ' + stats.rank : ''), '#/achievements') +
+        tile('ستريك', streak + ' يوم', 'أفضل: ' + ((me.streak && (me.streak.best || me.streak.longest)) || 0), '#/achievements') +
+        tile('مهارات متقنة', mastered + ' / ' + skills.length, 'مفتوحة: ' + openSkills.length, '#/skills') +
+      '</div>' +
+      '<div class="grid g2">' +
+        '<div class="card"><div class="crumb">النهاردة</div>' +
+          (nextSkill ? '<div style="margin-top:8px;font-size:14px">مهارتك الجاية: <b>' + esc(nextSkill.title || nextSkill.skill_id) + '</b></div>' +
+            '<a class="btn btn-primary btn-sm" style="margin-top:10px" href="#/lesson/' + esc(nextSkill.skill_id) + '">افتح الدرس</a>' : '<p style="color:var(--muted);margin:8px 0 0">مفيش مهارة مفتوحة — كمّل مسار أو اتقن مهارة.</p>') +
+          (errs.length ? '<div style="margin-top:12px"><div class="crumb">أخطاء محتاجة مراجعة: ' + errs.length + '</div><a class="btn btn-ghost btn-sm" style="margin-top:8px" href="#/smart">راجعها</a></div>' : '') +
+          (cards.length ? '<div style="margin-top:12px"><div class="crumb">بطاقات مستحقة: ' + cards.length + '</div><a class="btn btn-ghost btn-sm" style="margin-top:8px" href="#/cards">ذاكرها</a></div>' : '') +
+        '</div>' +
+        '<div class="card"><div class="crumb">تعلّمي</div>' +
+          '<div style="margin-top:8px;font-size:13.5px">دروس مكتملة: <b>' + ((stats.lessons_completed != null) ? stats.lessons_completed : Object.keys(done).length) + '</b></div>' +
+          (trackRows.length ? trackRows.map(function (t) {
+            return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px">' +
+              '<span style="flex:1">' + esc(t.track_id) + '</span><span class="crumb">' + t.done + '/' + t.total + '</span></div>';
+          }).join('') : '<p style="color:var(--muted);margin:8px 0 0">لسه مفيش تقدم مسجل في مسار.</p>') +
+          '<a class="btn btn-ghost btn-sm" style="margin-top:10px" href="#/insights">تحليلاتي</a></div>' +
+        '<div class="card"><div class="crumb">مشاريعي</div>' +
+          (snips.length ? snips.slice(0, 4).map(function (s) {
+            return '<div style="padding:6px 0;border-top:1px solid var(--line);font-size:12.5px">' + esc(s.title || 'تجربة') + '<span class="crumb"> · ' + esc(s.language || '') + '</span></div>';
+          }).join('') : '<p style="color:var(--muted);margin:8px 0 0">مفيش تجارب محفوظة لسه.</p>') +
+          '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/playground">مختبر البرمجة</a><a class="btn btn-ghost btn-sm" href="#/gallery">معرض الأعمال</a></div></div>' +
+        '<div class="card"><div class="crumb">شهاداتي ومقابلاتي</div>' +
+          '<div style="margin-top:8px;font-size:13.5px">شهادات: <b>' + certs.length + '</b> · مقابلات: <b>' + ivs.length + '</b></div>' +
+          '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/certificate">الشهادات</a><a class="btn btn-ghost btn-sm" href="#/career">المسار المهني</a></div></div>' +
+        '<div class="card"><div class="crumb">أصدقائي</div>' +
+          (following.length ? following.slice(0, 5).map(function (u) {
+            return '<div style="padding:6px 0;border-top:1px solid var(--line);font-size:12.5px">' + (u.username ? '<a href="#/u/' + esc(u.username) + '" style="color:inherit">' + esc(u.name || u.username) + '</a>' : esc(u.name || '')) + '</div>';
+          }).join('') : '<p style="color:var(--muted);margin:8px 0 0">مش بتتابع حد لسه.</p>') +
+          '<a class="btn btn-ghost btn-sm" style="margin-top:10px" href="#/following">اللي بتتابعهم</a></div>' +
+        '<div class="card"><div class="crumb">ملاحظاتي (على جهازك)</div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px"><input id="ccNote" placeholder="اكتب ملاحظة سريعة…" style="flex:1;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:9px;color:#eee"><button class="btn btn-primary btn-sm" id="ccAdd">ضيف</button></div>' +
+          '<div id="ccNotes" style="margin-top:10px">' + (n.length ? n.slice(0, 6).map(function (x, i) {
+            return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px"><span style="flex:1">' + esc(x.text) + '</span><button class="btn btn-ghost btn-sm" data-del="' + i + '">حذف</button></div>';
+          }).join('') : '<p style="color:var(--muted);margin:0">مفيش ملاحظات.</p>') + '</div></div>' +
+        '<div class="card"><div class="crumb">محفوظاتي (على جهازك)</div>' +
+          (marks.length ? marks.slice(0, 6).map(function (m, i) {
+            return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px"><a href="' + esc(m.href) + '" style="flex:1;color:inherit">' + esc(m.title) + '</a><button class="btn btn-ghost btn-sm" data-mdel="' + i + '">شيل</button></div>';
+          }).join('') : '<p style="color:var(--muted);margin:8px 0 0">مفيش محفوظات — احفظ دروس من صفحة الدرس.</p>') + '</div>' +
+        '<div class="card"><div class="crumb">نشاطي</div>' +
+          (days.length ? '<div style="margin-top:8px;display:flex;gap:4px;align-items:flex-end;height:56px">' + days.map(function (x) {
+            var max = Math.max.apply(null, days.map(function (y) { return y.minutes || 0; }).concat([1]));
+            return '<div style="flex:1;background:linear-gradient(180deg,#a78bfa,#5b3fd6);height:' + Math.max(4, Math.round(((x.minutes || 0) / max) * 56)) + 'px;border-radius:4px" title="' + esc(x.day) + '"></div>';
+          }).join('') + '</div>' : '<p style="color:var(--muted);margin:8px 0 0">مفيش جلسات مذاكرة مسجلة.</p>') +
+          '<a class="btn btn-ghost btn-sm" style="margin-top:10px" href="#/focus">سجّل جلسة</a></div>' +
+      '</div>';
+
+    var add = box.querySelector('#ccAdd');
+    add.onclick = function () {
+      var v = box.querySelector('#ccNote').value.trim();
+      if (!v) return;
+      var arr = notes(); arr.unshift({ text: v, at: Date.now() }); saveNotes(arr); render();
+    };
+    box.querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = function () { var arr = notes(); arr.splice(Number(b.dataset.del), 1); saveNotes(arr); render(); };
+    });
+    box.querySelectorAll('[data-mdel]').forEach(function (b) {
+      b.onclick = function () { var arr = bookmarks(); arr.splice(Number(b.dataset.mdel), 1); saveMarks(arr); render(); };
+    });
+  }
+
+  function handle() {
+    var p = (location.hash || '#/').slice(2).split('?')[0].split('/')[0];
+    if (p === 'center') render();
+  }
+  window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000, 4200].forEach(function (t) { setTimeout(handle, t); }); });
+  setTimeout(function () {
+    var nav = document.getElementById('mainnav');
+    if (nav && !nav.querySelector('[data-nav="center"]')) {
+      var a = document.createElement('a');
+      a.href = '#/center'; a.dataset.nav = 'center'; a.textContent = 'مركز التحكم';
+      nav.insertBefore(a, nav.querySelector('[data-nav="pricing"]'));
+    }
+    [0, 300, 700, 1400, 2200, 3200, 4400].forEach(function (t) { setTimeout(handle, t); });
+  }, 560);
+  if (window.mcRoute) window.mcRoute('center', handle);
+})();
