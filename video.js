@@ -73,6 +73,7 @@
     });
     if (les.task) push('المطلوب منك: ' + stripTags(les.task), '');
     if (!scenes.length) return null;
+    if (scenes.length < 3) return null;
     const merged = [];
     for (let i = 0; i < scenes.length; i++) {
       const sc = scenes[i];
@@ -266,6 +267,12 @@
       audio.playbackRate = speeds[si];
       speedBtn.textContent = speeds[si] + '×';
     };
+    if (!conf.scenes.some(function (x) { return !!x.code; })) {
+      const stage = card.querySelector('.tutor-stage');
+      const codeCard = card.querySelector('.tutor-code');
+      if (codeCard) codeCard.remove();
+      if (stage) stage.style.gridTemplateColumns = '1fr';
+    }
     const abox = document.getElementById('audioBox');
     if (abox) abox.style.display = 'none';
     card.querySelector('#tuHide').onclick = () => {
