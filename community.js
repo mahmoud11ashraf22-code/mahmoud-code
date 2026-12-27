@@ -240,7 +240,7 @@
     var box = document.getElementById('thBox');
     if (!box) return;
     var me = user() || {};
-    var isAuthor = (t.author_id && me.id && t.author_id === me.id) || (t.user_id && me.id && t.user_id === me.id);
+    var isAuthor = !!((t.author && t.author.id && me.id && t.author.id === me.id) || (t.author_id && me.id && t.author_id === me.id) || (t.user_id && me.id && t.user_id === me.id));
     var nodes = Array.prototype.slice.call(box.querySelectorAll('div[style*="border-bottom"]'));
     nodes.forEach(function (node, i) {
       var rep = replies[i];
