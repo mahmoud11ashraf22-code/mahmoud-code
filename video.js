@@ -99,10 +99,11 @@
     if (!m) return;
     const id = m[1].toLowerCase();
     if (app.querySelector('#tutorBox')) return;
-    const audio = document.getElementById('auEl');
-    if (!audio) return;
     const conf = TUTOR[id] || autoConf(id);
     if (!conf || !conf.scenes || !conf.scenes.length) return;
+    const audio0 = document.getElementById('auEl');
+    const audioSrc = (window.LESSON_AUDIO || {})[id];
+    if (!audio0 && !audioSrc) return;
 
     const card = document.createElement('div');
     card.className = 'card';
@@ -132,6 +133,12 @@
     const audioCard = document.getElementById('audioBox');
     if (audioCard && audioCard.parentNode === app) audioCard.insertAdjacentElement('beforebegin', card);
     else app.insertBefore(card, app.firstChild);
+    const audio = audio0 || (function () {
+      const a = document.createElement('audio');
+      a.id = 'tuAudio'; a.preload = 'metadata'; a.src = audioSrc; a.style.display = 'none';
+      card.appendChild(a);
+      return a;
+    })();
 
     const codeEl = card.querySelector('#tuCode');
     const textEl = card.querySelector('#tuText');
