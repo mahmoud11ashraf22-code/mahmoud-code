@@ -984,7 +984,8 @@ function showHint(L) {
 /* ---------- exam ---------- */
 let examState = null;
 function renderExam() {
-  if (!window.EXAM) { $('#app').innerHTML = '<p>الاختبار لسه بيتجهز.</p>'; return; }
+  /* the old bundled exam is gone: exams live on the server now */
+  if (!window.EXAM) { location.replace('#/exams'); return; }
   const E = EXAM;
   if (S.exam && S.exam.passed && !examState) {
     $('#app').innerHTML = `
@@ -1956,7 +1957,11 @@ async function renderBattles() {
 async function renderPortfolio(username) {
   if (!username) {
     const u = Data.user();
-    if (u && (u.username || u.id)) username = u.username || u.id;
+    if (u && u.username) username = u.username;
+    else if (u && u.id) {
+      $('#app').innerHTML = '<div class="card" style="text-align:center;padding:30px"><h3>اختار اسم مستخدم الأول</h3><p style="color:var(--muted)">البورتفوليو بيشتغل باسم المستخدم، ومحسابك لسه من غير اسم.</p><a class="btn btn-primary btn-sm" href="#/profile/settings">اختار اسم المستخدم</a> <a class="btn btn-ghost btn-sm" href="#/account">الحساب</a></div>' + footer();
+      return;
+    }
     else {
       $('#app').innerHTML = `<div class="card" style="text-align:center;padding:30px"><h3>مفيش بورتوفوليو لسه</h3><p style="color:var(--muted)">سجّل حساب وانشر أول مشروع، أو اختار طالب من المعرض.</p><a class="btn btn-primary btn-sm" href="#/gallery">المعرض</a> <a class="btn btn-ghost btn-sm" href="#/account">الحساب</a></div>` + footer();
       return;

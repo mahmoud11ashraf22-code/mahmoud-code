@@ -54,6 +54,131 @@
       '<div id="scQuizOut" style="margin-top:8px;font-size:13.5px"></div></div>';
   }
 
+  /* ---- console preview: run the scene's JS in a sandboxed iframe ---- */
+  function isConsole(s) { return String((s && s.preview) || '').toLowerCase() === 'console'; }
+
+  function workerSrc(code) {
+    var src = String(code || '').replace(/<\/script/gi, '<\\/script');
+    return [
+      "var post=function(k,t){try{self.postMessage({mc:'scOut',kind:k,text:String(t)})}catch(e){}};",
+      "['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){",
+      "  var t=Array.prototype.map.call(arguments,function(x){try{return (typeof x==='object'&&x!==null)?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ');",
+      "  post(k,t); try{o.apply(console,arguments)}catch(e){} }; });",
+      "self.onerror=function(m){post('error',String(m));return true};",
+      "try{ fetch=function(){throw new Error('الشبكة مقفولة في صندوق التشغيل')}; }catch(e){}",
+      "try{ XMLHttpRequest=function(){throw new Error('الشبكة مقفولة في صندوق التشغيل')}; }catch(e){}",
+      "try{ importScripts=function(){throw new Error('الشبكة مقفولة في صندوق التشغيل')}; }catch(e){}",
+      "try{ WebSocket=function(){throw new Error('الشبكة مقفولة في صندوق التشغيل')}; }catch(e){}",
+      "try{ EventSource=function(){throw new Error('الشبكة مقفولة في صندوق التشغيل')}; }catch(e){}",
+      "try{\n" + src + "\n}catch(e){post('error',(e&&e.name?e.name+': ':'')+((e&&e.message)||String(e)))}",
+      "try{self.postMessage({mc:'scDone'})}catch(e){}"
+    ].join('\n');
+  }
+
+  function iframeDoc(code) {
+    var src = String(code || '').replace(/<\/script/gi, '<\\/script');
+    return '<!doctype html><html><head><meta charset="utf-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'">' +
+      '</head><body><scr' + 'ipt>' +
+      'var post=function(k,t){try{parent.postMessage({mc:"scOut",kind:k,text:String(t)},"*")}catch(e){}};' +
+      '["log","info","warn","error"].forEach(function(k){var o=console[k];console[k]=function(){' +
+      'post(k,Array.prototype.map.call(arguments,function(x){try{return (typeof x==="object"&&x!==null)?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" "));try{o.apply(console,arguments)}catch(e){}}});' +
+      'window.onerror=function(m){post("error",String(m));return true};' +
+      'try{\n' + src + '\n}catch(e){post("error",((e&&e.name)?e.name+": ":"")+((e&&e.message)||String(e)))}' +
+      'try{parent.postMessage({mc:"scDone"},"*")}catch(e){}' +
+      '</scr' + 'ipt></body></html>';
+  }
+
+  function consoleCard(s) {
+    var exp = s.expected_output != null ? s.expected_output : (s.expected || '');
+    return '<div class="card" style="margin-top:12px" id="scRunCard">' +
+      '<div class="crumb">الكود</div>' +
+      '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre>' +
+      '<div class="crumb" style="margin-top:12px">الناتج</div>' +
+      '<pre id="scOut" dir="ltr" style="text-align:left;min-height:56px;overflow:auto;background:#05050a;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;margin:6px 0 0;white-space:pre-wrap"><span class="crumb">بيشتغل…</span></pre>' +
+      (exp ? '<div class="crumb" style="margin-top:10px">المفروض يطلع</div>' +
+        '<pre dir="ltr" style="text-align:left;overflow:auto;background:#0a0a12;border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:12.5px;margin:6px 0 0;white-space:pre-wrap;color:var(--muted)">' + esc(exp) + '</pre>' : '') +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' +
+      '<button class="btn btn-ghost btn-sm" id="scRerun">شغّل تاني</button>' +
+      '<span class="crumb" id="scRunNote"></span></div></div>';
+  }
+
+  function wireConsole(s) {
+    var out = document.getElementById('scOut');
+    var card = document.getElementById('scRunCard');
+    if (!out || !card) return;
+    var worker = null, url = null, timer = null, done = false, lines = [], frame = null;
+    var note = document.getElementById('scRunNote');
+    var rerun = card.querySelector('#scRerun');
+    function paint() {
+      if (!lines.length) { out.innerHTML = '<span class="crumb">مفيش ناتج</span>'; return; }
+      out.innerHTML = lines.map(function (l) {
+        var col = l.kind === 'error' ? '#f87171' : l.kind === 'warn' ? '#fbbf24' : '#e5e7eb';
+        return '<div style="color:' + col + '">' + esc(l.text) + '</div>';
+      }).join('');
+    }
+    function kill() {
+      clearTimeout(timer);
+      if (worker) { try { worker.terminate(); } catch (e) { } worker = null; }
+      if (url) { try { URL.revokeObjectURL(url); } catch (e) { } url = null; }
+      if (frame && frame.parentNode) { frame.parentNode.removeChild(frame); frame = null; }
+    }
+    function finish(msg) { if (done) return; done = true; kill(); if (msg && note) note.textContent = msg; paint(); }
+    function onMsg(e) {
+      var d = e.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.mc === 'scOut') { lines.push({ kind: d.kind || 'log', text: String(d.text == null ? '' : d.text) }); paint(); }
+      else if (d.mc === 'scDone') finish('');
+    }
+    window.addEventListener('message', onMsg);
+    function runFrame() {
+      lines = []; done = false; kill();
+      out.innerHTML = '<span class="crumb">بيشتغل…</span>';
+      frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.style.cssText = 'width:0;height:0;border:0;position:absolute;left:-9999px;top:0';
+      frame.srcdoc = iframeDoc(s.code);
+      document.body.appendChild(frame);
+    }
+    function run() {
+      lines = []; done = false; kill();
+      out.innerHTML = '<span class="crumb">بيشتغل…</span>';
+      if (note) note.textContent = '';
+      if (window.Worker && window.Blob && window.URL) {
+        try {
+          url = URL.createObjectURL(new Blob([workerSrc(s.code)], { type: 'text/javascript' }));
+          worker = new Worker(url);
+        } catch (e) { worker = null; }
+      }
+      if (!worker) {
+        out.innerHTML = '<span class="crumb">التشغيل الآمن مش متاح — تقدر تجرّبه في صندوق من غير سقف زمني.</span>';
+        if (rerun) { rerun.textContent = 'شغّل في صندوق'; rerun.onclick = function () { rerun.textContent = 'شغّل تاني'; rerun.onclick = run; runFrame(); }; }
+        return;
+      }
+      worker.onmessage = function (ev) {
+        var d = ev.data || {};
+        if (d.mc === 'scOut') { lines.push({ kind: d.kind || 'log', text: String(d.text == null ? '' : d.text) }); paint(); }
+        else if (d.mc === 'scDone') finish('');
+      };
+      var startedAt = Date.now();
+      worker.onerror = function (ev) {
+        var msg = (ev && ev.message) || '';
+        if (!lines.length && !msg && Date.now() - startedAt < 1500) {
+          try { worker.terminate(); } catch (e) { }
+          worker = null; done = true;
+          out.innerHTML = '<span class="crumb">التشغيل الآمن مش متاح في الصفحة دي — تقدر تجرّبه في صندوق من غير سقف زمني.</span>';
+          if (rerun) { rerun.textContent = 'شغّل في صندوق'; rerun.onclick = function () { rerun.textContent = 'شغّل تاني'; rerun.onclick = run; runFrame(); }; }
+          return;
+        }
+        if (!lines.length) lines.push({ kind: 'error', text: msg || 'خطأ في الكود' });
+        finish('الكود وقف بسبب خطأ');
+      };
+      timer = setTimeout(function () { finish('اتوقف بعد ثانيتين — يمكن الكود فيه حلقة لا نهائية'); }, 2000);
+    }
+    if (rerun) rerun.onclick = run;
+    run();
+  }
+
   function draw() {
     var a = app();
     if (!a || !st.data) return;
@@ -75,8 +200,9 @@
       '<button class="btn btn-primary btn-sm" id="scPlay">' + (st.playing ? 'وقّف' : 'شغّل الشرح') + '</button>' +
       '<button class="btn btn-ghost btn-sm" id="scShowAll">اعرض الكلام كله</button></div>' +
       '</div>' +
-      (s.code ? '<div class="card" style="margin-top:12px"><div class="crumb">الكود</div>' +
-        '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre></div>' : '') +
+      (s.code ? (isConsole(s) ? consoleCard(s)
+        : '<div class="card" style="margin-top:12px"><div class="crumb">الكود</div>' +
+        '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre></div>') : '') +
       (s.result_html ? '<div class="card" style="margin-top:12px"><div class="crumb">النتيجة</div>' +
         '<iframe sandbox="allow-scripts" style="width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px" srcdoc="' + esc(s.result_html) + '"></iframe></div>' : '') +
       (s.illustration ? '<div class="card" style="margin-top:12px"><img src="' + esc(s.illustration) + '" alt="" style="width:100%;border-radius:12px"></div>' : '') +
@@ -87,6 +213,7 @@
             : '<button class="btn btn-primary btn-sm" id="scNext">المشهد التالي</button>') +
       '</div></section>';
 
+    if (isConsole(s) && s.code) wireConsole(s);
     var play = a.querySelector('#scPlay');
     if (play) play.onclick = function () { st.playing ? stop() : start(); };
     var all = a.querySelector('#scShowAll');
