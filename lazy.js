@@ -1,6 +1,6 @@
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
-  var V = '?v=mc16z5';
+  var V = '?v=mc16z6';
   var MAP = {
     codereview: ['reviewer.js'],
     card: ['extras2.js'], 'vs-ai': ['extras2.js'],
@@ -64,7 +64,7 @@
   /* compact header on desktop + hide QA account name */
   (function () {
     var css = '@media(min-width:901px){header{flex-wrap:nowrap}.mainnav{flex-wrap:nowrap;gap:2px}.mainnav a{padding:6px 9px;font-size:12.5px;white-space:nowrap}.topstats{gap:6px}.topstats .chip{padding:5px 9px;font-size:12.5px}.chip-user b{max-width:88px}}' +
-      '@media(min-width:901px) and (max-width:1560px){.mainnav a[href="#/map"],.mainnav a[href="#/cards"],.mainnav a[href="#/glossary"],.mainnav a[href="#/algo"],.mainnav a[href="#/algorithms"],.mainnav a[data-nav="tools"],.mainnav a[data-tools]{display:none}}';
+      '@media(min-width:901px){.mainnav a[href="#/map"],.mainnav a[href="#/cards"],.mainnav a[href="#/glossary"],.mainnav a[href="#/algo"],.mainnav a[href="#/algorithms"],.mainnav a[data-nav="tools"],.mainnav a[data-tools]{display:none}}';
     var st = document.createElement('style');
     st.textContent = css;
     document.head.appendChild(st);
