@@ -155,4 +155,5 @@
     }
     handle();
   }, 540);
+  if (window.mcRoute) { window.mcRoute('insights', handle); window.mcRoute('admin-tools', handle); }
 })();
