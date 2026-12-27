@@ -72,6 +72,7 @@
   }
 
   var CLAIMED = {};
+  var BONUS = 0;
 
   function claimLocal(id, xp) {
     var st = load(); st.claimed = st.claimed || {};
@@ -95,7 +96,7 @@
 
     var daily = data.daily || [], weekly = data.weekly || [];
     var season = data.season || null;
-    var points = season ? (season.points != null ? season.points : (season.my_points || 0)) : 0;
+    var points = (season ? (season.points != null ? season.points : (season.my_points || 0)) : 0) + BONUS;
     var tier = season && season.tier ? season.tier : tierOf(points);
     var allCards = daily.concat(weekly);
     var doneN = allCards.filter(function (c) { return c.completed || (c.my_progress || {}).eligible; }).length;
@@ -163,6 +164,7 @@
         var r = await api('/challenges/' + encodeURIComponent(id) + '/claim', { method: 'POST', body: {} });
         if (r.ok && r.j && r.j.ok) {
           CLAIMED[id] = true;
+          BONUS += (r.j.xp_awarded || xp);
           if (r.j.already_claimed) toast('استلمت التحدي ده قبل كده', 'err');
           else toast('استلمت ' + (r.j.xp_awarded || xp) + ' XP ✓', 'ok');
           render();
@@ -170,7 +172,7 @@
             var tj = await api('/challenges/today');
             var sea = tj && tj.season;
             var sp = sea ? (sea.points != null ? sea.points : sea.my_points) : null;
-            if (sp != null) { var dp = document.getElementById('dPoints'); if (dp) dp.textContent = sp; }
+            if (sp != null) { BONUS = 0; var dp = document.getElementById('dPoints'); if (dp) dp.textContent = sp; }
             var me2 = await api('/me');
             if (me2 && me2.user && me2.user.xp != null) { var xv = document.getElementById('xpVal'); if (xv) xv.textContent = me2.user.xp; }
           } catch (e) {}
