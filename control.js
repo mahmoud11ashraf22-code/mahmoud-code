@@ -12,10 +12,37 @@
     return j;
   }
   function pick(j, keys) { for (var i = 0; i < keys.length; i++) { var v = j[keys[i]]; if (v != null) return v; } return null; }
-  function notes() { try { return JSON.parse(localStorage.getItem('mc.notes') || '[]'); } catch (e) { return []; } }
-  function saveNotes(a) { try { localStorage.setItem('mc.notes', JSON.stringify(a)); } catch (e) {} }
-  function bookmarks() { try { return JSON.parse(localStorage.getItem('mc.marks') || '[]'); } catch (e) { return []; } }
-  function saveMarks(a) { try { localStorage.setItem('mc.marks', JSON.stringify(a)); } catch (e) {} }
+  async function apiW(p, o) {
+    o = o || {};
+    var r = await fetch(API + p, {
+      method: o.method || 'GET',
+      headers: Object.assign({ 'content-type': 'application/json' }, token() ? { authorization: 'Bearer ' + token() } : {}),
+      body: o.body ? JSON.stringify(o.body) : undefined
+    });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.ok === false) {
+      var e = new Error((j.error && (j.error.message || j.error.code)) || ('HTTP ' + r.status));
+      e.code = (j.error && j.error.code) || ''; e.data = j.error || j;
+      throw e;
+    }
+    return j;
+  }
+  /* one-time migration of legacy local notes/bookmarks to the server */
+  async function migrate() {
+    try {
+      if (localStorage.getItem('mc.migrated')) return;
+      var ln = JSON.parse(localStorage.getItem('mc.notes') || '[]');
+      var lm = JSON.parse(localStorage.getItem('mc.marks') || '[]');
+      for (var i = 0; i < ln.length; i++) {
+        try { await apiW('/me/notes', { method: 'POST', body: { text: String(ln[i].text || '').slice(0, 4000), title: 'ملاحظة قديمة' } }); } catch (e) {}
+      }
+      for (var k = 0; k < lm.length; k++) {
+        try { await apiW('/me/bookmarks', { method: 'POST', body: { kind: lm[k].kind || 'lesson', ref_id: lm[k].ref || lm[k].href, title: lm[k].title } }); } catch (e) {}
+      }
+      localStorage.removeItem('mc.notes'); localStorage.removeItem('mc.marks');
+      localStorage.setItem('mc.migrated', '1');
+    } catch (e) {}
+  }
   function tile(label, val, sub, href) {
     return '<a href="' + esc(href || '#/') + '" class="card" style="text-decoration:none;color:inherit;display:block">' +
       '<div class="crumb">' + esc(label) + '</div><h3 style="margin:6px 0 0;font-size:22px">' + esc(String(val)) + '</h3>' +
@@ -30,6 +57,7 @@
     }
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>مركز التحكم</h2><p>كل حاجة عنك في شاشة واحدة.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/smart">المراجعة الذكية</a><a class="btn btn-ghost btn-sm" href="#/profile">هويتي</a></div></div><div id="ccBox"><div class="card">بجمع بياناتك…</div></div></section>';
     var box = app.querySelector('#ccBox');
+    await migrate();
     var d = {};
     var jobs = {
       me: api('/me').catch(function () { return null; }),
@@ -41,7 +69,9 @@
       cards: api('/me/flashcards').catch(function () { return null; }),
       ses: api('/me/sessions?limit=7').catch(function () { return null; }),
       follow: api('/me/following?limit=10').catch(function () { return null; }),
-      ivs: api('/me/interviews').catch(function () { return null; })
+      ivs: api('/me/interviews').catch(function () { return null; }),
+      notes: api('/me/notes').catch(function () { return null; }),
+      marks: api('/me/bookmarks?kind=all').catch(function () { return null; })
     };
     var keys = Object.keys(jobs);
     var vals = await Promise.all(keys.map(function (k) { return jobs[k]; }));
@@ -63,7 +93,8 @@
     var nextSkill = openSkills[0];
     var trackRows = (prog.tracks || []).filter(function (t) { return t.done > 0; }).slice(0, 5);
     var streak = (me.streak && (me.streak.count || me.streak.current)) || 0;
-    var n = notes(), marks = bookmarks();
+    var n = (d.notes && d.notes.notes) || [];
+    var marks = (d.marks && d.marks.bookmarks) || [];
 
     box.innerHTML =
       '<div class="grid g4" style="margin-bottom:14px">' +
@@ -99,14 +130,14 @@
             return '<div style="padding:6px 0;border-top:1px solid var(--line);font-size:12.5px">' + (u.username ? '<a href="#/u/' + esc(u.username) + '" style="color:inherit">' + esc(u.name || u.username) + '</a>' : esc(u.name || '')) + '</div>';
           }).join('') : '<p style="color:var(--muted);margin:8px 0 0">مش بتتابع حد لسه.</p>') +
           '<a class="btn btn-ghost btn-sm" style="margin-top:10px" href="#/following">اللي بتتابعهم</a></div>' +
-        '<div class="card"><div class="crumb">ملاحظاتي (على جهازك)</div>' +
+        '<div class="card"><div class="crumb">ملاحظاتي (محفوظة على السيرفر)</div>' +
           '<div style="display:flex;gap:8px;margin-top:8px"><input id="ccNote" placeholder="اكتب ملاحظة سريعة…" style="flex:1;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:9px;color:#eee"><button class="btn btn-primary btn-sm" id="ccAdd">ضيف</button></div>' +
-          '<div id="ccNotes" style="margin-top:10px">' + (n.length ? n.slice(0, 6).map(function (x, i) {
-            return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px"><span style="flex:1">' + esc(x.text) + '</span><button class="btn btn-ghost btn-sm" data-del="' + i + '">حذف</button></div>';
+          '<div id="ccNotes" style="margin-top:10px">' + (n.length ? n.slice(0, 6).map(function (x) {
+            return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px"><span style="flex:1">' + esc(x.title ? x.title + ' — ' : '') + esc(x.text) + '</span><button class="btn btn-ghost btn-sm" data-ndel="' + esc(x.id) + '">حذف</button></div>';
           }).join('') : '<p style="color:var(--muted);margin:0">مفيش ملاحظات.</p>') + '</div></div>' +
-        '<div class="card"><div class="crumb">محفوظاتي (على جهازك)</div>' +
-          (marks.length ? marks.slice(0, 6).map(function (m, i) {
-            return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px"><a href="' + esc(m.href) + '" style="flex:1;color:inherit">' + esc(m.title) + '</a><button class="btn btn-ghost btn-sm" data-mdel="' + i + '">شيل</button></div>';
+        '<div class="card"><div class="crumb">محفوظاتي</div>' +
+          (marks.length ? marks.slice(0, 6).map(function (m) {
+            return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px"><span style="flex:1">' + esc(m.title || (m.kind + ': ' + m.ref_id)) + '<span class="crumb"> · ' + esc(m.kind) + '</span></span><button class="btn btn-ghost btn-sm" data-mdel="' + esc(m.id) + '">شيل</button></div>';
           }).join('') : '<p style="color:var(--muted);margin:8px 0 0">مفيش محفوظات — احفظ دروس من صفحة الدرس.</p>') + '</div>' +
         '<div class="card"><div class="crumb">نشاطي</div>' +
           (days.length ? '<div style="margin-top:8px;display:flex;gap:4px;align-items:flex-end;height:56px">' + days.map(function (x) {
@@ -117,16 +148,18 @@
       '</div>';
 
     var add = box.querySelector('#ccAdd');
-    add.onclick = function () {
+    add.onclick = async function () {
       var v = box.querySelector('#ccNote').value.trim();
       if (!v) return;
-      var arr = notes(); arr.unshift({ text: v, at: Date.now() }); saveNotes(arr); render();
+      add.disabled = true;
+      try { await apiW('/me/notes', { method: 'POST', body: { text: v } }); render(); }
+      catch (e) { add.disabled = false; }
     };
-    box.querySelectorAll('[data-del]').forEach(function (b) {
-      b.onclick = function () { var arr = notes(); arr.splice(Number(b.dataset.del), 1); saveNotes(arr); render(); };
+    box.querySelectorAll('[data-ndel]').forEach(function (b) {
+      b.onclick = async function () { try { await apiW('/me/notes/' + encodeURIComponent(b.dataset.ndel), { method: 'DELETE' }); render(); } catch (e) {} };
     });
     box.querySelectorAll('[data-mdel]').forEach(function (b) {
-      b.onclick = function () { var arr = bookmarks(); arr.splice(Number(b.dataset.mdel), 1); saveMarks(arr); render(); };
+      b.onclick = async function () { try { await apiW('/me/bookmarks/' + encodeURIComponent(b.dataset.mdel), { method: 'DELETE' }); render(); } catch (e) {} };
     });
   }
 
