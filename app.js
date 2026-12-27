@@ -1557,34 +1557,55 @@ function renderAccount() {
       </div>
     </div>
   </div>` : `
-  <div class="grid g2">
-    <div class="card glow">
-      <div class="crumb">إنشاء حساب</div>
-      <h3 style="margin:8px 0">كمّل من أي جهاز</h3>
-      <label class="field"><span>الاسم</span><input id="accName" value="${esc(S.name)}" maxlength="40"></label>
-      <label class="field"><span>البريد الإلكتروني</span><input id="accEmail" type="email" placeholder="you@example.com"></label>
-      <label class="field"><span>كلمة السر (8 حروف على الأقل)</span><input id="accPass" type="password"></label>
-      <button class="btn btn-primary" id="doSignup" style="width:100%;justify-content:center">إنشاء حساب</button>
-      <div id="accMsg" style="margin-top:10px;font-size:13px"></div>
-    </div>
+  <div style="max-width:460px;margin:28px auto">
     <div class="card">
-      <div class="crumb">عندك حساب؟</div>
-      <label class="field"><span>البريد</span><input id="logEmail" type="email"></label>
-      <label class="field"><span>كلمة السر</span><input id="logPass" type="password"></label>
-      <button class="btn btn-ghost" id="doLogin" style="width:100%;justify-content:center">دخول</button>
-      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-      <div class="crumb">نسيت كلمة السر؟</div>
-      <p style="color:var(--muted);font-size:12.5px;margin:6px 0 10px">بكود الاسترجاع اللي أخدته وقت التسجيل (RC-XXXX-XXXX-XXXX).</p>
-      <label class="field"><span>البريد</span><input id="rsEmail" type="email"></label>
-      <label class="field"><span>كود الاسترجاع</span><input id="rsCode" placeholder="RC-XXXX-XXXX-XXXX"></label>
-      <label class="field"><span>كلمة السر الجديدة</span><input id="rsPass" type="password"></label>
-      <button class="btn btn-ghost" id="doReset" style="width:100%;justify-content:center">تغيير كلمة السر</button>
-      <div id="rsMsg" style="margin-top:10px;font-size:13px"></div>
+      <h2 style="margin:0 0 4px;font-size:22px;text-align:center">أهلاً بيك في MAHMOUD CODE</h2>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 18px;text-align:center">سجّل دخولك عشان تتقدّم من أي جهاز وتفتح دروسك.</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button class="btn btn-primary btn-sm" id="tabLogin" style="flex:1;justify-content:center">تسجيل الدخول</button>
+        <button class="btn btn-ghost btn-sm" id="tabSignup" style="flex:1;justify-content:center">إنشاء حساب</button>
+      </div>
+      <div id="paneLogin">
+        <label class="field"><span>البريد الإلكتروني</span><input id="logEmail" type="email" placeholder="you@example.com"></label>
+        <label class="field"><span>كلمة السر</span><input id="logPass" type="password"></label>
+        <button class="btn btn-primary" id="doLogin" style="width:100%;justify-content:center">تسجيل الدخول</button>
+        <p style="text-align:center;margin:12px 0 0"><a href="#/account" id="toReset" style="color:var(--cyan);font-size:13px">نسيت كلمة السر؟</a></p>
+        <div id="accMsg" style="margin-top:10px;font-size:13px"></div>
+      </div>
+      <div id="paneSignup" hidden>
+        <label class="field"><span>الاسم</span><input id="accName" value="${esc(S.name)}" maxlength="40"></label>
+        <label class="field"><span>البريد الإلكتروني</span><input id="accEmail" type="email" placeholder="you@example.com"></label>
+        <label class="field"><span>كلمة السر (8 حروف على الأقل)</span><input id="accPass" type="password"></label>
+        <button class="btn btn-primary" id="doSignup" style="width:100%;justify-content:center">إنشاء حساب</button>
+        <p style="color:var(--muted);font-size:12.5px;margin:12px 0 0;text-align:center">مفيش بريد؟ الحساب بيشتغل عادي، وهتاخد كود استرجاع تحفظه.</p>
+      </div>
+      <div id="paneReset" hidden>
+        <p style="color:var(--muted);font-size:13px;margin:0 0 12px">اكتب بريدك وكود الاسترجاع اللي أخدته وقت التسجيل (RC-XXXX-XXXX-XXXX).</p>
+        <label class="field"><span>البريد</span><input id="rsEmail" type="email"></label>
+        <label class="field"><span>كود الاسترجاع</span><input id="rsCode" placeholder="RC-XXXX-XXXX-XXXX"></label>
+        <label class="field"><span>كلمة السر الجديدة</span><input id="rsPass" type="password"></label>
+        <button class="btn btn-primary" id="doReset" style="width:100%;justify-content:center">تغيير كلمة السر</button>
+        <p style="text-align:center;margin:12px 0 0"><a href="#/account" id="toLogin" style="color:var(--cyan);font-size:13px">رجوع لتسجيل الدخول</a></p>
+        <div id="rsMsg" style="margin-top:10px;font-size:13px"></div>
+      </div>
     </div>
   </div>`}` + footer();
 
   const msg = (sel, t, bad) => { const m = $(sel); if (m) { m.textContent = t; m.style.color = bad ? 'var(--red)' : 'var(--green)'; } };
   const busy = (b, on, label) => { b.disabled = on; b.textContent = on ? '…' : label; };
+  const panes = { login: $('#paneLogin'), signup: $('#paneSignup'), reset: $('#paneReset') };
+  const tabTo = (k) => {
+    Object.keys(panes).forEach((n) => { if (panes[n]) panes[n].hidden = n !== k; });
+    const tl = $('#tabLogin'), ts = $('#tabSignup');
+    if (tl) tl.className = 'btn btn-sm ' + (k === 'login' ? 'btn-primary' : 'btn-ghost');
+    if (ts) ts.className = 'btn btn-sm ' + (k === 'signup' ? 'btn-primary' : 'btn-ghost');
+    if (tl) tl.style.cssText = 'flex:1;justify-content:center';
+    if (ts) ts.style.cssText = 'flex:1;justify-content:center';
+  };
+  if ($('#tabLogin')) $('#tabLogin').onclick = () => tabTo('login');
+  if ($('#tabSignup')) $('#tabSignup').onclick = () => tabTo('signup');
+  if ($('#toReset')) $('#toReset').onclick = (e) => { e.preventDefault(); tabTo('reset'); };
+  if ($('#toLogin')) $('#toLogin').onclick = (e) => { e.preventDefault(); tabTo('login'); };
   if ($('#doSignup')) $('#doSignup').onclick = async (e) => {
     const b = e.target; busy(b, true, 'إنشاء حساب');
     try {
