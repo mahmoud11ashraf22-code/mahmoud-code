@@ -197,7 +197,7 @@
     if (page === 'vs-ai') renderVsAi();
     if (page === 'card') renderCard();
   }
-  window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200].forEach(function (t) { setTimeout(handle, t); }); });
+  window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000, 4200].forEach(function (t) { setTimeout(handle, t); }); });
   setTimeout(() => {
     const nav = document.getElementById('mainnav');
     if (nav && !nav.querySelector('[data-nav="vs-ai"]')) {
