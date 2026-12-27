@@ -1,3 +1,6 @@
+/* referral code from ?ref= or #/account?ref= */
+window.mcRefCode = window.mcRefCode || function () { try { var m = (location.search || "").match(/[?&]ref=([A-Za-z0-9]+)/) || (location.hash || "").match(/[?&]ref=([A-Za-z0-9]+)/); return m ? m[1] : ""; } catch (e) { return ""; } };
+function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
 /* MAHMOUD CODE — auth screen: minimal, phone + password.
    Guests see the logo and the card only; the rest of the platform stays behind the gate. */
 (function () {
