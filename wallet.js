@@ -54,7 +54,7 @@
   }
 
   /* ---------------- student wallet ---------------- */
-  var paintedAt = 0;
+  var paintedAt = 0; var walletCall = null; function fetchWallet() { if (walletCall) return walletCall; walletCall = api("/me/wallet").catch(function (e) { walletCall = null; throw e; }); return walletCall; }
   async function renderWallet() {
     if (!token()) return guest('سجّل دخولك عشان تشوف رصيدك وتعبّيه.');
     if (paintedAt && Date.now() - paintedAt < 60000 && document.getElementById('wAmt')) return;
@@ -70,7 +70,7 @@
         '<p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">آخر رقم محفوظ — بنحدّثه دلوقتي…</p></div>';
     }
     var w;
-    try { w = await api('/me/wallet'); }
+    try { w = await (window.__mcWalletPrefetch || fetchWallet()); }
     catch (e) { box.innerHTML = '<div class="card" style="color:#f87171">' + esc(e.message) + '</div>'; return; }
     paintedAt = Date.now();
     try { localStorage.setItem('mc.wallet.cache', JSON.stringify({ balance_egp: w.balance_egp || 0, at: Date.now() })); } catch (e) {}
