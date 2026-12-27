@@ -251,6 +251,8 @@
     paint();
   }
 
-  window.addEventListener('hashchange', () => setTimeout(mount, 80));
-  setTimeout(mount, 700);
+  window.addEventListener('hashchange', () => { [60, 200, 500, 1100, 2000].forEach((t) => setTimeout(mount, t)); });
+  [400, 900, 1600, 2600, 4200].forEach((t) => setTimeout(mount, t));
+  /* watchdog: the lesson view re-renders and can wipe the card — put it back */
+  setInterval(() => { try { mount(); } catch (e) {} }, 2500);
 })();
