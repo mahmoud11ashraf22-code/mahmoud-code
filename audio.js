@@ -1,11 +1,43 @@
 /* MAHMOUD CODE — lesson audio player: play, speed, saved position */
 (function () {
   window.LESSON_AUDIO = {
+    'css-01': 'audio/css-01.ogg',
+    'css-02': 'audio/css-02.ogg',
+    'css-03': 'audio/css-03.ogg',
+    'css-04': 'audio/css-04.ogg',
+    'css-05': 'audio/css-05.ogg',
+    'css-06': 'audio/css-06.ogg',
+    'css-07': 'audio/css-07.ogg',
+    'css-08': 'audio/css-08.ogg',
+    'css-09': 'audio/css-09.ogg',
     'fun-01': 'audio/fun-01.ogg',
     'fun-02': 'audio/fun-02.ogg',
     'fun-03': 'audio/fun-03.ogg',
     'fun-04': 'audio/fun-04.ogg',
-    'fun-05': 'audio/fun-05.ogg'
+    'fun-05': 'audio/fun-05.ogg',
+    'fun-06': 'audio/fun-06.ogg',
+    'html-01': 'audio/html-01.ogg',
+    'html-02': 'audio/html-02.ogg',
+    'html-03': 'audio/html-03.ogg',
+    'html-04': 'audio/html-04.ogg',
+    'html-05': 'audio/html-05.ogg',
+    'html-06': 'audio/html-06.ogg',
+    'html-07': 'audio/html-07.ogg',
+    'html-08': 'audio/html-08.ogg',
+    'js-01': 'audio/js-01.ogg',
+    'js-02': 'audio/js-02.ogg',
+    'js-03': 'audio/js-03.ogg',
+    'js-04': 'audio/js-04.ogg',
+    'js-05': 'audio/js-05.ogg',
+    'js-06': 'audio/js-06.ogg',
+    'js-07': 'audio/js-07.ogg',
+    'js-08': 'audio/js-08.ogg',
+    'js-09': 'audio/js-09.ogg',
+    'js-10': 'audio/js-10.ogg',
+    'js-11': 'audio/js-11.ogg',
+    'js-12': 'audio/js-12.ogg',
+    'js-13': 'audio/js-13.ogg',
+    'js-14': 'audio/js-14.ogg'
   };
   const KEY = (id) => 'mc_audio_' + id;
 
