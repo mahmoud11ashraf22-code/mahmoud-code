@@ -1,4 +1,4 @@
-/* MAHMOUD CODE — module 16: virtual classroom (group session + chat + board) */
+/* MAHMOUD CODE — module 16: virtual classroom (real 9k contract) */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
   var timers = [];
@@ -22,152 +22,243 @@
     }
     return j;
   }
-  function when(s) { return s ? String(s).slice(11, 16) : ''; }
+  function hhmm(s) { return s ? String(s).slice(11, 16) : ''; }
 
-  async function renderClass(groupId) {
+  /* ---------- group lobby: pick/create a classroom ---------- */
+  async function renderLobby(groupId) {
     stopAll();
     var app = document.getElementById('app');
     if (!token()) { toast('سجّل دخول عشان تدخل الفصل', 'err'); location.hash = '#/account'; return; }
-    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بجهّز الفصل…</div></section>';
+    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بجيب فصول المجموعة…</div></section>';
     var g;
     try { g = await api('/groups/' + encodeURIComponent(groupId)); }
     catch (e) {
-      app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:30px"><h3>مش قادر أفتح الفصل</h3><p style="color:var(--muted)">' + esc(e.message) + '</p><a class="btn btn-ghost btn-sm" href="#/groups">المجموعات</a></div></section>';
+      app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:30px"><h3>مش قادر أفتح المجموعة</h3><p style="color:var(--muted)">' + esc(e.message) + '</p><a class="btn btn-ghost btn-sm" href="#/groups">المجموعات</a></div></section>';
       return;
     }
-    var group = g.group || {}, members = g.members || [], rooms = (g.rooms || []).filter(function (r) { return r.status === 'open'; });
+    var group = g.group || {}, rooms = g.rooms || [], members = g.members || [];
+    var classes = g.classrooms || group.classrooms || [];
+    app.innerHTML = '<section class="sec" style="padding-top:28px">' +
+      '<div class="sec-head"><div><h2>فصول: ' + esc(group.name) + '</h2><p>' + (group.joined ? 'اختار فصل أو افتح واحد جديد.' : 'انضم للمجموعة الأول عشان تفتح فصل.') + '</p></div>' +
+      '<a class="btn btn-ghost btn-sm" href="#/group/' + esc(groupId) + '">المجموعة</a></div>' +
+      (classes.length ? '<div class="grid g2">' + classes.map(function (c) {
+        return '<div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><h3 style="margin:0">' + esc(c.title) + '</h3>' +
+          '<div class="crumb">' + (c.status === 'open' ? 'مفتوح' : 'مقفول') + ' · ' + (c.present_count || 0) + ' حاضر</div></div>' +
+          '<a class="btn btn-primary btn-sm" href="#/classroom/' + esc(c.id) + '">ادخل</a></div></div>';
+      }).join('') + '</div>' : '<div class="card" style="text-align:center;padding:28px"><h3>مفيش فصول لسه</h3><p style="color:var(--muted)">افتح أول فصل وابدأ مع ' + members.length + ' عضو.</p></div>') +
+      (group.joined ? '<div class="card" style="margin-top:14px"><div class="crumb">افتح فصل جديد</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="clsTitle" placeholder="اسم الفصل" style="flex:1;min-width:150px;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:9px;color:#eee">' +
+        '<button class="btn btn-primary btn-sm" id="clsNew">افتح</button></div><div id="clsMsg" style="margin-top:8px;font-size:13px"></div></div>' : '') +
+      '</section>';
+    var nb = document.getElementById('clsNew');
+    if (nb) nb.onclick = async function () {
+      nb.disabled = true;
+      try {
+        var r = await api('/groups/' + encodeURIComponent(groupId) + '/classrooms', { method: 'POST', body: { title: document.getElementById('clsTitle').value.trim() || 'فصل افتراضي' } });
+        location.hash = '#/classroom/' + (r.classroom && r.classroom.id);
+      } catch (e) { document.getElementById('clsMsg').style.color = '#f87171'; document.getElementById('clsMsg').textContent = e.message; nb.disabled = false; }
+    };
+  }
+
+  /* ---------- classroom ---------- */
+  async function renderRoom(classId) {
+    stopAll();
+    var app = document.getElementById('app');
     var me = user() || {};
-    var isHost = group.my_role === 'owner' || group.my_role === 'moderator';
-    var room = rooms[0] || null;
+    var state = null, lastSeq = 0, boardVersion = 0, canvas, ctx, color = '#ffffff', drawing = false, lastPt = null;
+    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بدخل الفصل…</div></section>';
+    try { await api('/classrooms/' + encodeURIComponent(classId) + '/join', { method: 'POST', body: {} }); } catch (e) { }
+    try { state = await api('/classrooms/' + encodeURIComponent(classId)); }
+    catch (e) {
+      app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:30px"><h3>مش قادر أدخل الفصل</h3><p style="color:var(--muted)">' + esc(e.code === 'classroom_closed' ? 'الفصل مقفول.' : e.message) + '</p><a class="btn btn-ghost btn-sm" href="#/groups">المجموعات</a></div></section>';
+      return;
+    }
+    var c = state.classroom || {}, board = state.board || {}, parts = c.participants || [];
+    lastSeq = state.last_seq || 0;
+    boardVersion = board.version || 0;
 
     app.innerHTML = '<section class="sec" style="padding-top:28px">' +
-      '<div class="sec-head"><div><h2>فصل: ' + esc(group.name) + '</h2><p>' + (room ? 'الفصل مفتوح — ' + esc(room.title) : 'مفيش جلسة مفتوحة') + ' · ' + members.length + ' مشارك</p></div>' +
-      '<a class="btn btn-ghost btn-sm" href="#/group/' + esc(groupId) + '">المجموعة</a></div>' +
-      '<div class="grid g3" style="margin-bottom:14px">' +
-        '<div class="card" style="text-align:center"><div class="crumb">حالة الفصل</div><h3 style="margin:6px 0 0">' + (room ? 'شغّال' : 'مقفول') + '</h3>' +
-          (isHost ? (room ? '<button class="btn btn-ghost btn-sm" style="margin-top:8px" id="clsClose">اقفل الجلسة</button>' : '<button class="btn btn-primary btn-sm" style="margin-top:8px" id="clsOpen">افتح فصل</button>') : '') + '</div>' +
-        '<div class="card"><div class="crumb">المشاركين (' + members.length + ')</div><div style="margin-top:8px;max-height:110px;overflow:auto">' +
-          members.slice(0, 12).map(function (m) {
-            return '<div style="font-size:12.5px;padding:3px 0">' + esc(m.name) + (m.role === 'owner' ? ' <span class="crumb">· مضيف</span>' : m.role === 'moderator' ? ' <span class="crumb">· مشرف</span>' : '') + (m.id === me.id ? ' <span class="crumb">· أنت</span>' : '') + '</div>';
+      '<div class="sec-head"><div><h2>' + esc(c.title) + '</h2><p>' + (c.status === 'open' ? 'مفتوح' : 'مقفول') + ' · المضيف ' + esc((c.host && c.host.name) || '') + ' · ' + (c.present_count || 0) + ' حاضر</p></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/class/' + esc(c.group_id) + '">فصول المجموعة</a>' +
+      (c.is_host ? (c.status === 'open' ? '<button class="btn btn-ghost btn-sm" id="cClose">اقفل</button>' : '<button class="btn btn-primary btn-sm" id="cOpen">افتح</button>') : '') +
+      '<button class="btn btn-ghost btn-sm" id="cLeave">خروج</button></div></div>' +
+      '<div class="grid g2" style="margin-bottom:14px">' +
+        '<div class="card"><div class="crumb">المشاركين (' + parts.length + ')</div><div style="margin-top:8px;max-height:120px;overflow:auto">' +
+          parts.map(function (p) {
+            return '<div style="display:flex;gap:8px;align-items:center;padding:4px 0;font-size:12.5px"><span style="flex:1">' + esc(p.name) + (p.role === 'host' ? ' <span class="crumb">· مضيف</span>' : '') + (p.id === me.id ? ' <span class="crumb">· أنت</span>' : '') + '</span>' +
+              (p.present ? '<span style="color:#4ade80;font-size:11px">حاضر</span>' : '<span class="crumb">غايب</span>') +
+              (c.is_host && p.role !== 'host' ? '<button class="btn btn-ghost btn-sm" data-kick="' + esc(p.id) + '">طرد</button>' : '') + '</div>';
           }).join('') + '</div></div>' +
-        '<div class="card"><div class="crumb">أدوات</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
-          '<button class="btn btn-ghost btn-sm" id="clsSave">احفظ السبورة</button>' +
-          '<button class="btn btn-ghost btn-sm" id="clsClear">امسح السبورة</button></div>' +
-          '<div class="crumb" style="margin-top:8px">السبورة محلية على جهازك لحد ما يوصل API مزامنة السبورة.</div></div>' +
+        '<div class="card"><div class="crumb">الحالة</div>' +
+          '<div style="margin-top:8px;font-size:13px">نسخة السبورة: <b>' + boardVersion + '</b></div>' +
+          '<div class="crumb" style="margin-top:4px">الشات والسبورة بيتحدّثوا كل 2.5 ثانية.</div>' +
+          (c.is_host ? '<button class="btn btn-ghost btn-sm" style="margin-top:10px" id="cClear">امسح السبورة للكل</button>' : '') + '</div>' +
       '</div>' +
       '<div class="grid g2">' +
         '<div class="card"><div class="crumb">السبورة</div>' +
-          '<canvas id="clsBoard" style="width:100%;height:320px;touch-action:none;background:#0b0b14;border:1px solid var(--line);border-radius:12px;margin-top:10px"></canvas>' +
+          '<canvas id="cBoard" style="width:100%;height:300px;touch-action:none;background:#0b0b14;border:1px solid var(--line);border-radius:12px;margin-top:10px"></canvas>' +
           '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center">' +
-          ['#ffffff', '#22e1ff', '#7c5cff', '#ff5ea8', '#4ade80'].map(function (c) {
-            return '<button class="btn btn-ghost btn-sm" data-col="' + c + '" style="width:28px;height:28px;padding:0;background:' + c + ';border-radius:8px"></button>';
-          }).join('') +
-          '<button class="btn btn-ghost btn-sm" data-col="#0b0b14">ممحاة</button>' +
-          '<span class="crumb">ارسم بالماوس أو بإصبعك</span></div></div>' +
-        '<div class="card"><div class="crumb">الشات' + (room ? '' : ' (افتح فصل الأول)') + '</div>' +
-          '<div id="clsMsgs" style="height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>' +
-          (room ? '<div style="display:flex;gap:8px;margin-top:10px"><input id="clsText" placeholder="اكتب…" style="flex:1;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:9px;color:#eee"><button class="btn btn-primary btn-sm" id="clsSend">ابعت</button></div>' : '') +
-        '</div>' +
+            ['#ffffff', '#22e1ff', '#7c5cff', '#ff5ea8', '#4ade80'].map(function (cc) {
+              return '<button class="btn btn-ghost btn-sm" data-col="' + cc + '" style="width:26px;height:26px;padding:0;background:' + cc + ';border-radius:7px"></button>';
+            }).join('') +
+            '<input id="cText" placeholder="نص على السبورة" style="flex:1;min-width:110px;background:#0a0a14;border:1px solid var(--line);border-radius:8px;padding:7px;color:#eee;font-size:12.5px">' +
+            '<button class="btn btn-ghost btn-sm" id="cAddText">ضيف نص</button></div></div>' +
+        '<div class="card"><div class="crumb">الشات</div>' +
+          '<div id="cMsgs" style="height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>' +
+          '<div style="display:flex;gap:8px;margin-top:10px"><input id="cMsg" placeholder="اكتب رسالة…" style="flex:1;background:#0a0a14;border:1px solid var(--line);border-radius:10px;padding:9px;color:#eee"><button class="btn btn-primary btn-sm" id="cSend">ابعت</button></div>' +
+          '<div id="cErr" style="margin-top:6px;font-size:12.5px;color:#f87171"></div></div>' +
       '</div></section>';
 
-    /* open / close session */
-    var open = document.getElementById('clsOpen');
-    if (open) open.onclick = async function () {
-      open.disabled = true;
-      try { var r = await api('/groups/' + encodeURIComponent(groupId) + '/rooms', { method: 'POST', body: { title: 'فصل افتراضي' } }); renderClass(groupId); }
-      catch (e) { open.disabled = false; toast(e.message, 'err'); }
-    };
-    var close = document.getElementById('clsClose');
-    if (close) close.onclick = async function () {
-      close.disabled = true;
-      try { await api('/rooms/' + encodeURIComponent(room.id) + '/close', { method: 'POST', body: {} }); toast('الجلسة اتقفلت', 'ok'); renderClass(groupId); }
-      catch (e) { close.disabled = false; toast(e.code === 'not_room_host' ? 'الإغلاق للمضيف بس' : e.message, 'err'); }
-    };
-
-    /* board */
-    var canvas = document.getElementById('clsBoard');
-    var ctx = canvas.getContext('2d');
-    var color = '#ffffff', drawing = false, last = null;
+    /* board setup */
+    canvas = document.getElementById('cBoard');
+    ctx = canvas.getContext('2d');
     function fit() {
       var r = canvas.getBoundingClientRect();
       var dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.4;
     }
     fit();
     window.addEventListener('resize', fit);
-    function pos(ev) {
+
+    function applyOps(ops) {
+      (ops || []).forEach(function (o) {
+        if (o.version && o.version <= boardVersion && o.version !== 0) return;
+        if (o.version) boardVersion = Math.max(boardVersion, o.version);
+        var p = o.payload || {};
+        if (o.op === 'draw') {
+          var pts = p.points || [];
+          ctx.strokeStyle = p.color || '#fff';
+          ctx.beginPath();
+          pts.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); });
+          ctx.stroke();
+        } else if (o.op === 'text') {
+          ctx.fillStyle = p.color || '#fff';
+          ctx.font = '14px system-ui, sans-serif';
+          ctx.fillText(String(p.text || ''), p.x || 10, p.y || 20);
+        } else if (o.op === 'clear') {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      });
+    }
+    applyOps(board.ops || []);
+
+    var pending = [];
+    function flush() {
+      if (!pending.length) return;
+      var ops = pending.slice(0, 50); pending = [];
+      api('/classrooms/' + encodeURIComponent(classId) + '/board', { method: 'POST', body: { ops: ops } })
+        .then(function (r) { boardVersion = Math.max(boardVersion, r.board_version || boardVersion); })
+        .catch(function (e) {
+          var el = document.getElementById('cErr');
+          if (el) el.textContent = e.code === 'not_host' ? 'المسح للمضيف بس' : e.code === 'classroom_closed' ? 'الفصل مقفول' : e.message;
+        });
+    }
+    timers.push(setInterval(flush, 1200));
+
+    var stroke = [];
+    function pt(ev) {
       var r = canvas.getBoundingClientRect();
       var t = ev.touches ? ev.touches[0] : ev;
-      return { x: t.clientX - r.left, y: t.clientY - r.top };
+      return [Math.round(t.clientX - r.left), Math.round(t.clientY - r.top)];
     }
-    function start(ev) { ev.preventDefault(); drawing = true; last = pos(ev); }
+    function down(ev) { ev.preventDefault(); drawing = true; stroke = [pt(ev)]; lastPt = stroke[0]; }
     function move(ev) {
       if (!drawing) return;
       ev.preventDefault();
-      var p = pos(ev);
-      ctx.strokeStyle = color;
-      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-      last = p;
+      var p = pt(ev);
+      stroke.push(p);
+      ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(lastPt[0], lastPt[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+      lastPt = p;
     }
-    function end() { drawing = false; }
-    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', end);
-    canvas.addEventListener('touchstart', start, { passive: false });
-    canvas.addEventListener('touchmove', move, { passive: false });
-    canvas.addEventListener('touchend', end);
-    app.querySelectorAll('[data-col]').forEach(function (b) {
-      b.onclick = function () { color = b.dataset.col; };
-    });
-    document.getElementById('clsClear').onclick = function () { ctx.clearRect(0, 0, canvas.width, canvas.height); };
-    document.getElementById('clsSave').onclick = function () {
-      var a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = 'board-' + Date.now() + '.png';
-      a.click();
+    function up() {
+      if (!drawing) return;
+      drawing = false;
+      if (stroke.length > 1) pending.push({ op: 'draw', payload: { points: stroke, color: color } });
+      stroke = [];
+    }
+    canvas.addEventListener('mousedown', down); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+    canvas.addEventListener('touchstart', down, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', up);
+    app.querySelectorAll('[data-col]').forEach(function (b) { b.onclick = function () { color = b.dataset.col; }; });
+
+    var addText = document.getElementById('cAddText');
+    if (addText) addText.onclick = function () {
+      var t = document.getElementById('cText').value.trim();
+      if (!t) return;
+      var x = 20, y = 40 + Math.floor(Math.random() * 200);
+      ctx.fillStyle = color; ctx.font = '14px system-ui, sans-serif'; ctx.fillText(t, x, y);
+      pending.push({ op: 'text', payload: { x: x, y: y, text: t, color: color } });
+      document.getElementById('cText').value = '';
     };
 
+    var clearBtn = document.getElementById('cClear');
+    if (clearBtn) clearBtn.onclick = function () {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pending.push({ op: 'clear', payload: {} });
+    };
+
+    /* host + membership actions */
+    var closeB = document.getElementById('cClose'), openB = document.getElementById('cOpen');
+    if (closeB) closeB.onclick = async function () { try { await api('/classrooms/' + encodeURIComponent(classId) + '/close', { method: 'POST', body: {} }); renderRoom(classId); } catch (e) { toast(e.message, 'err'); } };
+    if (openB) openB.onclick = async function () { try { await api('/classrooms/' + encodeURIComponent(classId) + '/open', { method: 'POST', body: {} }); renderRoom(classId); } catch (e) { toast(e.message, 'err'); } };
+    document.getElementById('cLeave').onclick = async function () {
+      try { await api('/classrooms/' + encodeURIComponent(classId) + '/leave', { method: 'POST', body: {} }); } catch (e) { }
+      location.hash = '#/class/' + c.group_id;
+    };
+    app.querySelectorAll('[data-kick]').forEach(function (b) {
+      b.onclick = async function () {
+        try { await api('/classrooms/' + encodeURIComponent(classId) + '/members/' + encodeURIComponent(b.dataset.kick) + '/kick', { method: 'POST', body: {} }); toast('اتطرد', 'ok'); renderRoom(classId); }
+        catch (e) { toast(e.code === 'cannot_kick_host' ? 'مش ممكن تطرد المضيف' : e.message, 'err'); }
+      };
+    });
+
     /* chat */
-    if (room) {
-      var since = '', seen = {}, busy = false;
-      var pull = async function () {
-        if (busy) return; busy = true;
-        try {
-          var j = await api('/rooms/' + encodeURIComponent(room.id) + (since ? '?since=' + encodeURIComponent(since) : ''));
-          busy = false;
-          var msgs = (j.messages || []).filter(function (m) { if (seen[m.id]) return false; seen[m.id] = 1; return true; });
-          if (msgs.length) since = msgs[msgs.length - 1].created_at;
-          var host = document.getElementById('clsMsgs');
-          if (!host) { stopAll(); return; }
-          msgs.forEach(function (m) {
+    var send = document.getElementById('cSend');
+    if (send) send.onclick = async function () {
+      var inp = document.getElementById('cMsg');
+      var v = inp.value.trim();
+      if (!v) return;
+      try {
+        await api('/rooms/' + encodeURIComponent(c.room_id) + '/messages', { method: 'POST', body: { text: v } });
+        inp.value = ''; poll();
+      } catch (e) { document.getElementById('cErr').textContent = e.code === 'room_closed' ? 'الفصل مقفول.' : e.message; }
+    };
+
+    /* events polling */
+    var seenMsg = {};
+    async function poll() {
+      try {
+        var j = await api('/classrooms/' + encodeURIComponent(classId) + '/events?since=' + lastSeq);
+        lastSeq = j.last_seq || lastSeq;
+        var host = document.getElementById('cMsgs');
+        (j.events || []).forEach(function (ev) {
+          if (ev.kind === 'message' && host) {
+            var m = ev.payload || {};
+            if (m.message_id && seenMsg[m.message_id]) return;
+            if (m.message_id) seenMsg[m.message_id] = 1;
             var d = document.createElement('div');
-            var mine = m.user && m.user.id === me.id;
-            d.style.cssText = 'padding:7px 9px;border-radius:9px;font-size:12.5px;background:' + (mine ? 'rgba(124,92,255,.18)' : 'rgba(255,255,255,.05)');
-            d.innerHTML = '<div class="crumb">' + esc((m.user && m.user.name) || '') + ' · ' + esc(when(m.created_at)) + '</div>' + (m.text ? '<div>' + esc(m.text) + '</div>' : '') + (m.code ? '<pre dir="ltr" style="margin:4px 0 0;font-size:11.5px;background:#0a0a14;padding:6px;border-radius:6px;overflow:auto">' + esc(m.code) + '</pre>' : '');
+            d.style.cssText = 'padding:7px 9px;border-radius:9px;font-size:12.5px;background:rgba(255,255,255,.05)';
+            d.innerHTML = '<div class="crumb">' + esc(m.name || '') + ' · ' + esc(hhmm(ev.created_at || ev.ts)) + '</div>' +
+              (m.text ? '<div>' + esc(m.text) + '</div>' : '') +
+              (m.code ? '<pre dir="ltr" style="margin:4px 0 0;font-size:11.5px;background:#0a0a14;padding:6px;border-radius:6px;overflow:auto">' + esc(m.code) + '</pre>' : '');
             host.appendChild(d);
             host.scrollTop = host.scrollHeight;
-          });
-        } catch (e) { busy = false; }
-      };
-      pull();
-      timers.push(setInterval(pull, 3000));
-      var send = document.getElementById('clsSend');
-      if (send) send.onclick = async function () {
-        var inp = document.getElementById('clsText');
-        var v = inp.value.trim();
-        if (!v) return;
-        try { await api('/rooms/' + encodeURIComponent(room.id) + '/messages', { method: 'POST', body: { text: v } }); inp.value = ''; pull(); }
-        catch (e) { toast(e.code === 'room_closed' ? 'الجلسة اتقفلت' : e.message, 'err'); }
-      };
+          }
+        });
+        if (j.board_tail && j.board_tail.length) applyOps(j.board_tail);
+      } catch (e) { }
     }
+    poll();
+    timers.push(setInterval(poll, 2500));
   }
 
   function handle() {
     var h = (location.hash || '#/').slice(2).split('?')[0];
     var parts = h.split('/');
-    if (parts[0] === 'class' && parts[1]) return renderClass(decodeURIComponent(parts[1]));
+    if (parts[0] === 'classroom' && parts[1]) return renderRoom(decodeURIComponent(parts[1]));
+    if (parts[0] === 'class' && parts[1]) return renderLobby(decodeURIComponent(parts[1]));
     stopAll();
   }
   window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000].forEach(function (t) { setTimeout(handle, t); }); });
@@ -175,10 +266,10 @@
     var nav = document.getElementById('mainnav');
     if (nav && !nav.querySelector('[data-nav="class"]')) {
       var a = document.createElement('a');
-      a.href = '#/class/'; a.dataset.nav = 'class'; a.textContent = 'الفصل';
+      a.href = '#/class/H7ZTVA1KT3X4RA'; a.dataset.nav = 'class'; a.textContent = 'الفصل';
       nav.insertBefore(a, nav.querySelector('[data-nav="pricing"]'));
     }
     [0, 300, 700, 1400, 2200].forEach(function (t) { setTimeout(handle, t); });
   }, 560);
-  if (window.mcRoute) window.mcRoute('class', handle);
+  if (window.mcRoute) { window.mcRoute('class', handle); window.mcRoute('classroom', handle); }
 })();
