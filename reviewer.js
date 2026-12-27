@@ -107,7 +107,7 @@
   window.addEventListener('hashchange', function () { setTimeout(function () { if ((location.hash || '').indexOf('#/codereview') === 0) render(); }, 120); });
   setTimeout(function () {
     var nav = document.getElementById('mainnav');
-    if (nav && !nav.querySelector('[data-nav="codereview"]')) {
+    if (nav && !nav.querySelector('a[href="#/codereview"]')) {
       var a = document.createElement('a');
       a.href = '#/codereview'; a.dataset.nav = 'codereview'; a.textContent = 'المراجع الآلي';
       var anchor = nav.querySelector('[data-nav="review"]') || nav.querySelector('[data-nav="pricing"]');
