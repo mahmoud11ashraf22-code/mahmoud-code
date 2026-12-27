@@ -108,7 +108,7 @@
       st.email = email; st.code = code;
       st.reset = j.reset_token || (j.data && j.data.reset_token) || '';
       if (!st.reset) { setErr('rsCode', 'السيرفر رجّع رد غير متوقع — جرّب تاني.'); return; }
-      drawNewPassword();
+      st.busy = false; drawNewPassword();
       return;
     } catch (e) {
       if (e.code === 'invalid_code' || /code/i.test(e.code || '')) setErr('rsCode', errText(e, 'start'));
