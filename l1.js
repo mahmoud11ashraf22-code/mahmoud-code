@@ -34,15 +34,15 @@ window.CURRICULUM.push({
       id: 'fun-03', title: 'القرارات: if بالتفكير', minutes: 7, mode: 'js',
       goal: 'تكتب كل الاحتمالات قبل ما تكتب كود.',
       blocks: [],
-      task: 'اكتب <code>checkAge(age)</code>: "غير صحيح" لو السن أقل من 0 أو أكبر من 120، "طفل" أقل من 13، "مراهق" أقل من 20، "بالغ" غير كده.',
+      task: 'اكتب <code>checkAge(age)</code>: "invalid" لو السن أقل من 0 أو أكبر من 120، "child" أقل من 13، "teen" أقل من 20، "adult" غير كده.',
       starter: 'function checkAge(age) {\n\n}\n',
-      solution: 'function checkAge(age) {\n  if (age < 0 || age > 120) return "غير صحيح";\n  if (age < 13) return "طفل";\n  if (age < 20) return "مراهق";\n  return "بالغ";\n}',
+      solution: 'function checkAge(age) {\n  if (age < 0 || age > 120) return "invalid";\n  if (age < 13) return "child";\n  if (age < 20) return "teen";\n  return "adult";\n}',
       hints: ['ابدأ بشرط القيمة الغلط.', 'بعد كده رتب الشروط من الأصغر للأكبر.'],
       checks: [
-        { label: 'سن 8 = طفل', expr: 'checkAge(8)', expect: 'طفل' },
-        { label: 'سن 15 = مراهق', expr: 'checkAge(15)', expect: 'مراهق' },
-        { label: 'سن 30 = بالغ', expr: 'checkAge(30)', expect: 'بالغ' },
-        { label: 'سن -5 = غير صحيح', expr: 'checkAge(-5)', expect: 'غير صحيح' }
+        { label: 'سن 8 = child', expr: 'checkAge(8)', expect: 'child' },
+        { label: 'سن 15 = teen', expr: 'checkAge(15)', expect: 'teen' },
+        { label: 'سن 30 = adult', expr: 'checkAge(30)', expect: 'adult' },
+        { label: 'سن -5 = invalid', expr: 'checkAge(-5)', expect: 'invalid' }
       ]
     },
     {
@@ -109,9 +109,9 @@ window.CURRICULUM.push({
       id: 'git-02', title: 'add و commit', minutes: 8, mode: 'shell',
       goal: 'تحفظ تغييراتك في كوميت.',
       blocks: [],
-      task: 'جهّز الملفات واعمل كوميت رسالته «أول نسخة».',
+      task: 'جهّز الملفات واعمل كوميت رسالته «first commit».',
       starter: '# اكتب الأوامر هنا\n',
-      solution: 'git init\ngit add .\ngit commit -m "أول نسخة"',
+      solution: 'git init\ngit add .\ngit commit -m "first commit"',
       hints: ['git add . بعدين git commit -m "..."'],
       checks: [
         { label: 'استخدمت git add', any: ['^git add (\\.|-A|index\\.html)$'] },
@@ -170,7 +170,7 @@ window.CURRICULUM.push({
         { note: 'العناوين بتتدرج من <code>&lt;h1&gt;</code> (أكبر وأهم) لحد <code>&lt;h6&gt;</code>. استخدم <code>h1</code> واحد بس في الصفحة.' }
       ],
       task: 'اكتب صفحة فيها <code>h1</code> مكتوب فيه <b>Hello World</b>، وجواها <code>title</code> اسمه <b>My First Page</b>.',
-      starter: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <!-- اكتب العنوان هنا -->\n</head>\n<body>\n  <!-- اكتب أول عنوان هنا -->\n</body>\n</html>',
+      starter: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <!-- اكتب The Title هنا -->\n</head>\n<body>\n  <!-- اكتب أول عنوان هنا -->\n</body>\n</html>',
       solution: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>',
       hints: ['العنوان اللي في التاب بيتكتب جوه <code>&lt;title&gt;</code> في الـ head.', 'العنوان الكبير في الصفحة هو <code>&lt;h1&gt;</code>، ومحتواه بين الفتح والقفل.'],
       checks: [
@@ -373,8 +373,8 @@ window.CURRICULUM.push({
         { note: 'ألوان ممكن تكتبها باسم (<code>red</code>) أو هيكس (<code>#ff0000</code>) أو <code>rgb(255,0,0)</code>.' }
       ],
       task: 'خلي خلفية الصفحة سودا (<code>#0a0a14</code>) والنص أبيض، وخلي لون الـ h1 أزرق فاتح (<code>#22e1ff</code>).',
-      starter: '<style>\n  /* اكتب القواعد هنا */\n</style>\n<h1>أول ستايل ليا</h1>',
-      solution: '<style>\n  body { background: #0a0a14; color: #ffffff; }\n  h1 { color: #22e1ff; }\n</style>\n<h1>أول ستايل ليا</h1>',
+      starter: '<style>\n  /* write your rules here */\n</style>\n<h1>My First Style</h1>',
+      solution: '<style>\n  body { background: #0a0a14; color: #ffffff; }\n  h1 { color: #22e1ff; }\n</style>\n<h1>My First Style</h1>',
       hints: ['القاعدة بتتكتب: selector { property: value; }', 'الـ body للخلفية والنص، والـ h1 للون العنوان.'],
       checks: [
         { label: 'خلفية الصفحة غامقة', fn: (c) => c.css('body', 'backgroundColor') === 'rgb(10, 10, 20)' || `الخلفية دلوقتي: ${c.css('body', 'backgroundColor')}` },
@@ -396,8 +396,8 @@ window.CURRICULUM.push({
         { tip: 'استخدم <code>rem</code> بدل <code>px</code> في المشاريع الكبيرة: <code>1rem</code> = 16px، ولو المستخدم كبّر الخط في المتصفح كل حاجة بتكبر معاه.' }
       ],
       task: 'خلي الـ h1 حجمه 42px وسمكه 900 ومحاذاته في النص، والفقرة حجمها 18px وارتفاع سطرها 1.8.',
-      starter: '<style>\n\n</style>\n<h1>العنوان</h1>\n<p>فقرة نصية للتجربة.</p>',
-      solution: '<style>\n  h1 { font-size: 42px; font-weight: 900; text-align: center; }\n  p { font-size: 18px; line-height: 1.8; }\n</style>\n<h1>العنوان</h1>\n<p>فقرة نصية للتجربة.</p>',
+      starter: '<style>\n\n</style>\n<h1>The Title</h1>\n<p>A sample paragraph.</p>',
+      solution: '<style>\n  h1 { font-size: 42px; font-weight: 900; text-align: center; }\n  p { font-size: 18px; line-height: 1.8; }\n</style>\n<h1>The Title</h1>\n<p>A sample paragraph.</p>',
       hints: ['حجم الخط = font-size، السمك = font-weight، المحاذاة = text-align.'],
       checks: [
         { label: 'حجم الـ h1 = 42px', fn: (c) => c.css('h1', 'fontSize') === '42px' || `الحجم: ${c.css('h1', 'fontSize')}` },
@@ -411,7 +411,7 @@ window.CURRICULUM.push({
       goal: 'تفهم إن كل عنصر صندوق، وتتحكم في حشوه وإطاره.',
       blocks: [
         { p: 'كل عنصر في CSS صندوق من 4 طبقات: المحتوى، الحشو (<b>padding</b>)، الإطار (<b>border</b>)، والمسافة بره (<b>margin</b>).' },
-        { code: '<style>\n  .card {\n    padding: 20px;\n    margin: 16px;\n    border: 1px solid #7c5cff;\n    border-radius: 14px;\n  }\n</style>\n<div class="card">كارت</div>' },
+        { code: '<style>\n  .card {\n    padding: 20px;\n    margin: 16px;\n    border: 1px solid #7c5cff;\n    border-radius: 14px;\n  }\n</style>\n<div class="card">Card</div>' },
         { list: [
           '<code>padding</code> مسافة جوه العنصر بين المحتوى والإطار.',
           '<code>margin</code> مسافة بره العنصر بينه وبين اللي جنبه.',
@@ -421,8 +421,8 @@ window.CURRICULUM.push({
         { note: '<code>class</code> بيتكتب في العنصر كده <code>class="card"</code>، وفي CSS بنستهدفه بنقطة: <code>.card</code>.' }
       ],
       task: 'اعمل div كلاسه card، حشوه 20px، إطاره 2px متصل لونه #7c5cff، وأركانه مدورة 16px.',
-      starter: '<style>\n  .card {\n\n  }\n</style>\n<div class="card">كارت</div>',
-      solution: '<style>\n  .card {\n    padding: 20px;\n    border: 2px solid #7c5cff;\n    border-radius: 16px;\n  }\n</style>\n<div class="card">كارت</div>',
+      starter: '<style>\n  .card {\n\n  }\n</style>\n<div class="card">Card</div>',
+      solution: '<style>\n  .card {\n    padding: 20px;\n    border: 2px solid #7c5cff;\n    border-radius: 16px;\n  }\n</style>\n<div class="card">Card</div>',
       hints: ['الإطار بيتكتب بثلاث قيم: سمك نوع لون.', 'الكلاس بيتستهدف بنقطة قبل الاسم.'],
       checks: [
         { label: 'في عنصر كلاسه card', fn: (c) => !!c.q('.card') || 'محتاج <div class="card">' },
@@ -444,8 +444,8 @@ window.CURRICULUM.push({
         { tip: 'خلي الظل شفاف شوية بلون مش أسود: <code>rgba(124,92,255,.6)</code> — بيبان أرقى من الأسود.' }
       ],
       task: 'خلي خلفية الزر تدرج من #7c5cff لـ #22e1ff بزاوية 135deg، والنص أبيض، وظل 0 12px 30px بلون #7c5cff.',
-      starter: '<style>\n  .btn { }\n</style>\n<button class="btn">ابدأ</button>',
-      solution: '<style>\n  .btn {\n    background: linear-gradient(135deg, #7c5cff, #22e1ff);\n    color: #ffffff;\n    box-shadow: 0 12px 30px #7c5cff;\n    border: 0;\n    padding: 12px 24px;\n  }\n</style>\n<button class="btn">ابدأ</button>',
+      starter: '<style>\n  .btn { }\n</style>\n<button class="btn">Start</button>',
+      solution: '<style>\n  .btn {\n    background: linear-gradient(135deg, #7c5cff, #22e1ff);\n    color: #ffffff;\n    box-shadow: 0 12px 30px #7c5cff;\n    border: 0;\n    padding: 12px 24px;\n  }\n</style>\n<button class="btn">Start</button>',
       hints: ['background: linear-gradient(...) بدل لون واحد.', 'box-shadow بتبدأ بالإزاحة الأفقية والرأسية.'],
       checks: [
         { label: 'الخلفية تدرج', fn: (c) => c.css('.btn', 'backgroundImage').includes('gradient') || `الخلفية: ${c.css('.btn', 'backgroundImage')}` },
@@ -458,7 +458,7 @@ window.CURRICULUM.push({
       goal: 'ترتب عناصر جنب بعضها وتوزعهم صح.',
       blocks: [
         { p: 'Flexbox أقوى طريقة لترتيب عناصر في صف أو عمود:' },
-        { code: '<style>\n  .row { display: flex; gap: 12px; justify-content: space-between; align-items: center; }\n</style>\n<div class="row">\n  <span>أ</span><span>ب</span><span>ج</span>\n</div>' },
+        { code: '<style>\n  .row { display: flex; gap: 12px; justify-content: space-between; align-items: center; }\n</style>\n<div class="row">\n  <span>A</span><span>B</span><span>C</span>\n</div>' },
         { list: [
           '<code>display: flex</code> يحوّل الأبناء لصف أفقي.',
           '<code>gap</code> المسافة بين العناصر.',
@@ -468,8 +468,8 @@ window.CURRICULUM.push({
         { warn: 'في RTL الترتيب بيبدأ من اليمين تلقائيًا — <code>flex-start</code> معناه يمين، مش شمال.' }
       ],
       task: 'خلي الحاوية .row فليكس بمسافة 12px، وتوزيع space-between، ومحاذاة رأسية center.',
-      starter: '<style>\n  .row { }\n</style>\n<div class="row"><span>أ</span><span>ب</span><span>ج</span></div>',
-      solution: '<style>\n  .row {\n    display: flex;\n    gap: 12px;\n    justify-content: space-between;\n    align-items: center;\n  }\n</style>\n<div class="row"><span>أ</span><span>ب</span><span>ج</span></div>',
+      starter: '<style>\n  .row { }\n</style>\n<div class="row"><span>A</span><span>B</span><span>C</span></div>',
+      solution: '<style>\n  .row {\n    display: flex;\n    gap: 12px;\n    justify-content: space-between;\n    align-items: center;\n  }\n</style>\n<div class="row"><span>A</span><span>B</span><span>C</span></div>',
       hints: ['أربع خصائص: display, gap, justify-content, align-items.'],
       checks: [
         { label: 'display: flex', fn: (c) => c.css('.row', 'display') === 'flex' || `display = ${c.css('.row', 'display')}` },
@@ -555,16 +555,16 @@ window.CURRICULUM.push({
         { list: ['حاوية .card بحشو وإطار مدور.', 'اسم بخط كبير.', 'زر بتدرج وظل.', 'كله متوسّط في النص.'] },
         { tip: 'ده أول تصميم ليك. خد وقتك في الألوان والمسافات — الفرق بين تصميم عادي واحترافي بيبقى في المسافات.' }
       ],
-      task: 'صمّم كارت فيه h2 بYour Name، وفقرة، وزر «تواصل»، بخلفية #12121f، إطار مدور 18px، وحشو 24px، والزر بتدرج.',
-      starter: '<style>\n  .card { }\n  .card h2 { }\n  .card .btn { }\n</style>\n<div class="card">\n  <h2>Your Name</h2>\n  <p>developer ويب بيتعلم from scratch.</p>\n  <button class="btn">تواصل</button>\n</div>',
-      solution: '<style>\n  body { background: #07070d; color: #fff; font-family: sans-serif; display: grid; place-items: center; min-height: 90vh; }\n  .card { background: #12121f; border: 1px solid #2a2a45; border-radius: 18px; padding: 24px; text-align: center; max-width: 320px; }\n  .card h2 { margin: 0 0 8px; font-size: 24px; }\n  .card p { color: #9a97b8; font-size: 14px; }\n  .card .btn { background: linear-gradient(135deg,#7c5cff,#22e1ff); color: #fff; border: 0; padding: 12px 22px; border-radius: 12px; box-shadow: 0 12px 30px -10px #7c5cff; font-weight: 700; }\n</style>\n<div class="card">\n  <h2>Mahmoud</h2>\n  <p>developer ويب بيتعلم from scratch.</p>\n  <button class="btn">تواصل</button>\n</div>',
+      task: 'صمّم Card فيه h2 بYour Name، وفقرة، وزر «Contact»، بخلفية #12121f، إطار مدور 18px، وحشو 24px، والزر بتدرج.',
+      starter: '<style>\n  .card { }\n  .card h2 { }\n  .card .btn { }\n</style>\n<div class="card">\n  <h2>Your Name</h2>\n  <p>a web developer learning from scratch.</p>\n  <button class="btn">Contact</button>\n</div>',
+      solution: '<style>\n  body { background: #07070d; color: #fff; font-family: sans-serif; display: grid; place-items: center; min-height: 90vh; }\n  .card { background: #12121f; border: 1px solid #2a2a45; border-radius: 18px; padding: 24px; text-align: center; max-width: 320px; }\n  .card h2 { margin: 0 0 8px; font-size: 24px; }\n  .card p { color: #9a97b8; font-size: 14px; }\n  .card .btn { background: linear-gradient(135deg,#7c5cff,#22e1ff); color: #fff; border: 0; padding: 12px 22px; border-radius: 12px; box-shadow: 0 12px 30px -10px #7c5cff; font-weight: 700; }\n</style>\n<div class="card">\n  <h2>Mahmoud</h2>\n  <p>a web developer learning from scratch.</p>\n  <button class="btn">Contact</button>\n</div>',
       hints: ['ابدأ بخلفية الكارت وحشوه، بعدين الأركان، بعدين الزر.', 'center للنص بيخلي الكارت شكله أنضف.'],
       checks: [
-        { label: 'في كارت .card', fn: (c) => !!c.q('.card') || 'محتاج div كلاسه card' },
-        { label: 'خلفية الكارت #12121f', fn: (c) => c.css('.card', 'backgroundColor') === 'rgb(18, 18, 31)' || `الخلفية: ${c.css('.card', 'backgroundColor')}` },
+        { label: 'في Card .card', fn: (c) => !!c.q('.card') || 'محتاج div كلاسه card' },
+        { label: 'خلفية الCard #12121f', fn: (c) => c.css('.card', 'backgroundColor') === 'rgb(18, 18, 31)' || `الخلفية: ${c.css('.card', 'backgroundColor')}` },
         { label: 'حشو 24px وأركان 18px', fn: (c) => (c.css('.card', 'paddingTop') === '24px' && c.css('.card', 'borderTopLeftRadius') === '18px') || `الحشو ${c.css('.card', 'paddingTop')} / التدوير ${c.css('.card', 'borderTopLeftRadius')}` },
         { label: 'الزر بتدرج', fn: (c) => c.css('.card .btn', 'backgroundImage').includes('gradient') || 'الزر محتاج تدرج' },
-        { label: 'في اسم ووصف وزر', fn: (c) => c.count('.card h2') === 1 && c.count('.card p') >= 1 && c.count('.card button') === 1 || 'ناقص عنصر من الكارت' }
+        { label: 'في اسم ووصف وزر', fn: (c) => c.count('.card h2') === 1 && c.count('.card p') >= 1 && c.count('.card button') === 1 || 'ناقص عنصر من الCard' }
       ]
     }
   ]
