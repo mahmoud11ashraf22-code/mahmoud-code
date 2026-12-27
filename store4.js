@@ -375,6 +375,7 @@
   function lockScreen(info) {
     var a = app();
     if (!a) return;
+    try { document.body.classList.remove('mc-scenes-mode'); } catch (e) { }
     try { document.body.classList.add('mc-locked-lesson'); } catch (e) {}
     var price = info.price ? money(info.price) + ' جنيه' : '';
     a.innerHTML = '<section class="sec" style="padding-top:36px" id="mcLockScreen">' +

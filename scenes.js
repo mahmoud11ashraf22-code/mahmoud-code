@@ -20,10 +20,10 @@
     st.err = '';
     try {
       var r = await fetch(API + '/lessons/' + encodeURIComponent(id) + '/scenes', { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
-      if (r.status === 402 || r.status === 403) return null;   /* store.js shows the paywall */
+      if (r.status === 402 || r.status === 403) { clearMode(); return null; }   /* store.js shows the paywall */
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var j = await r.json();
-      if (!j || !j.scenes || !j.scenes.length) return null;
+      if (!j || !j.scenes || !j.scenes.length) { clearMode(); return null; }
       st.data = j; st.id = id; st.i = 0; st.shown = 0;
       return j;
     } catch (e) { st.err = e.message || 'مش قادر أجيب المشاهد.'; return null; }
@@ -56,6 +56,36 @@
 
   /* ---- console preview: run the scene's JS in a sandboxed iframe ---- */
   function isConsole(s) { return String((s && s.preview) || '').toLowerCase() === 'console'; }
+  function isCodePreview(s) { return String((s && s.preview) || '').toLowerCase() === 'code'; }
+
+  function previewDoc(code) {
+    return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">' +
+      '<style>body{font-family:system-ui,Segoe UI,Tahoma,sans-serif;margin:14px;color:#111;background:#fff;line-height:1.7}img{max-width:100%}</style>' +
+      '</head><body>' + String(code || '') + '</body></html>';
+  }
+
+  function codeCard(s) {
+    var file = s.file || 'page.html';
+    return '<div class="card" style="margin-top:12px" id="scCodeCard">' +
+      '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
+      '<span class="crumb" dir="ltr" style="margin:0">' + esc(file) + '</span>' +
+      '<button class="btn btn-ghost btn-sm" id="scReRun">شغّل تاني</button></div>' +
+      '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre>' +
+      '<div class="crumb" style="margin-top:12px">المعاينة</div>' +
+      '<iframe id="scFrame" sandbox="allow-scripts" title="preview" style="width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:6px"></iframe>' +
+      '</div>';
+  }
+
+  function wireCode(s) {
+    var frame = document.getElementById('scFrame');
+    var btn = document.getElementById('scReRun');
+    if (!frame) return;
+    function run() { try { frame.srcdoc = previewDoc(s.code); } catch (e) { } }
+    if (btn) btn.onclick = run;
+    run();
+  }
+
 
   function workerSrc(code) {
     var src = String(code || '').replace(/<\/script/gi, '<\\/script');
@@ -201,6 +231,7 @@
       '<button class="btn btn-ghost btn-sm" id="scShowAll">اعرض الكلام كله</button></div>' +
       '</div>' +
       (s.code ? (isConsole(s) ? consoleCard(s)
+        : isCodePreview(s) ? codeCard(s)
         : '<div class="card" style="margin-top:12px"><div class="crumb">الكود</div>' +
         '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre></div>') : '') +
       (s.result_html ? '<div class="card" style="margin-top:12px"><div class="crumb">النتيجة</div>' +
@@ -214,6 +245,7 @@
       '</div></section>';
 
     if (isConsole(s) && s.code) wireConsole(s);
+    if (isCodePreview(s) && s.code) wireCode(s);
     var play = a.querySelector('#scPlay');
     if (play) play.onclick = function () { st.playing ? stop() : start(); };
     var all = a.querySelector('#scShowAll');
@@ -267,7 +299,8 @@
     busy = true;
     var data = st.data && st.id === id ? st.data : await load(id);
     busy = false;
-    if (!data || lessonId() !== id) return;
+    if (!data) { clearMode(); return; }
+    if (lessonId() !== id) { clearMode(); return; }
     if (st.playing) return;
     draw();
     /* keep the player on top of the app router's repaints */
@@ -278,10 +311,17 @@
     }, 400);
   }
 
+  function clearMode() { try { document.body.classList.remove('mc-scenes-mode'); } catch (e) { } }
+  function syncMode() {
+    var id = lessonId();
+    if (!id || (st.id && st.id !== id)) clearMode();
+  }
+
   window.addEventListener('hashchange', function () {
     stop();
-    setTimeout(function () { if (!lessonId()) { try { document.body.classList.remove('mc-scenes-mode'); } catch (e) {} } render(); }, 300);
-    setTimeout(render, 1200);
+    syncMode();
+    setTimeout(function () { syncMode(); render(); }, 300);
+    setTimeout(function () { syncMode(); render(); }, 1200);
   });
   setTimeout(render, 900);
 })();
