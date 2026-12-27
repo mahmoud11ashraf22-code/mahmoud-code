@@ -57,7 +57,13 @@
     if (!les) return null;
     const scenes = [];
     const push = function (text, code) { if (text || code) scenes.push({ text: text || '', code: code || '' }); };
-    if (les.goal) splitLong('هدف الدرس: ' + stripTags(les.goal), 26).forEach(function (t) { push(t, ''); });
+    const firstCode = (function () {
+      const bs = les.blocks || [];
+      for (let i = 0; i < bs.length; i++) if (bs[i] && bs[i].code) return bs[i].code;
+      return '';
+    })();
+    const head = [stripTags(les.title || ''), stripTags(les.goal || '')].filter(Boolean).join(' — ');
+    if (head) scenes.push({ text: head, code: firstCode });
     (les.blocks || []).forEach(function (b) {
       if (b.p) splitLong(stripTags(b.p), 26).forEach(function (t) { push(t, ''); });
       (b.list || []).forEach(function (li) { splitLong(stripTags(li), 26).forEach(function (t) { push(t, ''); }); });
@@ -67,6 +73,18 @@
     });
     if (les.task) push('المطلوب منك: ' + stripTags(les.task), '');
     if (!scenes.length) return null;
+    const merged = [];
+    for (let i = 0; i < scenes.length; i++) {
+      const sc = scenes[i];
+      const words = (sc.text || '').trim().split(/\s+/).filter(Boolean).length;
+      if (!sc.code && words < 8 && i < scenes.length - 1 && !scenes[i + 1].code) {
+        scenes[i + 1] = { text: (sc.text + ' ' + scenes[i + 1].text).trim(), code: scenes[i + 1].code };
+        continue;
+      }
+      merged.push(sc);
+    }
+    scenes.length = 0;
+    merged.forEach(function (x) { scenes.push(x); });
     if (scenes.length > 28) {
       const keep = [];
       const step = scenes.length / 28;
@@ -148,7 +166,7 @@
     const speedBtn = card.querySelector('#tuSpeed');
     const endBox = card.querySelector('#tuEnd');
     const speeds = [1, 1.25, 1.5];
-    let si = 0, shown = -1, endShown = false;
+    let si = 0, shown = -1, endShown = false, lastCode = '';
 
     const weights = conf.scenes.map((s) => Math.max(6, s.text.split(/\s+/).length));
     const totalW = weights.reduce((a, b) => a + b, 0);
@@ -179,7 +197,8 @@
         textEl.innerHTML = words.map((w, i) => '<span class="tu-w" data-i="' + i + '">' + w + '</span>').join(' ');
         textEl.dataset.n = String(words.length);
         const code = scene.code || '';
-        codeEl.dataset.full = code;
+        if (code) lastCode = code;
+        codeEl.dataset.full = code || lastCode;
       }
       const words = textEl.querySelectorAll('.tu-w');
       const n = words.length;
