@@ -205,7 +205,8 @@
       const upto = Math.round(sc.p * n);
       words.forEach((w, i) => { w.className = 'tu-w' + (i < upto ? ' on' : ''); });
       const full = codeEl.dataset.full || '';
-      const chars = Math.round(sc.p * full.length);
+      const started = (audio.currentTime || 0) > 0.2;
+      const chars = started ? Math.round(sc.p * full.length) : full.length;
       const partial = full.slice(0, chars);
       codeEl.innerHTML = hl(partial) + '<span class="tu-caret"></span>';
       if (audio.duration) seek.value = String((t / audio.duration) * 100);
