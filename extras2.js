@@ -207,4 +207,5 @@
     }
     handle();
   }, 460);
+  if (window.mcRoute) { window.mcRoute('vs-ai', handle); window.mcRoute('card', handle); }
 })();
