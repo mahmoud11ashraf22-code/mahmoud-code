@@ -601,7 +601,11 @@ function pyPreload(onProgress) {
 async function pyEnsure() {
   if (pyLoaded && pyW) return true;
   await pyPreload();
-  const r = await pyCall({ type: 'init' }, 60000);
+  let r = await pyCall({ type: 'init' }, 60000);
+  if (r && r.type === 'ready') { pyLoaded = true; return true; }
+  pyKill(); pyPre = null;
+  await pyPreload();
+  r = await pyCall({ type: 'init' }, 60000);
   if (r && r.type === 'ready') { pyLoaded = true; return true; }
   pyKill();
   return false;
