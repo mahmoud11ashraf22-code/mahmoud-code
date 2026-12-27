@@ -61,6 +61,14 @@
     })();
   }
 
+  /* compact header on desktop + hide QA account name */
+  (function () {
+    var css = '@media(min-width:901px){.mainnav a{padding:6px 10px;font-size:13px}.topstats{gap:6px}.topstats .chip{padding:5px 9px;font-size:12.5px}.chip-user b{max-width:88px}}';
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+  })();
+
   /* header: clear sign-in entry for guests */
   function authToggle() {
     var on = false;
@@ -69,6 +77,11 @@
     if (lb) lb.style.display = on ? 'none' : '';
     if (sb) sb.style.display = on ? 'none' : '';
     if (cu) cu.style.display = on ? '' : 'none';
+    if (on && cu) {
+      var b = cu.querySelector('b');
+      var nm = (b && b.textContent) || '';
+      if (b && /اختبار|^qa[._]/i.test(nm)) b.textContent = 'حسابي';
+    }
   }
   window.__mcAuthToggle = authToggle;
   setTimeout(authToggle, 300);
