@@ -57,6 +57,13 @@
   /* ---- console preview: run the scene's JS in a sandboxed iframe ---- */
   function isConsole(s) { return String((s && s.preview) || '').toLowerCase() === 'console'; }
   function isCodePreview(s) { return String((s && s.preview) || '').toLowerCase() === 'code'; }
+  /* only real HTML pages get a live iframe; SQL / terminal / anything else shows the expected result */
+  function isStaticPreview(s) {
+    if (!s) return false;
+    var f = String(s.file || '').trim();
+    if (!f) return false;
+    return !/\.html?$/i.test(f);
+  }
 
   function previewDoc(code) {
     return '<!doctype html><html dir="rtl"><head><meta charset="utf-8">' +
@@ -66,18 +73,29 @@
   }
 
   function codeCard(s) {
-    var file = s.file || 'page.html';
-    return '<div class="card" style="margin-top:12px" id="scCodeCard">' +
-      '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
+    var sql = isStaticPreview(s);
+    var file = s.file || (sql ? 'query.sql' : 'page.html');
+    var head = '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
       '<span class="crumb" dir="ltr" style="margin:0">' + esc(file) + '</span>' +
-      '<button class="btn btn-ghost btn-sm" id="scReRun">شغّل تاني</button></div>' +
-      '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre>' +
+      (sql ? '' : '<button class="btn btn-ghost btn-sm" id="scReRun">شغّل تاني</button>') + '</div>';
+    var code = '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre>';
+    if (sql) {
+      var out = s.expected_output != null ? s.expected_output : (s.expected || '');
+      return '<div class="card" style="margin-top:12px" id="scCodeCard">' + head + code +
+        '<div class="crumb" style="margin-top:12px">النتيجة</div>' +
+        '<pre dir="ltr" style="text-align:left;overflow:auto;background:#05050a;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;margin:6px 0 0;white-space:pre-wrap;color:#e5e7eb">' +
+        (out ? esc(out) : '<span class="crumb">مفيش نتيجة متوقعة للمشهد ده.</span>') + '</pre>' +
+        '<div class="crumb" style="margin-top:8px">مفيش تنفيذ هنا — دي النتيجة المتوقعة للأمر ده.</div>' +
+        '</div>';
+    }
+    return '<div class="card" style="margin-top:12px" id="scCodeCard">' + head + code +
       '<div class="crumb" style="margin-top:12px">المعاينة</div>' +
       '<iframe id="scFrame" sandbox="allow-scripts" title="preview" style="width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:6px"></iframe>' +
       '</div>';
   }
 
   function wireCode(s) {
+    if (isStaticPreview(s)) return;
     var frame = document.getElementById('scFrame');
     var btn = document.getElementById('scReRun');
     if (!frame) return;
