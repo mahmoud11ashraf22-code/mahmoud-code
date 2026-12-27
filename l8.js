@@ -20,9 +20,9 @@ window.CURRICULUM.push({
       id: 'mb-02', title: 'الشاشات والتنقل', minutes: 9, mode: 'js',
       goal: 'تنظّم التطبيق كشاشات وتمرّر بيانات بينها.',
       blocks: [],
-      task: 'اكتب <code>routeTo(screen, params)</code> بترجع كائن <code>{ screen, params }</code>، و<code>titleFor(route)</code> بترجع اسم العنوان: الرئيسية لو screen = home، الدرس + id لو lesson، وغير كده "شاشة".',
+      task: 'اكتب <code>routeTo(screen, params)</code> بترجع كائن <code>{ screen, params }</code>، و<code>titleFor(route)</code> بترجع اسم العنوان: الرئيسية لو screen = home، الدرس + id لو lesson، وغير كده "Screen".',
       starter: 'function routeTo(screen, params) {\n\n}\n\nfunction titleFor(route) {\n\n}\n',
-      solution: 'function routeTo(screen, params) {\n  return { screen: screen, params: params || {} };\n}\n\nfunction titleFor(route) {\n  if (route.screen === "home") return "الرئيسية";\n  if (route.screen === "lesson") return "الدرس " + route.params.id;\n  return "شاشة";\n}',
+      solution: 'function routeTo(screen, params) {\n  return { screen: screen, params: params || {} };\n}\n\nfunction titleFor(route) {\n  if (route.screen === "home") return "Home";\n  if (route.screen === "lesson") return "Lesson " + route.params.id;\n  return "Screen";\n}',
       hints: ['routeTo بترجع {screen, params}.', 'titleFor بتقرا route.screen.'],
       checks: [
         { label: 'routeTo بترجع الشاشة والبيانات', expr: 'JSON.stringify(routeTo("lesson", {id:"js-01"}))', expect: '{"screen":"lesson","params":{"id":"js-01"}}' },
@@ -55,7 +55,7 @@ window.CURRICULUM.push({
       checks: [
         { label: 'بتحوّل لنص', expr: 'pack({id:1})', expect: '{"id":1}' },
         { label: 'بترجع الكائن', expr: 'JSON.stringify(unpack(pack({id:1})))', expect: '{"id":1}' },
-        { label: 'نص غلط بيرجع null', expr: 'unpack("مش json")', expect: null }
+        { label: 'نص wrong بيرجع null', expr: 'unpack("مش json")', expect: null }
       ]
     },
     {
@@ -96,13 +96,13 @@ window.CURRICULUM.push({
       id: 'car-01', title: 'السيرة الذاتية اللي بتعدّي', minutes: 9, mode: 'js',
       goal: 'تكتب CV بصيغة ATS بيقراها النظام والفلتر.',
       blocks: [],
-      task: 'اكتب <code>bullet(project)</code> بترجع سطر إنجاز بالشكل: <code>"بنيت MAHMOUD CODE — منصة تعليمية بـ 124 درس"</code>. لو مفيش impact، اكتب <code>"بنيت " + title</code> بس.',
+      task: 'اكتب <code>bullet(project)</code> بترجع سطر إنجاز بالشكل: <code>"Built MAHMOUD CODE — منصة تعليمية بـ 124 درس"</code>. لو nothing impact، اكتب <code>"Built " + title</code> بس.',
       starter: 'function bullet(project) {\n\n}\n',
-      solution: 'function bullet(project) {\n  if (!project.impact) return "بنيت " + project.title;\n  return "بنيت " + project.title + " — " + project.impact;\n}',
+      solution: 'function bullet(project) {\n  if (!project.impact) return "Built " + project.title;\n  return "Built " + project.title + " — " + project.impact;\n}',
       hints: ['شوف project.impact موجود ولا لأ.'],
       checks: [
-        { label: 'سطر كامل بالإنجاز', expr: 'bullet({title:"MAHMOUD CODE", impact:"منصة تعليمية بـ 124 درس"})', expect: 'بنيت MAHMOUD CODE — منصة تعليمية بـ 124 درس' },
-        { label: 'من غير إنجاز بيكتب العنوان بس', expr: 'bullet({title:"متجر"})', expect: 'بنيت متجر' }
+        { label: 'سطر كامل بالإنجاز', expr: 'bullet({title:"MAHMOUD CODE", impact:"منصة تعليمية بـ 124 درس"})', expect: 'Built MAHMOUD CODE — منصة تعليمية بـ 124 درس' },
+        { label: 'من غير إنجاز بيكتب العنوان بس', expr: 'bullet({title:"متجر"})', expect: 'Built متجر' }
       ]
     },
     {
@@ -143,7 +143,7 @@ window.CURRICULUM.push({
       hints: ['خزّن كل رقم ومؤشره في كائن.', 'لو المكمّل موجود، رجّع المؤشرين.'],
       checks: [
         { label: 'بيلاقي الزوج', expr: 'JSON.stringify(twoSum([2,7,11,15], 9))', expect: '[0,1]' },
-        { label: 'بيرجع null لو مفيش', expr: 'twoSum([1,2], 100)', expect: null },
+        { label: 'بيرجع null لو nothing', expr: 'twoSum([1,2], 100)', expect: null },
         { label: 'بيشتغل مع الأرقام السالبة', expr: 'JSON.stringify(twoSum([-3,4,3,90], 0))', expect: '[0,2]' }
       ]
     },
@@ -164,7 +164,7 @@ window.CURRICULUM.push({
       id: 'car-06', title: 'أول 90 يوم في الشغل', minutes: 9, mode: 'js',
       goal: 'تخطط لأول 3 شهور بحيث يبقى شغلك ظاهر ومقيس.',
       blocks: [],
-      task: 'اكتب <code>nextMilestone(plan, doneWeeks)</code> بترجع أول مرحلة أسبوعها أكبر من doneWeeks، أو <code>null</code> لو خلصت الخطة.',
+      task: 'اكتب <code>nextMilestone(plan, doneWeeks)</code> بترجع أول مرحلة أسبوعها higher من doneWeeks، أو <code>null</code> لو خلصت الخطة.',
       starter: 'function nextMilestone(plan, doneWeeks) {\n\n}\n',
       solution: 'function nextMilestone(plan, doneWeeks) {\n  const sorted = plan.slice().sort((a, b) => a.week - b.week);\n  for (const p of sorted) {\n    if (p.week > doneWeeks) return p;\n  }\n  return null;\n}',
       hints: ['رتّب الخطة بالأسبوع.', 'أول واحدة أسبوعها أكبر من المنجز.'],
