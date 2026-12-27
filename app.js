@@ -517,15 +517,19 @@ let pyPromise = null;
 function ensurePyodide() {
   if (pyPromise) return pyPromise;
   pyPromise = new Promise((resolve, reject) => {
+    let settled = false;
+    const fail = (msg) => { if (settled) return; settled = true; pyPromise = null; reject(new Error(msg)); };
+    const timer = setTimeout(() => fail('محرك Python بياخد وقت طويل في التحميل (أول مرة بس) — استنى ثانية وجرّب تاني.'), 40000);
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
     s.onload = async () => {
       try {
         const py = await window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
-        resolve(py);
-      } catch (e) { reject(e); }
+        if (settled) return;
+        settled = true; clearTimeout(timer); resolve(py);
+      } catch (e) { clearTimeout(timer); fail('محرك Python وقع في التحميل — جرّب تاني.'); }
     };
-    s.onerror = () => reject(new Error('مش قادر أحمّل Python. اتأكد إن النت شغال وجرب تاني.'));
+    s.onerror = () => { clearTimeout(timer); fail('مش قادر أحمّل Python. اتأكد إن النت شغال وجرب تاني.'); };
     document.head.appendChild(s);
   });
   return pyPromise;
