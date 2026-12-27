@@ -239,14 +239,8 @@
   }
 
   /* ---------- 5. staff panel ---------- */
-  function denyStaff(what) {
-    app().innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>' + (what || 'لوحة المراجع') + '</h2><p>الصفحة دي للمدرّسين والإدارة بس.</p></div>' +
-      '<a class="btn btn-primary btn-sm" href="#/gigs">الشغلانات العامة</a></div>' +
-      '<div class="card"><p style="margin:0;color:var(--muted)">حسابك حساب طالب، فمفيش صلاحية تدخل الصفحة دي. لو المفروض يكون عندك صلاحية، كلّم الإدارة.</p></div></section>';
-  }
-
   async function renderStaff() {
-    if (!needStaff()) { denyStaff('لوحة المراجع'); return; }
+    if (!needStaff()) return;
     app().innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>لوحة المراجع</h2><p>الشغلانات، الطلبات، والتسليمات.</p></div><a class="btn btn-ghost btn-sm" href="#/gigs">الشغلانات العامة</a></div><div id="stList"><div class="card">بنجيب…</div></div></section>';
     const box = app().querySelector('#stList');
     try {
