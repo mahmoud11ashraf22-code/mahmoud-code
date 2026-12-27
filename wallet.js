@@ -146,7 +146,7 @@
         a.parentNode.appendChild(b);
       });
     }
-    var sec = document.querySelector('#priceSections') || document.getElementById('app');
+    var sec = document.getElementById('app');
     if (sec && !sec.querySelector('[data-buy="bundle:all"]')) {
       var ba = sec.querySelector('a[href="#/pay/bundle"]');
       if (ba) {
