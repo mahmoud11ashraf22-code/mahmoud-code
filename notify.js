@@ -73,6 +73,10 @@
 
   async function renderCenter(filter) {
     var app = document.getElementById('app');
+    if (!localStorage.getItem('mcode.token')) {
+      app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:32px"><div class="crumb">محتاج حساب</div><h3 style="margin:10px 0">الإشعارات بتفتح بعد تسجيل الدخول</h3><p style="color:var(--muted);font-size:13px">سجّل دخول عشان تشوف إشعاراتك — الحساب بيحفظها على السيرفر.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/account">دخول / حساب جديد</a><a class="btn btn-ghost btn-sm" href="#/">الرئيسية</a></div></div></section>';
+      return;
+    }
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بجيب إشعاراتك…</div></section>';
     var j;
     try { j = await api('/me/notifications?limit=50' + (filter === 'unread' ? '&unread=1' : '')); }
@@ -80,7 +84,9 @@
       app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:30px"><h3>' +
         (!localStorage.getItem('mcode.token') ? 'الإشعارات بتفتح بعد تسجيل الدخول' : e.missing ? 'الإشعارات لسه مش متوصلة' : 'مش قادر أجيب الإشعارات') + '</h3>' +
         '<p style="color:var(--muted)">' + (!localStorage.getItem('mcode.token') ? 'سجّل دخول عشان تشوف إشعاراتك — الحساب بيحفظها على السيرفر.' : e.missing ? 'الخدمة دي هتشتغل أول ما الـAPI بتاعها يوصل — الواجهة جاهزة.' : esc(e.message)) + '</p>' +
-        '<a class="btn btn-ghost btn-sm" href="#/account">الحساب</a></div></section>';
+        '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/account">الحساب</a><button class="btn btn-ghost btn-sm" id="ntRetry">حاول تاني</button></div></div></section>';
+      var rb = document.getElementById('ntRetry');
+      if (rb) rb.onclick = function () { renderCenter(filter); };
       return;
     }
     var list = j.notifications || j.items || [];
