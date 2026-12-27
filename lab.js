@@ -40,7 +40,7 @@
     return '<div class="card"><div class="crumb">Terminal محاكي — آمن تمامًا، بيشتغل جوه المتصفح</div>' +
       '<div id="tmOut" style="margin-top:10px;background:#05050b;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:180px;max-height:300px;overflow:auto;font-family:var(--mono);font-size:12.5px;direction:ltr;text-align:left">' +
       hist.map(function (h) { return '<div>' + esc(h) + '</div>'; }).join('') + '</div>' +
-      '<div style="display:flex;gap:8px;margin-top:10px"><span style="font-family:var(--mono);font-size:12.5px;color:var(--muted)">student:~$</span>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;direction:ltr"><span dir="ltr" style="font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap">student:~$</span>' +
       '<input id="tmIn" dir="ltr" placeholder="help" style="flex:1;background:#0a0a14;border:1px solid var(--line);border-radius:8px;padding:8px;color:#eee;font-family:var(--mono)"></div></div>';
   }
 
