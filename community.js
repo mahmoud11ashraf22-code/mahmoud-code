@@ -27,6 +27,7 @@
   /* ---------------- groups list ---------------- */
   async function renderGroups() {
     var app = document.getElementById('app');
+    if (!token()) { app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:32px"><div class="crumb">محتاج حساب</div><h3 style="margin:10px 0">المجموعات بتفتح بعد تسجيل الدخول</h3><p style="color:var(--muted);font-size:13px">سجّل دخول أو اعمل حساب، وبعدها تقدر تعمل مجموعة أو تنضم لواحدة.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/account">دخول / حساب جديد</a><a class="btn btn-ghost btn-sm" href="#/">الرئيسية</a></div></div></section>'; return; }
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بجيب المجموعات…</div></section>';
     var j;
     try { j = await api('/groups?limit=50'); } catch (e) {
@@ -75,6 +76,7 @@
   async function renderGroup(id) {
     stopPoll();
     var app = document.getElementById('app');
+    if (!token()) { app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:32px"><div class="crumb">محتاج حساب</div><h3 style="margin:10px 0">المجموعة بتفتح بعد تسجيل الدخول</h3><p style="color:var(--muted);font-size:13px">سجّل دخول أو اعمل حساب عشان تشوف أعضاء المجموعة والغرف.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="#/account">دخول / حساب جديد</a><a class="btn btn-ghost btn-sm" href="#/groups">المجموعات</a></div></div></section>'; return; }
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بجيب المجموعة…</div></section>';
     var j;
     try { j = await api('/groups/' + encodeURIComponent(id)); }
