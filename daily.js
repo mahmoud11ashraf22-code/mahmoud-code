@@ -167,12 +167,12 @@
           else toast('استلمت ' + (r.j.xp_awarded || xp) + ' XP ✓', 'ok');
           render();
           try {
-            var dp0 = document.getElementById('dPoints');
-            if (dp0) dp0.textContent = (Number(dp0.textContent) || 0) + (r.j.xp_awarded || xp);
+            var tj = await api('/challenges/today');
+            var sea = tj && tj.season;
+            var sp = sea ? (sea.points != null ? sea.points : sea.my_points) : null;
+            if (sp != null) { var dp = document.getElementById('dPoints'); if (dp) dp.textContent = sp; }
             var me2 = await api('/me');
-            var v = me2 && (me2.challenge_points != null ? me2.challenge_points : (me2.user && me2.user.xp));
-            if (v != null) { var dp = document.getElementById('dPoints'); if (dp) dp.textContent = v; }
-            if (me2 && me2.xp != null) { var xv = document.getElementById('xpVal'); if (xv) xv.textContent = me2.xp; }
+            if (me2 && me2.user && me2.user.xp != null) { var xv = document.getElementById('xpVal'); if (xv) xv.textContent = me2.user.xp; }
           } catch (e) {}
           return;
         }
