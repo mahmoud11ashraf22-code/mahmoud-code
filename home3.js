@@ -18,10 +18,32 @@
       '#mcHome2 .h2-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:8px}' +
       '#mcHome2 .h2-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7c5cff,#22e1ff)}' +
       '#mcHome2 details{margin-top:10px}#mcHome2 summary{cursor:pointer;color:#c9b8ff;font-weight:700}' +
-      '.chip .ico{display:none!important}' +
+      '.chip .ico{display:inline-flex;align-items:center;justify-content:center;line-height:0}' +
       '#mainnav a[data-nav="home"]{display:none!important}';
     document.head.appendChild(st);
   })();
+
+  /* emoji chips render as empty boxes on devices without an emoji font: swap in inline SVG */
+  var ICONS = {
+    '\u26A1': '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
+    '\uD83D\uDD25': '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-.3-1.8-.7-2.6C16.6 10 18 12.4 18 15a6 6 0 1 1-12 0c0-5 4-7 6-13z"/></svg>',
+    '\uD83D\uDC64': '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 5v1h14v-1c0-3-3-5-7-5z"/></svg>',
+    '\uD83D\uDD14': '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v3l-2 4h16l-2-4V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg>'
+  };
+  function fixChipIcons() {
+    try {
+      Array.prototype.forEach.call(document.querySelectorAll('.chip .ico'), function (sp) {
+        var ch = (sp.textContent || '').trim();
+        if (sp.querySelector('svg')) return;
+        var svg = ICONS[ch];
+        if (!svg) { sp.style.display = 'none'; return; }
+        sp.innerHTML = svg;
+        sp.setAttribute('aria-hidden', 'true');
+      });
+    } catch (e) { }
+  }
+  setInterval(fixChipIcons, 1200);
+  setTimeout(fixChipIcons, 400);
 
   async function get(path) {
     var r = await fetch(API + path, { headers: token() ? { authorization: 'Bearer ' + token() } : {} });

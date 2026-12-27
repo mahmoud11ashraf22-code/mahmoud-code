@@ -269,6 +269,12 @@ function renderHome() {
 }
 
 function footer() {
+  var signedIn = false;
+  try { signedIn = !!(window.Data && Data.online && Data.online()) || !!localStorage.getItem('mcode.token'); } catch (e) { }
+  if (signedIn) {
+    return `<div class="footer">صُنعت بـ <b>MAHMOUD CODE</b> — منصة تعليم برمجة عربية.
+    <br>اقتراح أو مشكلة؟ قولها لمحمود في الشات.</div>`;
+  }
   return `<div class="footer">صُنعت بـ <b>MAHMOUD CODE</b> — منصة تعليم برمجة عربية. تقدّمك محفوظ على جهازك، مفيش تسجيل ولا رسوم.
   <br>اقتراح أو مشكلة؟ قولها لمحمود في الشات.</div>`;
 }
