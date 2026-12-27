@@ -537,7 +537,7 @@ function pySetProgress(p) {
 
 function pyWorker() {
   if (pyW) return pyW;
-  pyW = new Worker('py-worker.js');
+  pyW = new Worker('py-worker.js?v=mc16w2');
   pyW.onmessage = (e) => {
     const d = e.data || {};
     if (d.type === 'ready') pyLoaded = true;
