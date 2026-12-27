@@ -6,13 +6,13 @@ window.CURRICULUM.push({
       id: 'react-01', title: 'المكوّن (Component)', minutes: 7, mode: 'js',
       goal: 'تفهم إن المكوّن دالة بترجع واجهة.',
       blocks: [],
-      task: 'اكتب <code>Welcome()</code> بترجع عنصر <code>{ type: "h1", props: { children: "أهلاً بالعالم" } }</code>.',
+      task: 'اكتب <code>Welcome()</code> بترجع عنصر <code>{ type: "h1", props: { children: "Hello World" } }</code>.',
       starter: 'function Welcome() {\n\n}\n',
-      solution: 'function Welcome() {\n  return { type: "h1", props: { children: "أهلاً بالعالم" } };\n}',
+      solution: 'function Welcome() {\n  return { type: "h1", props: { children: "Hello World" } };\n}',
       hints: ['الدالة بترجع كائن فيه type و props، وجوه props فيه children.'],
       checks: [
         { label: 'النوع h1', expr: 'Welcome().type', expect: 'h1' },
-        { label: 'النص صح', expr: 'Welcome().props.children', expect: 'أهلاً بالعالم' }
+        { label: 'النص صح', expr: 'Welcome().props.children', expect: 'Hello World' }
       ]
     },
     {
@@ -67,7 +67,7 @@ window.CURRICULUM.push({
       checks: [
         { label: 'النوع button', expr: 'makeButton("x", () => 1).type', expect: 'button' },
         { label: 'الحدث مربوط', expr: 'typeof makeButton("x", () => 1).props.onClick', expect: 'function' },
-        { label: 'النص صح', expr: 'makeButton("ابدأ", () => 1).props.children', expect: 'ابدأ' }
+        { label: 'النص صح', expr: 'makeButton("Start", () => 1).props.children', expect: 'Start' }
       ]
     },
     {
@@ -97,11 +97,11 @@ window.CURRICULUM.push({
       id: 'py-01', title: 'أول كود Python', minutes: 5, mode: 'python',
       goal: 'تطبع أول سطر بلغة Python.',
       blocks: [],
-      task: 'اطبع: <b>أنا بتعلم Python</b>',
+      task: 'اطبع: <b>I am learning Python</b>',
       starter: '# اكتب الكود هنا\n',
-      solution: 'print("أنا بتعلم Python")',
+      solution: 'print("I am learning Python")',
       hints: ['print("النص")'],
-      checks: [{ label: 'الرسالة ظهرت', stdout: 'أنا بتعلم Python', mode: 'contains' }]
+      checks: [{ label: 'الرسالة ظهرت', stdout: 'I am learning Python', mode: 'contains' }]
     },
     {
       id: 'py-02', title: 'المتغيرات والأنواع', minutes: 7, mode: 'python',
@@ -113,7 +113,7 @@ window.CURRICULUM.push({
       hints: ['total = price * qty', 'print(total)'],
       checks: [
         { label: 'total = 750', expr: 'total', expect: 750 },
-        { label: 'total نوعه رقم صحيح', expr: 'type(total).__name__', expect: 'int' },
+        { label: 'total نوعه رقم correct', expr: 'type(total).__name__', expect: 'int' },
         { label: 'طبعت الإجمالي', stdout: '750', mode: 'contains' }
       ]
     },
@@ -121,21 +121,21 @@ window.CURRICULUM.push({
       id: 'py-03', title: 'الشروط', minutes: 8, mode: 'python',
       goal: 'تكتب if / elif / else بمسافات صح.',
       blocks: [],
-      task: 'اكتب دالة <code>grade(score)</code> بترجع "ممتاز" لو 90+، "جيد" لو 75+، "ضعيف" غير كده.',
+      task: 'اكتب دالة <code>grade(score)</code> بترجع "Excellent" لو 90+، "Good" لو 75+، "Weak" غير كده.',
       starter: 'def grade(score):\n    # اكتب الشروط\n    pass\n',
-      solution: 'def grade(score):\n    if score >= 90:\n        return "ممتاز"\n    elif score >= 75:\n        return "جيد"\n    else:\n        return "ضعيف"\n\nprint(grade(95))',
+      solution: 'def grade(score):\n    if score >= 90:\n        return "Excellent"\n    elif score >= 75:\n        return "Good"\n    else:\n        return "Weak"\n\nprint(grade(95))',
       hints: ['def grade(score): ثم if / elif / else وكل واحدة return.'],
       checks: [
-        { label: 'grade(95) = ممتاز', expr: 'grade(95)', expect: 'ممتاز' },
-        { label: 'grade(80) = جيد', expr: 'grade(80)', expect: 'جيد' },
-        { label: 'grade(10) = ضعيف', expr: 'grade(10)', expect: 'ضعيف' }
+        { label: 'grade(95) = Excellent', expr: 'grade(95)', expect: 'Excellent' },
+        { label: 'grade(80) = Good', expr: 'grade(80)', expect: 'Good' },
+        { label: 'grade(10) = Weak', expr: 'grade(10)', expect: 'Weak' }
       ]
     },
     {
       id: 'py-04', title: 'الحلقات', minutes: 8, mode: 'python',
       goal: 'تلف على الأرقام والعناصر.',
       blocks: [],
-      task: 'اطبع الأرقام الزوجية من 1 لـ 20، واحسب مجموعها في متغير <code>even_sum</code>.',
+      task: 'اطبع الأرقام الevenة من 1 لـ 20، واحسب مجموعها في متغير <code>even_sum</code>.',
       starter: 'even_sum = 0\n',
       solution: 'even_sum = 0\nfor i in range(1, 21):\n    if i % 2 == 0:\n        print(i)\n        even_sum += i',
       hints: ['for i in range(1, 21): ولو i % 2 == 0 اعمل اللازم.'],
@@ -163,12 +163,12 @@ window.CURRICULUM.push({
       goal: 'تخزن مجموعات بيانات منظمة.',
       blocks: [],
       task: 'اعمل قاموس <code>student</code> فيه name و skills (قائمة)، وضيف مهارة جديدة، واطبع عدد المهارات.',
-      starter: 'student = {"name": "محمود", "skills": ["HTML"]}\n',
-      solution: 'student = {"name": "محمود", "skills": ["HTML"]}\nstudent["skills"].append("Python")\nprint(len(student["skills"]))',
+      starter: 'student = {"name": "Mahmoud", "skills": ["HTML"]}\n',
+      solution: 'student = {"name": "Mahmoud", "skills": ["HTML"]}\nstudent["skills"].append("Python")\nprint(len(student["skills"]))',
       hints: ['student["skills"].append("Python")', 'len(student["skills"])'],
       checks: [
         { label: 'المهارات بقت 2', expr: 'len(student["skills"])', expect: 2 },
-        { label: 'الاسم موجود', expr: 'student["name"]', expect: 'محمود' }
+        { label: 'الاسم موجود', expr: 'student["name"]', expect: 'Mahmoud' }
       ]
     },
     {
@@ -176,12 +176,12 @@ window.CURRICULUM.push({
       goal: 'تقسّم نص وتعالجه — ده اللي هتعمله مع أي بيانات.',
       blocks: [],
       task: 'عندك نص فيه أسماء مفصولة بفاصلة. اعمل قائمة <code>names</code> من غير مسافات زايدة، واطبع عدد الأسماء.',
-      starter: 'raw = " أحمد , سارة ,محمود "\n',
-      solution: 'raw = " أحمد , سارة ,محمود "\nnames = [n.strip() for n in raw.split(",")]\nprint(len(names))',
+      starter: 'raw = " Ahmed , Sara ,Mahmoud "\n',
+      solution: 'raw = " Ahmed , Sara ,Mahmoud "\nnames = [n.strip() for n in raw.split(",")]\nprint(len(names))',
       hints: ['split(",") بعدين strip لكل عنصر — أو list comprehension.'],
       checks: [
         { label: 'في 3 أسماء', expr: 'len(names)', expect: 3 },
-        { label: 'المسافات اتشالت', expr: 'names[0]', expect: 'أحمد' }
+        { label: 'المسافات اتشالت', expr: 'names[0]', expect: 'Ahmed' }
       ]
     },
     {
@@ -225,12 +225,12 @@ window.CURRICULUM.push({
       goal: 'تقرا رد API وتستخرج منه اللي محتاجه.',
       blocks: [],
       task: 'عندك <code>raw</code> فيه رد API. استخرج <code>names</code> (مصفوفة أسماء) و<code>topScore</code> (أعلى درجة) و<code>count</code> (عدد المستخدمين).',
-      starter: 'const raw = \'{"users":[{"name":"محمود","score":92},{"name":"سارة","score":85},{"name":"مريم","score":95}]}\';\n\n',
-      solution: 'const raw = \'{"users":[{"name":"محمود","score":92},{"name":"سارة","score":85},{"name":"مريم","score":95}]}\';\nconst data = JSON.parse(raw);\nconst names = data.users.map((u) => u.name);\nconst topScore = Math.max(...data.users.map((u) => u.score));\nconst count = data.users.length;',
+      starter: 'const raw = \'{"users":[{"name":"Mahmoud","score":92},{"name":"Sara","score":85},{"name":"Mariam","score":95}]}\';\n\n',
+      solution: 'const raw = \'{"users":[{"name":"Mahmoud","score":92},{"name":"Sara","score":85},{"name":"Mariam","score":95}]}\';\nconst data = JSON.parse(raw);\nconst names = data.users.map((u) => u.name);\nconst topScore = Math.max(...data.users.map((u) => u.score));\nconst count = data.users.length;',
       hints: ['JSON.parse(raw).users', 'الأسماء بـ map، وأعلى درجة بـ Math.max(...).'],
       checks: [
         { label: 'names فيها 3 أسماء', expr: 'names.length', expect: 3 },
-        { label: 'أول اسم محمود', expr: 'names[0]', expect: 'محمود' },
+        { label: 'أول اسم Mahmoud', expr: 'names[0]', expect: 'Mahmoud' },
         { label: 'topScore = 95', expr: 'topScore', expect: 95 },
         { label: 'count = 3', expr: 'count', expect: 3 }
       ]
@@ -244,7 +244,7 @@ window.CURRICULUM.push({
       solution: 'SELECT * FROM students;',
       hints: ['SELECT * FROM students;'],
       checks: [
-        { label: 'رجّعت 6 صفوف', expect: [[1, 'محمود', 92, 'القاهرة'], [2, 'سارة', 85, 'الإسكندرية'], [3, 'أحمد', 70, 'أسيوط'], [4, 'مريم', 95, 'القاهرة'], [5, 'يوسف', 60, 'أسيوط'], [6, 'نور', 78, 'الإسكندرية']] }
+        { label: 'رجّعت 6 صفوف', expect: [[1, 'Mahmoud', 92, 'Cairo'], [2, 'Sara', 85, 'الإسكندرية'], [3, 'Ahmed', 70, 'Assiut'], [4, 'Mariam', 95, 'Cairo'], [5, 'يوسف', 60, 'Assiut'], [6, 'نور', 78, 'الإسكندرية']] }
       ]
     },
     {
@@ -256,7 +256,7 @@ window.CURRICULUM.push({
       solution: 'SELECT name, score FROM students WHERE score >= 80 ORDER BY score DESC;',
       hints: ['SELECT name, score FROM students WHERE score >= 80 ORDER BY score DESC'],
       checks: [
-        { label: 'النتيجة صح ومرتبة', expect: [['مريم', 95], ['محمود', 92], ['سارة', 85]] }
+        { label: 'النتيجة صح ومرتبة', expect: [['Mariam', 95], ['Mahmoud', 92], ['Sara', 85]] }
       ]
     },
     {
@@ -264,13 +264,13 @@ window.CURRICULUM.push({
       goal: 'تكتب أول معالج طلب (request handler).',
       blocks: [],
       task: 'اكتب <code>handler(req)</code>: لو المسار <code>/students</code> والميثود GET يرجّع 200 وجسمه <code>students</code>، غير كده 404 وجسمه فيه error.',
-      starter: 'const students = [{ id: 1, name: "محمود" }];\n\nfunction handler(req) {\n\n}\n',
-      solution: 'const students = [{ id: 1, name: "محمود" }];\n\nfunction handler(req) {\n  if (req.method === "GET" && req.path === "/students") {\n    return { status: 200, body: students };\n  }\n  return { status: 404, body: { error: "not found" } };\n}',
+      starter: 'const students = [{ id: 1, name: "Mahmoud" }];\n\nfunction handler(req) {\n\n}\n',
+      solution: 'const students = [{ id: 1, name: "Mahmoud" }];\n\nfunction handler(req) {\n  if (req.method === "GET" && req.path === "/students") {\n    return { status: 200, body: students };\n  }\n  return { status: 404, body: { error: "not found" } };\n}',
       hints: ['قارن req.path و req.method الأول.', 'بعدين return { status, body }.'],
       checks: [
         { label: 'GET /students بيرجع 200', expr: 'handler({method:"GET", path:"/students"}).status', expect: 200 },
         { label: 'الجسم فيه الطلاب', expr: 'handler({method:"GET", path:"/students"}).body.length', expect: 1 },
-        { label: 'مسار غلط بيرجع 404', expr: 'handler({method:"GET", path:"/x"}).status', expect: 404 }
+        { label: 'مسار wrong بيرجع 404', expr: 'handler({method:"GET", path:"/x"}).status', expect: 404 }
       ]
     },
     {
@@ -279,10 +279,10 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اكتب <code>validate(email, password)</code>: ترجع رسالة خطأ لو البريد مش فيه @، أو الباسورد أقل من 8 حروف، وإلا ترجع null.',
       starter: 'function validate(email, password) {\n\n}\n',
-      solution: 'function validate(email, password) {\n  if (!email.includes("@")) return "بريد غير صحيح";\n  if (password.length < 8) return "كلمة السر قصيرة";\n  return null;\n}',
+      solution: 'function validate(email, password) {\n  if (!email.includes("@")) return "invalid email";\n  if (password.length < 8) return "password too short";\n  return null;\n}',
       hints: ['شيك على كل شرط وارجع رسالة.', 'آخر سطر: return null.'],
       checks: [
-        { label: 'بريد غلط مرفوض', expr: 'validate("abc", "12345678") !== null', expect: true },
+        { label: 'بريد wrong مرفوض', expr: 'validate("abc", "12345678") !== null', expect: true },
         { label: 'باسورد قصير مرفوض', expr: 'validate("a@b.com", "123") !== null', expect: true },
         { label: 'بيانات صح مقبولة', expr: 'validate("a@b.com", "12345678")', expect: null }
       ]
@@ -292,8 +292,8 @@ window.CURRICULUM.push({
       goal: 'تبني API صغير فيه قراءة وإضافة وحذف.',
       blocks: [],
       task: 'كمّل <code>api(req)</code> بحيث تنفّذ المسارات التلاتة وترجّع { status, body }.',
-      starter: 'let tasks = [{ id: 1, title: "اتعلم JS" }];\nlet nextId = 2;\n\nfunction api(req) {\n\n}\n',
-      solution: 'let tasks = [{ id: 1, title: "اتعلم JS" }];\nlet nextId = 2;\n\nfunction api(req) {\n  if (req.method === "GET" && req.path === "/tasks") {\n    return { status: 200, body: tasks };\n  }\n  if (req.method === "POST" && req.path === "/tasks") {\n    const task = { id: nextId++, title: req.body.title };\n    tasks.push(task);\n    return { status: 201, body: task };\n  }\n  if (req.method === "DELETE" && req.path.startsWith("/tasks/")) {\n    const id = Number(req.path.split("/")[2]);\n    const i = tasks.findIndex((t) => t.id === id);\n    if (i === -1) return { status: 404, body: { error: "not found" } };\n    tasks.splice(i, 1);\n    return { status: 200, body: { deleted: id } };\n  }\n  return { status: 404, body: { error: "not found" } };\n}',
+      starter: 'let tasks = [{ id: 1, title: "learn JS" }];\nlet nextId = 2;\n\nfunction api(req) {\n\n}\n',
+      solution: 'let tasks = [{ id: 1, title: "learn JS" }];\nlet nextId = 2;\n\nfunction api(req) {\n  if (req.method === "GET" && req.path === "/tasks") {\n    return { status: 200, body: tasks };\n  }\n  if (req.method === "POST" && req.path === "/tasks") {\n    const task = { id: nextId++, title: req.body.title };\n    tasks.push(task);\n    return { status: 201, body: task };\n  }\n  if (req.method === "DELETE" && req.path.startsWith("/tasks/")) {\n    const id = Number(req.path.split("/")[2]);\n    const i = tasks.findIndex((t) => t.id === id);\n    if (i === -1) return { status: 404, body: { error: "not found" } };\n    tasks.splice(i, 1);\n    return { status: 200, body: { deleted: id } };\n  }\n  return { status: 404, body: { error: "not found" } };\n}',
       hints: ['ابدأ بـ GET، وبعده POST، وبعده DELETE.', 'id من المسار: Number(req.path.split("/")[2]).'],
       checks: [
         { label: 'GET /tasks بيرجع 200', expr: 'api({method:"GET", path:"/tasks"}).status', expect: 200 },
@@ -325,11 +325,11 @@ window.CURRICULUM.push({
       id: 'db-02', title: 'البحث النصي (LIKE)', minutes: 8, mode: 'sql',
       goal: 'تبحث جوه النصوص.',
       blocks: [],
-      task: 'هات أسماء الطلاب اللي مدينتهم فيها «قاهرة».',
+      task: 'هات أسماء الطلاب اللي مدينتهم فيها «Cairo».',
       starter: 'SELECT ',
-      solution: "SELECT name FROM students WHERE city LIKE '%قاهرة%';",
+      solution: "SELECT name FROM students WHERE city LIKE '%Cairo%';",
       hints: ["WHERE city LIKE '%قاهرة%'"],
-      checks: [{ label: 'رجّعت طالبين', expect: [['محمود'], ['مريم']] }]
+      checks: [{ label: 'رجّعت طالبين', expect: [['Mahmoud'], ['Mariam']] }]
     },
     {
       id: 'db-03', title: 'الترتيب والحد', minutes: 8, mode: 'sql',
@@ -339,7 +339,7 @@ window.CURRICULUM.push({
       starter: 'SELECT ',
       solution: 'SELECT name, score FROM students ORDER BY score DESC LIMIT 3;',
       hints: ['ORDER BY score DESC بعدين LIMIT 3'],
-      checks: [{ label: 'أعلى 3 صح', expect: [['مريم', 95], ['محمود', 92], ['سارة', 85]] }]
+      checks: [{ label: 'أعلى 3 صح', expect: [['Mariam', 95], ['Mahmoud', 92], ['Sara', 85]] }]
     },
     {
       id: 'db-04', title: 'تصميم جدول', minutes: 9, mode: 'sql',
@@ -349,7 +349,7 @@ window.CURRICULUM.push({
       starter: 'SELECT ',
       solution: 'SELECT * FROM students WHERE score >= 70 AND score <= 90 ORDER BY score ASC;',
       hints: ['شرطين بـ AND، والترتيب ASC.'],
-      checks: [{ label: 'النتيجة صح', expect: [[3, 'أحمد', 70, 'أسيوط'], [6, 'نور', 78, 'الإسكندرية'], [2, 'سارة', 85, 'الإسكندرية']] }]
+      checks: [{ label: 'النتيجة صح', expect: [[3, 'Ahmed', 70, 'Assiut'], [6, 'نور', 78, 'الإسكندرية'], [2, 'Sara', 85, 'الإسكندرية']] }]
     }
   ]
 });
