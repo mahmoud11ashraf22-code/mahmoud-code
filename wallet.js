@@ -294,5 +294,20 @@
     refreshBalance();
     setInterval(refreshBalance, 60000);
   }, 560);
+  /* route keeper: beat any later router render for the pages this chunk owns */
+  setInterval(function () {
+    var h = (location.hash || '#/').slice(2).split('?')[0];
+    if (h === 'pricing') { if (document.getElementById('app') && !document.querySelector('[data-buy]')) hookPricing(); return; }
+    if (h === 'wallet' && !document.getElementById('wBox')) {
+      var app = document.getElementById('app');
+      if (app && (app.innerText || '').indexOf('المحفظة') < 0) renderWallet();
+      return;
+    }
+    if (h === 'admin-wallet' && !document.getElementById('awPending')) {
+      var a2 = document.getElementById('app');
+      if (a2 && (a2.innerText || '').indexOf('محافظ الطلبة') < 0) renderAdminWallet();
+    }
+  }, 900);
+
   window.mcodeBuyFromBalance = buy;
 })();
