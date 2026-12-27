@@ -2,8 +2,8 @@
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
   var TYPES = [
-    ['lesson', 'الدروس'], ['achievement', 'الإنجازات'], ['challenge', 'التحديات'],
-    ['comment', 'التعليقات'], ['reply', 'الردود'], ['review', 'المراجعات'], ['system', 'تحديثات المنصة']
+    ['lesson_new', 'درس جديد'], ['achievement', 'الإنجازات'], ['forum_reply', 'ردود المنتدى'],
+    ['answer_accepted', 'أفضل إجابة'], ['challenge', 'التحديات'], ['community', 'المجموعات والغرف'], ['admin', 'إشعارات إدارية']
   ];
   var available = null;
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
@@ -58,7 +58,7 @@
     }
     try {
       var j = await api('/me/notifications?unread=1&limit=1');
-      var unread = (j.unread != null ? j.unread : (j.unread_count != null ? j.unread_count : 0));
+      var unread = (j.unread_count != null ? j.unread_count : (j.unread || 0));
       var badge = chip.querySelector('span');
       if (unread > 0) {
         if (!badge) {
@@ -84,7 +84,7 @@
       return;
     }
     var list = j.notifications || j.items || [];
-    var unread = j.unread != null ? j.unread : (j.unread_count || 0);
+    var unread = j.unread_count != null ? j.unread_count : (j.unread || 0);
     app.innerHTML = '<section class="sec" style="padding-top:28px">' +
       '<div class="sec-head"><div><h2>الإشعارات</h2><p>' + (unread ? unread + ' غير مقروء' : 'كله مقروء') + '</p></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ' + (filter === 'unread' ? 'btn-primary' : 'btn-ghost') + ' btn-sm" href="#/notifications?f=unread">غير المقروء</a>' +
@@ -93,12 +93,12 @@
       '<a class="btn btn-ghost btn-sm" href="#/notifications/settings">الإعدادات</a></div></div>' +
       (list.length ? '<div class="card">' + list.map(function (n) {
         var t = n.title || n.text || '';
-        return '<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);' + (n.read_at ? 'opacity:.7' : '') + '">' +
+        return '<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);' + ((n.read || n.read_at) ? 'opacity:.7' : '') + '">' +
           '<span style="font-size:16px">' + (n.icon || '🔔') + '</span>' +
           '<div style="flex:1;min-width:0"><div style="font-size:13.5px">' + (n.link ? '<a href="' + esc(n.link) + '" style="color:inherit">' + esc(t) + '</a>' : esc(t)) + '</div>' +
           (n.body ? '<div class="crumb" style="margin-top:2px">' + esc(String(n.body).slice(0, 140)) + '</div>' : '') +
           '<div class="crumb" style="margin-top:2px">' + esc(when(n.created_at)) + (n.kind ? ' · ' + esc(n.kind) : '') + '</div></div>' +
-          (!n.read_at ? '<button class="btn btn-ghost btn-sm" data-read="' + esc(n.id) + '">اقراها</button>' : '') + '</div>';
+          (!(n.read || n.read_at) ? '<button class="btn btn-ghost btn-sm" data-read="' + esc(n.id) + '">اقراها</button>' : '') + '</div>';
       }).join('') + '</div>' : '<div class="card" style="text-align:center;padding:30px"><h3>مفيش إشعارات</h3><p style="color:var(--muted)">لما يحصل حاجة جديدة هتلاقيها هنا.</p></div>') +
       '</section>';
     var readAll = document.getElementById('ntRead');
@@ -120,12 +120,12 @@
     var app = document.getElementById('app');
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بجيب إعداداتك…</div></section>';
     var s = {};
-    try { s = (await api('/me/notifications/settings')).settings || (await api('/me/notification-settings')).settings || {}; }
+    try { s = (await api('/me/notification-prefs')).prefs || {}; }
     catch (e) {
       if (!e.missing) { app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="color:#f87171">' + esc(e.message) + '</div></section>'; return; }
       s = {};
     }
-    var prefs = s.types || s.prefs || s || {};
+    var prefs = s || {};
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>إعدادات الإشعارات</h2><p>اختار إيه اللي يوصلك.</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/notifications">الإشعارات</a></div>' +
       '<div class="card">' + TYPES.map(function (t) {
@@ -138,7 +138,7 @@
       var body = {}, msg = document.getElementById('ntMsg');
       document.querySelectorAll('[data-type]').forEach(function (c) { body[c.dataset.type] = c.checked; });
       this.disabled = true;
-      try { await api('/me/notifications/settings', { method: 'PUT', body: { types: body } }); msg.style.color = '#4ade80'; msg.textContent = 'اتحفظ ✔'; }
+      try { await api('/me/notification-prefs', { method: 'PUT', body: { prefs: body } }); msg.style.color = '#4ade80'; msg.textContent = 'اتحفظ ✔'; }
       catch (e) { msg.style.color = '#f87171'; msg.textContent = e.missing ? 'الإعدادات هتشتغل أول ما الـAPI يوصل.' : e.message; }
       this.disabled = false;
     };
