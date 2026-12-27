@@ -187,11 +187,8 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   /* ---------- routing + gate ---------- */
   function onAccount() { return (location.hash || '').indexOf('#/account') === 0; }
 
-  /* pages a visitor may read without an account */
-  function publicRoute() {
-    var p = (location.hash || '').replace(/^#\/?/, '').split('?')[0].split('/')[0];
-    return ['', 'roadmap', 'courses', 'lesson', 'gallery', 'u', 'portfolio'].indexOf(p) > -1;
-  }
+  /* nothing is public: a visitor sees the sign-in / sign-up screen only */
+  function publicRoute() { return false; }
 
   function gate() {
     if (tok() || publicRoute()) { document.body.classList.remove('mc-locked'); return; }
