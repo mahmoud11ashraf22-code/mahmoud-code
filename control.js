@@ -171,7 +171,7 @@
     var kind = parts[0] === 'lesson' ? 'lesson' : parts[0] === 'track' ? 'track' : '';
     if (!kind || !parts[1]) return;
     var app = document.getElementById('app');
-    var head = app && app.querySelector('.sec-head');
+    var head = app && (app.querySelector('.sec-head') || app.querySelector('.card'));
     if (!head || head.querySelector('[data-save]')) return;
     var ref = decodeURIComponent(parts[1]);
     var btn = document.createElement('button');
