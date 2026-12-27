@@ -1,6 +1,6 @@
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
-  var V = '?v=mc16y6';
+  var V = '?v=mc16y7';
   var MAP = {
     codereview: ['reviewer.js'],
     card: ['extras2.js'], 'vs-ai': ['extras2.js'],
@@ -89,6 +89,26 @@
   setTimeout(authToggle, 1200);
   window.addEventListener('hashchange', function () { setTimeout(authToggle, 300); });
   setInterval(authToggle, 2500);
+
+
+  /* CodeMirror is deferred for first paint — re-render a lesson once it lands */
+  (function () {
+    var tries = 0, done = false;
+    function check() {
+      if (done) return;
+      if (!window.CodeMirror) return;
+      var isLesson = (location.hash || '').indexOf('#/lesson') === 0 || (location.hash || '').indexOf('#/playground') === 0;
+      if (isLesson && !document.querySelector('.CodeMirror') && tries < 3) {
+        tries++;
+        var a = document.getElementById('app');
+        if (a) { a.dataset.mcPage = ''; try { window.dispatchEvent(new Event('hashchange')); } catch (e) {} }
+        return;
+      }
+      done = true;
+    }
+    var t = setInterval(check, 400);
+    setTimeout(function () { clearInterval(t); }, 15000);
+  })();
 
   window.__mcLazy = {
     needs: function (p) { return !!MAP[p] && state[p] !== 'done' && state[p] !== 'loading'; },
