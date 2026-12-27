@@ -199,11 +199,11 @@
     if (st.view) return;
     var a = document.createElement('a');
     a.id = 'mcForgot';
-    a.href = '#';
+    a.href = '#/account/reset';
     a.className = 'mcauth-alt';
     a.style.cssText = 'display:block;text-align:center;margin-top:10px;color:rgba(255,255,255,.5);font-size:12px;text-decoration:none';
     a.textContent = 'نسيت كلمة السر؟';
-    a.onclick = function (ev) { ev.preventDefault(); openReset(); };
+    a.setAttribute('data-mc-rp-link', '1');
     var alt = c.querySelector('#auMail');
     if (alt && alt.parentNode) alt.parentNode.insertBefore(a, alt.nextSibling);
     else if (go.parentNode) go.parentNode.insertBefore(a, go.nextSibling);
