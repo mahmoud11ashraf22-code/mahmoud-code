@@ -242,7 +242,7 @@ function route() {
         if ((location.hash || '').indexOf('#/lesson/' + arg) !== 0) return;
         if (document.getElementById('mcScenes')) return;
         if (document.getElementById('mcLessonSkel')) renderLesson(arg);
-      }, 2600);
+      }, 6000);
       return;
     }
     return renderLesson(arg);

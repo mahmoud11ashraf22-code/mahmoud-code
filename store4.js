@@ -223,7 +223,8 @@
     var name = bundle ? ((tracks && tracks.bundle && tracks.bundle.title) || 'الباقة الشاملة') : (t ? title(t) : target);
     var nameH = /[\u0600-\u06FF]/.test(String(name)) ? esc(name) : '<bdi dir="ltr" style="unicode-bidi:isolate">' + esc(name) + '</bdi>';
     var w = (tracks && tracks.wallet) || (pricing && pricing.wallet) || {};
-    var steps = (pricing && pricing.how_to_pay) || [];
+    /* the server's how-to still tells the student to grab a transaction id — that step is gone from the flow */
+    var steps = ((pricing && pricing.how_to_pay) || []).filter(function (x) { return !/رقم العملية|Transaction ID|tx_ref|reference/i.test(String(x || '')); });
     var refPct = (refs && refs.discount_percent) || 0;
     var netPrice = refPct ? Math.max(0, Math.round(price * (100 - refPct) / 100)) : price;
     if (!tracks) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجهّز الطلب…</div></section>'; return; }
