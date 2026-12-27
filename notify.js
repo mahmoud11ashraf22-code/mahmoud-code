@@ -79,7 +79,7 @@
     catch (e) {
       app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:30px"><h3>' +
         (!localStorage.getItem('mcode.token') ? 'الإشعارات بتفتح بعد تسجيل الدخول' : e.missing ? 'الإشعارات لسه مش متوصلة' : 'مش قادر أجيب الإشعارات') + '</h3>' +
-        '<p style="color:var(--muted)">' + (e.missing ? 'الخدمة دي هتشتغل أول ما الـAPI بتاعها يوصل — الواجهة جاهزة.' : esc(e.message)) + '</p>' +
+        '<p style="color:var(--muted)">' + (!localStorage.getItem('mcode.token') ? 'سجّل دخول عشان تشوف إشعاراتك — الحساب بيحفظها على السيرفر.' : e.missing ? 'الخدمة دي هتشتغل أول ما الـAPI بتاعها يوصل — الواجهة جاهزة.' : esc(e.message)) + '</p>' +
         '<a class="btn btn-ghost btn-sm" href="#/account">الحساب</a></div></section>';
       return;
     }
