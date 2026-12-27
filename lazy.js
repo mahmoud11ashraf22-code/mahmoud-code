@@ -35,6 +35,7 @@
     if (!a || !fn) return false;
     a.dataset.mcPage = '';
     try { fn(); } catch (e) { console.warn('[lazy]', p, e); }
+    a.dataset.mcPage = p;
     return true;
   }
   function fail(p) {
