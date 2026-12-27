@@ -59,9 +59,18 @@
     shell('<div id="wBox"></div>', 'المحفظة', 'رصيدك، تعبئته، وسجل كل حركة.');
     var box = document.getElementById('wBox');
     box.innerHTML = skel();
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('mc.wallet.cache') || 'null'); } catch (e) { cached = null; }
+    if (cached) {
+      box.innerHTML = '<div class="card" style="text-align:center;padding:26px 18px;margin-bottom:14px">' +
+        '<div class="crumb">رصيدك الحالي</div>' +
+        '<div style="font-size:42px;font-weight:800;margin:6px 0 0;line-height:1.1">' + Number(cached.balance_egp || 0) + '<span style="font-size:15px;font-weight:400;color:var(--muted)"> جنيه</span></div>' +
+        '<p style="color:var(--muted);margin:10px 0 0;font-size:12.5px">آخر رقم محفوظ — بنحدّثه دلوقتي…</p></div>';
+    }
     var w;
     try { w = await api('/me/wallet'); }
     catch (e) { box.innerHTML = '<div class="card" style="color:#f87171">' + esc(e.message) + '</div>'; return; }
+    try { localStorage.setItem('mc.wallet.cache', JSON.stringify({ balance_egp: w.balance_egp || 0, at: Date.now() })); } catch (e) {}
     var num = (w.wallet && w.wallet.number) || '01558288143';
     var pend = w.pending_topups || 0;
     var bal = Number(w.balance_egp || 0);
