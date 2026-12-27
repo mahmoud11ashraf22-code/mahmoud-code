@@ -49,6 +49,7 @@
       (sub ? '<div class="crumb" style="margin-top:4px">' + esc(sub) + '</div>' : '') + '</a>';
   }
 
+  var paintedAt = 0;
   async function render() {
     var app = document.getElementById('app');
     if (!token()) {
@@ -68,6 +69,7 @@
         '<div style="text-align:center;min-width:70px"><div class="crumb">مهارات متقنة</div><b style="font-size:20px">' + cs2 + '</b></div>' +
         '<div style="text-align:center;min-width:90px"><div class="crumb">بنحدّث…</div><b style="font-size:13px;color:var(--muted)">آخر رقم محفوظ</b></div></div>';
     }
+    if (paintedAt && Date.now() - paintedAt < 60000 && app.querySelector('#ccBox .grid, #ccBox .card b')) return;
     await migrate();
     var d = {};
     function safeCall(p) {
@@ -93,6 +95,7 @@
     var keys = Object.keys(jobs);
     var vals = await Promise.all(keys.map(function (k) { return jobs[k]; }));
     keys.forEach(function (k, i) { d[k] = vals[i]; });
+    paintedAt = Date.now();
     try { localStorage.setItem('mc.control.cache', JSON.stringify({ me: d.me, skills: d.skills })); } catch (e) {}
     var me = d.me || {}, stats = me.stats || {};
     var study = me.study || {};
