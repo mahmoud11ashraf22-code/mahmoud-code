@@ -136,7 +136,7 @@
         <button class="btn btn-ghost btn-sm" id="tuHide">أقرأ بس</button>
       </div>
       <div class="tutor-stage">
-        <div class="tutor-code"><div class="tc-bar"><span class="dots"><i></i><i></i><i></i></span><span class="file-name">script.js</span></div><pre id="tuCode"></pre></div>
+        <div class="tutor-code"><div class="tc-bar"><span class="dots"><i></i><i></i><i></i></span><span class="file-name">script.js</span></div><pre id="tuCode" dir="ltr" style="text-align:left"></pre></div>
         <div class="tutor-text"><div id="tuText"></div></div>
       </div>
       <div class="tutor-ctrl">
