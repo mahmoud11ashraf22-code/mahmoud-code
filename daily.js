@@ -54,7 +54,7 @@
     var have = p.have || 0;
     var pct = Math.min(100, Math.round((have / need) * 100));
     var done = !!c.completed || p.eligible;
-    var claimed = !!c.claimed;
+    var claimed = !!c.claimed || !!CLAIMED[c.id];
     var col = claimed ? '#4ade80' : done ? '#22e1ff' : '#7c5cff';
     return '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
       '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
@@ -70,6 +70,8 @@
         : '<span class="crumb">لسه ما خلصتش الشرط</span>') +
       '</div>';
   }
+
+  var CLAIMED = {};
 
   function claimLocal(id, xp) {
     var st = load(); st.claimed = st.claimed || {};
@@ -160,6 +162,7 @@
         b.disabled = true;
         var r = await api('/challenges/' + encodeURIComponent(id) + '/claim', { method: 'POST', body: {} });
         if (r.ok && r.j && r.j.ok) {
+          CLAIMED[id] = true;
           if (r.j.already_claimed) toast('استلمت التحدي ده قبل كده', 'err');
           else toast('استلمت ' + (r.j.xp_awarded || xp) + ' XP ✓', 'ok');
           render();
