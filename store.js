@@ -1,0 +1,394 @@
+/* MAHMOUD CODE — module 24: courses store, Vodafone Cash subscription, my orders, lesson lock */
+(function () {
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+
+  /* Arabic display names for tracks whose server title is still English */
+  var AR = {
+    fullstack: 'Full Stack',
+    apis: 'الـAPIs والتكامل',
+    cpp: '++C',
+    ai: 'الذكاء الاصطناعي',
+    security: 'الأمن السيبراني',
+    data: 'علم البيانات',
+    algorithms: 'الخوارزميات وهياكل البيانات',
+    gamedev: 'تطوير الألعاب',
+    mobile: 'تطوير الموبايل',
+    uiux: 'تصميم الواجهات UI/UX'
+  };
+  function title(t) { return AR[t.id] || t.title || t.id; }
+  window.mcTrackTitle = function (id, fallback) { return AR[id] || fallback || id; };
+
+  var tracks = null, pricing = null, orders = null;
+  var busy = false, err = '';
+
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function app() { return document.getElementById('app'); }
+  function staff() { return !!(window.mcStaff && window.mcStaff()); }
+
+  /* staff accounts manage the platform: no student chips, no student store */
+  (function staffCSS() {
+    var st = document.createElement('style');
+    st.textContent = 'body.mc-staff #chipXp,body.mc-staff #chipStreak{display:none!important}' +
+      'body.mc-locked-lesson #app > *:not(#mcLockScreen){display:none!important}';
+    document.head.appendChild(st);
+    try { if (staff()) document.body.classList.add('mc-staff'); } catch (e) {}
+  })();
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function money(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function hash() { return (location.hash || '#/').slice(2); }
+  function parts() { return hash().split('/'); }
+  function isStore() { var p = parts(); return p[0] === 'courses' && !p[1]; }
+  function isPay() { var p = parts(); return p[0] === 'courses' && p[1] === 'pay'; }
+  function isOrders() { var p = parts(); return p[0] === 'courses' && p[1] === 'orders'; }
+  function mine() { return isStore() || isPay() || isOrders(); }
+
+  async function call(path, opts) {
+    opts = opts || {};
+    var auth = (token() && !opts.anon) ? { authorization: 'Bearer ' + token() } : {};
+    var r = await fetch(API + path, {
+      method: opts.method || 'GET',
+      headers: Object.assign({ 'content-type': 'application/json' }, auth),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) {
+      var e = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
+      e.code = (j && j.error && j.error.code) || '';
+      e.status = r.status;
+      e.body = j;
+      throw e;
+    }
+    return j;
+  }
+
+  async function loadTracks(force) {
+    if (tracks && !force) return tracks;
+    if (busy) return null;
+    busy = true;
+    try {
+      tracks = staff() ? await call('/tracks', { anon: true }) : await call('/tracks');
+      err = '';
+    } catch (e) {
+      err = e.status === 401 ? 'جلستك انتهت — سجّل دخول تاني.' : (e.message || 'مش قادر أجيب الكورسات.');
+      tracks = null;
+    }
+    busy = false;
+    return tracks;
+  }
+  async function loadPricing() {
+    if (pricing) return pricing;
+    try { pricing = await call('/pricing'); } catch (e) { pricing = null; }
+    return pricing;
+  }
+  async function loadOrders(force) {
+    if (orders && !force) return orders;
+    try { var j = await call('/me/payments'); orders = j.payments || []; } catch (e) { orders = null; }
+    return orders;
+  }
+
+  var STATUS = {
+    pending: ['مستني المراجعة', '#fbbf24', 'rgba(251,191,36,.14)'],
+    approved: ['متفعّل', '#4ade80', 'rgba(74,222,128,.16)'],
+    rejected: ['مرفوض', '#f87171', 'rgba(248,113,113,.14)']
+  };
+  function pill(st) {
+    var s = STATUS[st] || [st || '—', '#c9b8ff', 'rgba(124,92,255,.14)'];
+    return '<span class="pill" style="background:' + s[2] + ';color:' + s[1] + '">' + esc(s[0]) + '</span>';
+  }
+
+  /* ---------------- store ---------------- */
+  function card(t) {
+    var owned = !!t.owned;
+    var free = !t.price_egp || Number(t.price_egp) <= 0;
+    var state = owned ? ['مفتوح لك', '#4ade80', 'rgba(74,222,128,.16)'] : (free ? ['مجاني', '#22e1ff', 'rgba(34,225,255,.14)'] : ['مقفول', '#fbbf24', 'rgba(251,191,36,.14)']);
+    var price = owned ? 'مفتوح' : (free ? 'مجاني' : money(t.price_egp) + ' جنيه');
+    var actions = owned
+      ? '<a class="btn btn-ghost btn-sm" href="#/track/' + esc(t.id) + '">افتح المسار</a>'
+      : (free
+        ? '<a class="btn btn-primary btn-sm" href="#/track/' + esc(t.id) + '">ابدأ المسار</a>'
+        : '<a class="btn btn-primary btn-sm" href="#/courses/pay/' + esc(t.id) + '">اشترك</a>' +
+          (t.preview_lesson_id ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(t.preview_lesson_id) + '">درس معاينة</a>' : ''));
+    return '<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">' +
+      '<div style="width:6px;height:44px;border-radius:6px;background:' + esc(t.color || '#6C2BD9') + '"></div>' +
+      '<div style="flex:1;min-width:170px">' +
+      '<div style="font-size:15px;font-weight:700">' + esc(title(t)) + '</div>' +
+      '<div class="crumb">' + (t.lessons || 0) + ' درس' + (t.subtitle ? ' · ' + esc(t.subtitle) : '') + '</div></div>' +
+      '<span class="pill" style="background:' + state[2] + ';color:' + state[1] + '">' + state[0] + '</span>' +
+      '<div style="font-weight:800;font-size:15px;min-width:86px;text-align:left;color:' + (owned || free ? '#4ade80' : '#e9e5ff') + '">' + price + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + actions + '</div>' +
+      '</div>';
+  }
+
+  function drawStore() {
+    var a = app();
+    if (!a) return;
+    if (!tracks && !err) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب الكورسات…</div></section>'; return; }
+    if (err) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="color:#f87171">' + esc(err) + '</div></section>'; return; }
+    var list = tracks.tracks || [];
+    var b = tracks.bundle || {};
+    var w = tracks.wallet || {};
+    var total = list.reduce(function (s, t) { return s + Number(t.price_egp || 0); }, 0);
+    var ownedCount = list.filter(function (t) { return t.owned; }).length;
+    var allOwned = ownedCount === list.length && list.length > 0;
+    var pending = (orders || []).filter(function (p) { return p.status === 'pending'; });
+    a.innerHTML = '<section class="sec" style="padding-top:10px">' +
+      (staff() ? '<div class="card" style="margin-bottom:12px;border:1px solid rgba(251,191,36,.45);color:#fbbf24;font-size:13.5px">' +
+        'معاينة كطالب جديد — الأرقام والحالة اللي الطالب بيشوفها. مفيش صلاحياتك كأدمن هنا.' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+        '<a class="btn btn-ghost btn-sm" href="#/admin-pay">طابور الدفع</a>' +
+        '<a class="btn btn-ghost btn-sm" href="#/admin">لوحة الإدارة</a></div></div>' : '') +
+      '<div class="sec-head"><div><h2>الكورسات</h2><p>كل مسار بسعره — بتفتحه بتحويل فودافون كاش على رقم المنصة.</p></div>' +
+      '<a class="btn btn-ghost btn-sm" href="#/courses/orders">طلباتي' + (pending.length ? ' (' + pending.length + ')' : '') + '</a></div>' +
+      (b.price_egp && !allOwned ? '<div class="card" style="margin-bottom:14px;border:1px solid rgba(124,92,255,.5);background:linear-gradient(160deg,rgba(124,92,255,.14),rgba(10,10,20,.6))">' +
+        '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
+        '<div style="flex:1;min-width:180px"><div style="font-size:16px;font-weight:800">' + esc(b.title) + '</div>' +
+        '<div class="crumb">' + list.length + ' مسار · مجموعهم لوحدهم ' + money(total) + ' جنيه</div></div>' +
+        '<div style="text-align:center"><div style="font-size:26px;font-weight:900;color:#a78bfa">' + money(b.price_egp) + '<span style="font-size:13px;font-weight:400;color:var(--muted)"> جنيه</span></div>' +
+        '<div class="crumb">سعر الإطلاق</div></div>' +
+        '<a class="btn btn-primary btn-sm" href="#/courses/pay/bundle">اشترك في الباقة</a></div></div>' : '') +
+      (allOwned ? '<div class="card" style="margin-bottom:14px;color:#4ade80">كل المسارات مفتوحة على حسابك ✓</div>' : '') +
+      '<div class="crumb" style="margin-bottom:10px">مفتوح لك: ' + ownedCount + ' من ' + list.length + '</div>' +
+      list.map(card).join('') +
+      (w.number ? '<div class="card" style="margin-top:14px"><div class="crumb">التحويل</div><p style="margin:6px 0 0;font-size:13.5px">فودافون كاش على <b style="font-family:var(--mono);direction:ltr">' + esc(w.number) + '</b>' + (w.name ? ' (' + esc(w.name) + ')' : '') + ' — وبعد التحويل اختار المسار وسجّل رقمك، والإدارة بتفعّله.</p></div>' : '') +
+      '</section>';
+  }
+
+  /* ---------------- subscribe ---------------- */
+  function payTarget() { return parts()[2] || ''; }
+
+  function drawPay() {
+    var a = app();
+    if (!a) return;
+    var target = payTarget();
+    var bundle = target === 'bundle';
+    var list = (tracks && tracks.tracks) || [];
+    var t = bundle ? null : list.filter(function (x) { return x.id === target; })[0];
+    var price = bundle ? ((tracks && tracks.bundle && tracks.bundle.price_egp) || 0) : (t ? Number(t.price_egp || 0) : 0);
+    var name = bundle ? ((tracks && tracks.bundle && tracks.bundle.title) || 'الباقة الشاملة') : (t ? title(t) : target);
+    var w = (tracks && tracks.wallet) || (pricing && pricing.wallet) || {};
+    var steps = (pricing && pricing.how_to_pay) || [];
+    if (!tracks) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجهّز الطلب…</div></section>'; return; }
+    if (!bundle && !t) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="color:#f87171">المسار ده مش موجود.</div><a class="btn btn-ghost btn-sm" href="#/courses">رجوع للكورسات</a></section>'; return; }
+    if ((bundle && !price) || (!bundle && (!t.purchasable && !price))) {
+      a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">الاشتراك في ده مش متاح دلوقتي.</div><a class="btn btn-ghost btn-sm" href="#/courses">رجوع للكورسات</a></section>';
+      return;
+    }
+    if (t && t.owned) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="color:#4ade80">المسار ده مفتوح على حسابك بالفعل ✓</div><a class="btn btn-ghost btn-sm" href="#/courses">رجوع للكورسات</a></section>'; return; }
+    a.innerHTML = '<section class="sec" style="padding-top:22px">' +
+      '<div class="sec-head"><div><h2>الاشتراك</h2><p>' + esc(name) + ' — ' + money(price) + ' جنيه</p></div>' +
+      '<a class="btn btn-ghost btn-sm" href="#/courses">غيّر الاختيار</a></div>' +
+      '<div class="grid g2">' +
+      '<div class="card"><div class="crumb">الخطوة 1</div><h3 style="margin:6px 0">حوّل ' + money(price) + ' جنيه على المحفظة</h3>' +
+      '<p style="color:var(--muted);font-size:13.5px">حوّل من فودافون كاش على الرقم ده بالظبط:</p>' +
+      '<div class="wallet-box"><b id="cWallet" dir="ltr">' + esc(w.number || '—') + '</b>' +
+      '<button class="btn btn-ghost btn-sm" id="cCopy">انسخ الرقم</button></div>' +
+      (w.name ? '<div class="crumb" style="margin-top:8px">باسم ' + esc(w.name) + '</div>' : '') +
+      (steps.length ? '<ol style="margin:12px 0 0;padding-inline-start:20px;color:var(--muted);font-size:13px;line-height:1.9">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') +
+      '</div>' +
+      '<div class="card"><div class="crumb">الخطوة 2</div><h3 style="margin:6px 0">سجّل التحويل</h3>' +
+      '<label class="field"><span>الرقم اللي حوّلت منه (11 رقم)</span>' +
+      '<input id="cFrom" placeholder="01xxxxxxxxx" dir="ltr" inputmode="numeric" maxlength="11"></label>' +
+      '<label class="field"><span>رقم العملية من رسالة المحفظة (اختياري)</span>' +
+      '<input id="cTx" placeholder="Transaction ID" dir="ltr" maxlength="64"></label>' +
+      '<button class="btn btn-primary" id="cSend" style="width:100%;justify-content:center"' + (staff() ? ' disabled' : '') + '>حوّلت — ابعت الطلب</button>' +
+      (staff() ? '<div class="crumb" style="margin-top:8px;color:#fbbf24">وضع المعاينة: الزرار متوقف، مفيش طلب هيتسجل من حسابك.</div>' : '') +
+      '<div id="cOut" style="margin-top:12px;font-size:13.5px"></div>' +
+      '</div></div>' +
+      '<div class="card" style="margin-top:14px"><div class="crumb">بعد الإرسال</div>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:0">الطلب بيروح للإدارة، وحالته تفضل «مستني المراجعة». أول ما يتأكد، المسار بيتفتح على حسابك — تقدر تتابع الحالة من «طلباتي».</p></div>' +
+      '</section>';
+
+    var copyBtn = a.querySelector('#cCopy');
+    if (copyBtn) copyBtn.onclick = async function () {
+      try { await navigator.clipboard.writeText(String(w.number || '')); copyBtn.textContent = 'اتنسخ ✓'; }
+      catch (e) { copyBtn.textContent = 'انسخه بإيدك'; }
+      setTimeout(function () { copyBtn.textContent = 'انسخ الرقم'; }, 1800);
+    };
+
+    var send = a.querySelector('#cSend');
+    if (send) send.onclick = async function () {
+      var out = a.querySelector('#cOut');
+      var from = (a.querySelector('#cFrom').value || '').replace(/\D/g, '');
+      var tx = (a.querySelector('#cTx').value || '').trim();
+      if (!/^01\d{9}$/.test(from)) { out.innerHTML = '<span style="color:#f87171">اكتب رقم المحفظة اللي حوّلت منه صح — 11 رقم يبدأ بـ 01.</span>'; return; }
+      send.disabled = true; send.textContent = 'بيبعت…';
+      out.innerHTML = '';
+      var body = { from_wallet: from, items: bundle ? ['bundle'] : [target] };
+      if (tx) body.tx_ref = tx;
+      try {
+        var j = await call('/me/payments', { method: 'POST', body: body });
+        orders = null;
+        out.innerHTML = '<div class="card" style="border:1px solid rgba(74,222,128,.4);color:#4ade80;margin-top:6px">تم إرسال الطلب ✓ رقم الطلب <b dir="ltr">' + esc(j.id || '') + '</b> — ' + money(j.amount || price) + ' جنيه · ' + pill(j.status || 'pending') + '</div>' +
+          '<a class="btn btn-ghost btn-sm" href="#/courses/orders" style="margin-top:8px">شوف طلباتي</a>';
+        tracks = null;
+      } catch (e) {
+        var msg = e.message || 'مش قادر أبعت الطلب.';
+        if (e.code === 'invalid_from_wallet') msg = 'رقم المحفظة مش صح — 11 رقم يبدأ بـ 01.';
+        else if (e.code === 'invalid_tx_ref') msg = 'رقم العملية مش صح — اكتبه زي ما هو في رسالة المحفظة.';
+        else if (e.code === 'duplicate_tx_ref') msg = 'رقم العملية ده متسجّل قبل كده — راجع «طلباتي» أو اكتب رقم مختلف.';
+        else if (e.code === 'already_owned') msg = 'المسار ده مفتوح على حسابك بالفعل.';
+        else if (e.code === 'bundle_unavailable') msg = 'الباقة مش متاحة دلوقتي.';
+        else if (e.code === 'invalid_items' || e.code === 'unknown_item') msg = 'المسار ده مش متاح للاشتراك.';
+        else if (e.status === 401) msg = 'جلستك انتهت — سجّل دخول تاني.';
+        out.innerHTML = '<span style="color:#f87171">' + esc(msg) + '</span>';
+      }
+      send.disabled = false; send.textContent = 'حوّلت — ابعت الطلب';
+    };
+  }
+
+  /* ---------------- my orders ---------------- */
+  function drawOrders() {
+    var a = app();
+    if (!a) return;
+    if (!orders) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب طلباتك…</div></section>'; return; }
+    var rows = orders.map(function (p) {
+      var items = (p.items || []).map(function (i) { return i === 'bundle' ? 'الباقة الشاملة' : window.mcTrackTitle(i, i); }).join(' · ');
+      return '<div class="card" style="margin-bottom:10px">' +
+        '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+        '<div style="flex:1;min-width:170px"><div style="font-weight:700">' + esc(items || '—') + '</div>' +
+        '<div class="crumb">' + money(p.amount) + ' جنيه · ' + (p.created_at ? new Date(p.created_at).toLocaleString('ar-EG') : '') + (p.from_wallet ? ' · من ' + esc(p.from_wallet) : '') + '</div>' +
+        (p.tx_ref ? '<div class="crumb">رقم العملية: <span dir="ltr">' + esc(p.tx_ref) + '</span></div>' : '') +
+        (p.reject_reason ? '<div style="color:#f87171;font-size:13px;margin-top:4px">سبب الرفض: ' + esc(p.reject_reason) + '</div>' : '') +
+        '</div>' + pill(p.status) + '</div></div>';
+    }).join('');
+    a.innerHTML = '<section class="sec" style="padding-top:10px">' +
+      '<div class="sec-head"><div><h2>طلباتي</h2><p>كل تحويلاتك وحالتها.</p></div><a class="btn btn-ghost btn-sm" href="#/courses">الكورسات</a></div>' +
+      (orders.length ? rows : '<div class="card">مفيش طلبات لسه. اختار مسار من <a href="#/courses">الكورسات</a> وابعت تحويلك.</div>') +
+      '</section>';
+  }
+
+  /* ---------------- lesson lock (server decides) ---------------- */
+  var lockCache = {};
+  function lessonId() {
+    var h = hash();
+    if (h.indexOf('lesson/') !== 0) return '';
+    return decodeURIComponent(h.slice(7).split('?')[0]);
+  }
+  function lockScreen(info) {
+    var a = app();
+    if (!a) return;
+    try { document.body.classList.add('mc-locked-lesson'); } catch (e) {}
+    var price = info.price ? money(info.price) + ' جنيه' : '';
+    a.innerHTML = '<section class="sec" style="padding-top:36px" id="mcLockScreen">' +
+      '<div class="card" style="max-width:640px;margin:0 auto;text-align:center;border:1px solid rgba(124,92,255,.45)">' +
+      '<div style="font-size:38px">🔒</div>' +
+      '<h2 style="margin:8px 0">الدرس ده جوه ' + esc(info.trackTitle || 'مسار مدفوع') + '</h2>' +
+      '<p style="color:var(--muted)">أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.</p>' +
+      '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
+      (info.track ? '<a class="btn btn-primary" href="#/courses/pay/' + esc(info.track) + '">اشترك في المسار</a>' : '') +
+      '<a class="btn btn-ghost" href="#/courses/pay/bundle">الباقة الشاملة</a>' +
+      (info.preview ? '<a class="btn btn-ghost" href="#/lesson/' + esc(info.preview) + '">درس المعاينة المجاني</a>' : '') +
+      '</div></div></section>';
+  }
+  async function gateLesson() {
+    var id = lessonId();
+    if (!id) return;
+    if (!tracks) await loadTracks(false);
+    var info = lockCache[id];
+    if (!info) {
+      try {
+        var r = await fetch(API + '/lessons/' + encodeURIComponent(id), { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
+        if (r.status === 403) {
+          var j = await r.json().catch(function () { return {}; });
+          var er = (j && j.error) || {};
+          var t = ((tracks && tracks.tracks) || []).filter(function (x) { return x.id === er.track_id; })[0];
+          info = {
+            locked: true,
+            track: er.track_id || '',
+            trackTitle: t ? title(t) : '',
+            price: t ? t.price_egp : 0,
+            preview: er.preview_lesson_id || (t && t.preview_lesson_id) || ''
+          };
+        } else { info = { locked: false }; }
+      } catch (e) { return; }
+      lockCache[id] = info;
+    }
+    if (!info.locked) return;
+    if (lessonId() !== id) return;
+    lockScreen(info);
+    /* the app router and lazy lesson chunks repaint #app; keep the lock on top */
+    try {
+      if (window.__mcLockObs) window.__mcLockObs.disconnect();
+      var host = app();
+      if (host) {
+        var obs = new MutationObserver(function () {
+          if (lessonId() !== id) { obs.disconnect(); window.__mcLockObs = null; return; }
+          if (!document.getElementById('mcLockScreen')) lockScreen(info);
+        });
+        obs.observe(host, { childList: true });
+        window.__mcLockObs = obs;
+      }
+    } catch (e) { /* no observer: fall back to the timer below */ }
+    var n = 0;
+    var t = setInterval(function () {
+      if (lessonId() !== id || n++ > 40) { clearInterval(t); return; }
+      if (!document.getElementById('mcLockScreen')) lockScreen(info);
+    }, 300);
+  }
+
+  /* ---------------- routing ---------------- */
+  async function render() {
+    if (staff()) {
+      document.body.classList.add('mc-staff');
+      if (isOrders()) { location.replace('#/courses'); return; }
+      if (hash().split('?')[0] === 'admin') adminQueueCard();
+    }
+    if (!mine() && !lessonId()) return;
+    if (isStore()) { drawStore(); if (!tracks) { await loadTracks(false); if (isStore()) drawStore(); } await loadOrders(false); if (isStore()) drawStore(); return; }
+    if (isPay()) { if (!tracks) await loadTracks(false); await loadPricing(); if (isPay()) drawPay(); return; }
+    if (isOrders()) { if (!tracks) await loadTracks(false); await loadOrders(true); if (isOrders()) drawOrders(); return; }
+    gateLesson();
+  }
+
+  function addNav() {
+    var nav = document.getElementById('mainnav');
+    if (!nav || staff() || nav.querySelector('[data-nav="courses"]')) return;
+    var a = document.createElement('a');
+    a.href = '#/courses'; a.dataset.nav = 'courses'; a.textContent = 'الكورسات';
+    var before = nav.querySelector('[data-nav="exams"]') || nav.querySelector('[data-nav="forum"]');
+    nav.insertBefore(a, before || null);
+  }
+
+  window.addEventListener('hashchange', function () {
+    setTimeout(function () {
+      if (!lessonId()) { try { document.body.classList.remove('mc-locked-lesson'); } catch (e) {} }
+      addNav(); render();
+    }, 200);
+    setTimeout(render, 900);
+  });
+  setTimeout(function () { addNav(); render(); }, 700);
+  setTimeout(function () { if (!staff()) return; if (hash().split('?')[0] === 'admin') adminQueueCard(); }, 1500);
+  setTimeout(function () { if (!staff()) return; if (hash().split('?')[0] === 'admin') adminQueueCard(); }, 2600);
+  if (window.mcRoute) { window.mcRoute('courses', render); }
+  async function adminQueueCard() {
+    var host = app();
+    if (!host || document.getElementById('mcAdmQueue')) return;
+    var j = null;
+    try { j = await call('/admin/payments?status=pending&limit=5'); } catch (e) { return; }
+    if (hash().split('?')[0] !== 'admin') return;
+    host = app();
+    if (!host || document.getElementById('mcAdmQueue')) return;
+    var rows = j.payments || [];
+    var box = document.createElement('div');
+    box.id = 'mcAdmQueue';
+    box.className = 'card';
+    box.style.cssText = 'margin-bottom:16px;border:1px solid rgba(251,191,36,.45);background:linear-gradient(160deg,rgba(251,191,36,.10),rgba(10,10,20,.6))';
+    box.innerHTML = '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
+      '<div style="flex:1;min-width:170px"><div class="crumb">طابور الدفع</div>' +
+      '<div style="font-size:22px;font-weight:900;color:#fbbf24">' + (j.total != null ? j.total : rows.length) + ' طلب مستني</div></div>' +
+      '<a class="btn btn-primary btn-sm" href="#/admin-pay">افتح طابور الدفع</a>' +
+      '<a class="btn btn-ghost btn-sm" href="#/courses">معاينة كطالب</a></div>' +
+      (rows.length ? rows.map(function (p) {
+        var stu = p.student || {};
+        var items = (p.items || []).map(function (i) { return i === 'bundle' ? 'الباقة الشاملة' : window.mcTrackTitle(i, i); }).join(' · ');
+        return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0;margin-top:8px">' +
+          '<div style="min-width:150px"><div style="font-weight:700">' + esc(stu.name || '—') + '</div>' +
+          '<div class="crumb">' + esc(items || '') + ' · ' + money(p.amount) + ' جنيه</div></div>' +
+          '<div style="font-family:var(--mono);direction:ltr;font-size:19px;font-weight:800;color:#e9e5ff">' + esc(p.from_wallet || '—') + '</div>' +
+          '<div class="crumb">' + (p.created_at ? new Date(p.created_at).toLocaleString('ar-EG') : '') + '</div></div>';
+      }).join('') : '<div class="crumb" style="margin-top:8px">مفيش طلبات مستنية دلوقتي.</div>');
+    host.insertBefore(box, host.firstChild);
+  }
+
+  window.__mcCourses = { reload: function () { tracks = null; orders = null; pricing = null; lockCache = {}; return render(); } };
+})();
