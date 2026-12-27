@@ -40,7 +40,7 @@
 <script src="phase2.js?v=my5apdv4" defer></script>
 <script src="gigs.js?v=my5apdv4" defer></script>
 <script src="extras2.js?v=my5apdv4" defer></script>
-<script src="video.js?v=mc16v7" defer></script>
+<script src="video.js?v=mc16v8" defer></script>
 <script src="audio.js?v=mc16a1" defer></script>
 <script src="pay.js?v=my5apdv4" defer></script>
 <script src="tools.js?v=my5apdv4" defer></script>
@@ -95,14 +95,14 @@
 /* smart video tutor */
 .tutor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .tutor-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.tutor-stage{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:260px}
+.tutor-stage{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
 .tutor-code{background:#0a0a14;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tc-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted)}
-.tutor-code pre{margin:0;padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.9;direction:ltr;text-align:left;color:#d8d3f5;white-space:pre-wrap;min-height:210px}
+.tutor-code pre{margin:0;padding:12px 14px;font-family:var(--mono);font-size:13px;line-height:1.9;direction:ltr;text-align:left;color:#d8d3f5;white-space:pre-wrap;min-height:150px}
 .tk-kw{color:#c792ea}.tk-str{color:#a5e075}.tk-num{color:#f7a15c}.tk-cm{color:#6b6b8a}
 .tu-caret{display:inline-block;width:8px;height:15px;background:#a78bfa;vertical-align:-2px;animation:tuc 1s steps(1) infinite}
 @keyframes tuc{50%{opacity:0}}
-.tutor-text{background:linear-gradient(160deg,#141026,#0c0a16);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:17px;line-height:2.1}
+.tutor-text{background:linear-gradient(160deg,#141026,#0c0a16);border:1px solid var(--line);border-radius:12px;padding:20px 18px;font-size:19px;line-height:2.15;display:flex;align-items:center;min-height:150px}
 .tu-w{color:#6f6a8a;transition:color .15s}
 .tu-w.on{color:#f4f1ff}
 .tutor-ctrl{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -114,7 +114,7 @@
 .tu-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .tu-ans{margin-top:8px;font-size:13px}
 .tu-ans .ok{color:#4ade80}.tu-ans .no{color:#fbbf24}
-@media(max-width:900px){.tutor-stage{grid-template-columns:1fr}.tutor-text{font-size:16px}}
+@media(max-width:900px){.tutor-stage{grid-template-columns:1fr}.tutor-text{font-size:17px;padding:16px}}
 /* mobile menu must sit above hero content */
 @media(max-width:900px){.mainnav{z-index:60;background:#0c0c16}}
 </style>
