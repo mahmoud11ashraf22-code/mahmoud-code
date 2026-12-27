@@ -54,8 +54,10 @@
   }
 
   /* ---------------- student wallet ---------------- */
+  var paintedAt = 0;
   async function renderWallet() {
     if (!token()) return guest('سجّل دخولك عشان تشوف رصيدك وتعبّيه.');
+    if (paintedAt && Date.now() - paintedAt < 60000 && document.getElementById('wAmt')) return;
     shell('<div id="wBox"></div>', 'المحفظة', 'رصيدك، تعبئته، وسجل كل حركة.');
     var box = document.getElementById('wBox');
     box.innerHTML = skel();
@@ -70,6 +72,7 @@
     var w;
     try { w = await api('/me/wallet'); }
     catch (e) { box.innerHTML = '<div class="card" style="color:#f87171">' + esc(e.message) + '</div>'; return; }
+    paintedAt = Date.now();
     try { localStorage.setItem('mc.wallet.cache', JSON.stringify({ balance_egp: w.balance_egp || 0, at: Date.now() })); } catch (e) {}
     var num = (w.wallet && w.wallet.number) || '01558288143';
     var pend = w.pending_topups || 0;
