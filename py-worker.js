@@ -5,17 +5,9 @@ const BASE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 function boot() {
   if (ready) return ready;
   ready = (async () => {
-    self.indexURL = BASE;
-    try {
-      importScripts(BASE + 'pyodide.js');
-      return await self.loadPyodide({ indexURL: BASE });
-    } catch (err) {
-      // a stale or half-written copy in the HTTP cache is the usual cause of
-      // "Python path configuration" — pull a fresh copy once and retry.
-      importScripts(BASE + 'pyodide.js?cb=' + Date.now());
-      self.indexURL = BASE;
-      return await self.loadPyodide({ indexURL: BASE });
-    }
+    importScripts(BASE + 'pyodide.js');
+    const py = await self.loadPyodide({ indexURL: BASE });
+    return py;
   })();
   ready.catch(() => { ready = null; });
   return ready;
