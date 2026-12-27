@@ -2,6 +2,8 @@
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
   var timers = [];
+  var gen = 0;
+  var seenMsgByClass = {};
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function user() { try { return JSON.parse(localStorage.getItem('mcode.user') || 'null'); } catch (e) { return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -63,18 +65,21 @@
   /* ---------- classroom ---------- */
   async function renderRoom(classId) {
     stopAll();
+    var my = ++gen;
     var app = document.getElementById('app');
     var me = user() || {};
     var state = null, lastSeq = 0, boardVersion = 0, canvas, ctx, color = '#ffffff', drawing = false, lastPt = null;
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بدخل الفصل…</div></section>';
     try { await api('/classrooms/' + encodeURIComponent(classId) + '/join', { method: 'POST', body: {} }); } catch (e) { }
+    if (my !== gen) return;
     try { state = await api('/classrooms/' + encodeURIComponent(classId)); }
     catch (e) {
       app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:30px"><h3>مش قادر أدخل الفصل</h3><p style="color:var(--muted)">' + esc(e.code === 'classroom_closed' ? 'الفصل مقفول.' : e.message) + '</p><a class="btn btn-ghost btn-sm" href="#/groups">المجموعات</a></div></section>';
       return;
     }
+    if (my !== gen) return;
     var c = state.classroom || {}, board = state.board || {}, parts = c.participants || [];
-    lastSeq = state.last_seq || 0;
+    lastSeq = 0;
     boardVersion = board.version || 0;
 
     app.innerHTML = '<section class="sec" style="padding-top:28px">' +
@@ -90,7 +95,7 @@
               (c.is_host && p.role !== 'host' ? '<button class="btn btn-ghost btn-sm" data-kick="' + esc(p.id) + '">طرد</button>' : '') + '</div>';
           }).join('') + '</div></div>' +
         '<div class="card"><div class="crumb">الحالة</div>' +
-          '<div style="margin-top:8px;font-size:13px">نسخة السبورة: <b>' + boardVersion + '</b></div>' +
+          '<div style="margin-top:8px;font-size:13px">نسخة السبورة: <b id="cVer">' + boardVersion + '</b></div>' +
           '<div class="crumb" style="margin-top:4px">الشات والسبورة بيتحدّثوا كل 2.5 ثانية.</div>' +
           (c.is_host ? '<button class="btn btn-ghost btn-sm" style="margin-top:10px" id="cClear">امسح السبورة للكل</button>' : '') + '</div>' +
       '</div>' +
@@ -150,7 +155,7 @@
       if (!pending.length) return;
       var ops = pending.slice(0, 50); pending = [];
       api('/classrooms/' + encodeURIComponent(classId) + '/board', { method: 'POST', body: { ops: ops } })
-        .then(function (r) { boardVersion = Math.max(boardVersion, r.board_version || boardVersion); })
+        .then(function (r) { boardVersion = Math.max(boardVersion, r.board_version || boardVersion); var l = document.getElementById('cVer'); if (l) l.textContent = boardVersion; })
         .catch(function (e) {
           var el = document.getElementById('cErr');
           if (el) el.textContent = e.code === 'not_host' ? 'المسح للمضيف بس' : e.code === 'classroom_closed' ? 'الفصل مقفول' : e.message;
@@ -227,10 +232,12 @@
     };
 
     /* events polling */
-    var seenMsg = {};
+    var seenMsg = seenMsgByClass[classId] = seenMsgByClass[classId] || {};
     async function poll() {
+      if (my !== gen) return;
       try {
         var j = await api('/classrooms/' + encodeURIComponent(classId) + '/events?since=' + lastSeq);
+        if (my !== gen) return;
         lastSeq = j.last_seq || lastSeq;
         var host = document.getElementById('cMsgs');
         (j.events || []).forEach(function (ev) {
@@ -248,6 +255,7 @@
           }
         });
         if (j.board_tail && j.board_tail.length) applyOps(j.board_tail);
+        if (j.board_version) { boardVersion = Math.max(boardVersion, j.board_version); var lv = document.getElementById('cVer'); if (lv) lv.textContent = boardVersion; }
       } catch (e) { }
     }
     poll();
