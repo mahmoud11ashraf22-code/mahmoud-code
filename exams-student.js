@@ -73,7 +73,7 @@
 
   /* ---------------- open one exam ---------------- */
   async function openExam(id) {
-    if (st.id === id && st.exam) { drawQuestion(); return; }
+    if (st.id === id && st.exam && !st.submitted && st.endsAt > Date.now()) { drawQuestion(); return; }
     st.id = id; st.exam = null; st.answers = []; st.idx = 0; st.submitted = false; st.endsAt = 0;
     if (st.timer) { clearInterval(st.timer); st.timer = null; }
     shell('<div class="card">بجيب الاختبار…</div>', 'الاختبار', '');
@@ -250,7 +250,7 @@
     var p = page();
     if (p !== 'exams') return;
     var id = arg();
-    if (id) { st.lastId = id; if (st.submitted && st.exam && st.exam.id === id) return; openExam(id); return; }
+    if (id) { st.lastId = id; if (st.submitted && document.getElementById('exRetry')) return; openExam(id); return; }
     renderList();
   }
 
