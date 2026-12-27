@@ -155,7 +155,7 @@
     a.querySelectorAll('[data-undo]').forEach(function (b) {
       b.onclick = function () {
         if (!window.confirm('متأكد؟ هيتشيل التفعيل من الطالب.')) return;
-        undo(b.dataset.user, b.dataset.items);
+        undo(b.dataset.undo, b.dataset.user, b.dataset.items);
       };
     });
     a.querySelectorAll('[data-save]').forEach(function (b) {
