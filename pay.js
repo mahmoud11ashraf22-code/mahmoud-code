@@ -353,4 +353,5 @@
     } catch (e) { /* server side not live yet: keep the local defaults */ }
   };
   window.PAY.load();
+  if (window.mcRoute) { window.mcRoute('pricing', handle); window.mcRoute('pay', handle); window.mcRoute('admin-pay', handle); }
 })();
