@@ -145,7 +145,7 @@
     go.textContent = '…';
     try {
       var j = await phoneAuth(isSignup ? '/auth/register' : '/auth/login',
-        isSignup ? { phone: phone, password: pass, password_confirm: p2, name: name } : { phone: phone, password: pass });
+        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, refCode() ? { ref: refCode() } : {}) : { phone: phone, password: pass });
       if (saveSession(j)) {
         try { if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); } } catch (e) {}
         document.body.classList.remove('mc-locked');
