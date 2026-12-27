@@ -182,7 +182,7 @@
           try {
             await api('/rooms/' + encodeURIComponent(id) + '/messages', { method: 'POST', body: isCode ? { code: val } : { text: val } });
             ta.value = ''; m.textContent = '';
-            since = ''; first = true; pull();
+            pull();
           } catch (e) { m.style.color = '#f87171'; m.textContent = e.code === 'room_closed' ? 'الغرفة مقفولة.' : e.message; }
         }
       }
