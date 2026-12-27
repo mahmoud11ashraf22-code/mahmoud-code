@@ -70,8 +70,8 @@
       '</div>' +
       '<div style="min-width:190px">' +
       '<div class="crumb">رقم المحفظة اللي حوّل منها</div>' +
-      '<div style="font-family:var(--mono);direction:ltr;font-size:22px;font-weight:800;letter-spacing:.5px;color:#e9e5ff">' + esc(p.from_wallet || '—') + '</div>' +
-      (p.from_wallet ? '<button class="btn btn-ghost btn-sm" data-copy="' + esc(p.from_wallet) + '">انسخ الرقم</button>' : '') +
+      '<div style="font-family:var(--mono);direction:ltr;font-size:22px;font-weight:800;letter-spacing:.5px;color:#e9e5ff">' + esc(p.sender_phone || p.from_wallet || '—') + '</div>' +
+      ((p.sender_phone || p.from_wallet) ? '<button class="btn btn-ghost btn-sm" data-copy="' + esc(p.sender_phone || p.from_wallet) + '">انسخ الرقم</button>' : '') +
       '</div>' +
       '<div style="flex:1;min-width:190px">' +
       '<div class="crumb">الطلب</div>' +
