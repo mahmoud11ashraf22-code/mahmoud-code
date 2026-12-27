@@ -420,9 +420,36 @@
     }
     return 'سطر تنفيذ: ' + line.trim();
   }
-  function translatorPanel() {
-    const app = document.getElementById('app');
-    if (!app || app.querySelector('#arBox')) return;
+  function openXtra(kind) {
+    if (!window.modal) return;
+    var host = window.modal('<div id="mcXtraHost"></div>');
+    host = document.getElementById('mcXtraHost') || host;
+    if (!host) return;
+    try {
+      if (kind === 'predict') predictPanel(host);
+      else if (kind === 'trace') tracePanel(host);
+      else translatorPanel(host);
+    } catch (e) { }
+  }
+  window.__mcXtra = { open: openXtra };
+
+  function xtraSlot() {
+    /* one fixed slot at the end of #app for the extra panels: they stack inside it, so adding
+       a panel never moves the ones already on screen (that was the 0.46 CLS on lesson pages) */
+    var app = document.getElementById('app');
+    if (!app) return null;
+    var slot = document.getElementById('mcXtra');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.id = 'mcXtra';
+      app.appendChild(slot);
+    }
+    return slot;
+  }
+
+  function translatorPanel(host) {
+    const app = host || document.getElementById('app');
+    if (!app || (!host && app.querySelector('#arBox'))) return;
     const box = document.createElement('div');
     box.className = 'card';
     box.id = 'arBox';
@@ -431,7 +458,7 @@
       '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px">كل سطر في المحرر وجنبه معناه بالعربي المبسط. بيتحدّث مع الكود اللي في المحرر.</p>' +
       '<button class="btn btn-ghost btn-sm" id="arGo">اشرح الكود اللي في المحرر</button>' +
       '<div id="arOut" style="margin-top:12px"></div>';
-    app.appendChild(box);
+    (host || xtraSlot() || app).appendChild(box);
     box.querySelector('#arGo').onclick = () => {
       const code = currentCode();
       const lines = code.split('\n');
@@ -491,9 +518,9 @@
     return { steps: steps, logs: r.logs };
   }
 
-  function tracePanel() {
-    const app = document.getElementById('app');
-    if (!app || app.querySelector('#traceBox')) return;
+  function tracePanel(host) {
+    const app = host || document.getElementById('app');
+    if (!app || (!host && app.querySelector('#traceBox'))) return;
     const box = document.createElement('div');
     box.className = 'card';
     box.id = 'traceBox';
@@ -503,7 +530,7 @@
       '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="trRun">شغّل خطوة بخطوة</button>' +
       '<span class="crumb" id="trHint">بيشتغل على الكود اللي في المحرر فوق</span></div>' +
       '<div id="trHost"></div>';
-    app.appendChild(box);
+    (host || xtraSlot() || app).appendChild(box);
     box.querySelector('#trRun').onclick = () => {
       const code = currentCode();
       if (!code.trim()) { box.querySelector('#trHost').innerHTML = '<div class="callout warn">المحرر فاضي.</div>'; return; }
@@ -511,9 +538,9 @@
     };
   }
 
-  function predictPanel() {
-    const app = document.getElementById('app');
-    if (!app || app.querySelector('#predBox')) return;
+  function predictPanel(host) {
+    const app = host || document.getElementById('app');
+    if (!app || (!host && app.querySelector('#predBox'))) return;
     const h = (location.hash || '').slice(2).split('/');
     const lessonId = h[1];
     const box = document.createElement('div');
@@ -524,7 +551,7 @@
       '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 10px">اكتب اللي متوقع يطبعه الكود قبل ما تشغّله. التوقع الصح بيعلّم أكتر من التشغيل.</p>' +
       '<textarea id="predIn" placeholder="الناتج المتوقع… (سطر لكل طباعة)" style="width:100%;min-height:70px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea>' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="predGo">شغّل وقارن</button><span id="predMsg" class="crumb"></span></div>';
-    app.appendChild(box);
+    (host || xtraSlot() || app).appendChild(box);
     try {
       const saved = JSON.parse(localStorage.getItem('mc.predict') || '{}');
       if (saved[lessonId] && saved[lessonId].last) box.querySelector('#predIn').value = saved[lessonId].last;
@@ -626,7 +653,23 @@
     if (h.indexOf('lesson/') !== 0) return;
     const id = h.split('/')[1];
     const app = document.getElementById('app');
-    if (!app || app.querySelector('#lessonTools')) return;
+    if (!app) return;
+    /* scenes pages: the tools live behind a button in the player, so nothing is injected after paint */
+    if (window.__mcScenesPlayer) {
+      window.__mcToolsOpen = function () {
+        if (!window.modal) return;
+        window.modal('<div id="mcToolsHost"></div>');
+        const host = document.getElementById('mcToolsHost');
+        if (host) buildTools(host, id);
+      };
+      return;
+    }
+    if (app.querySelector('#lessonTools')) return;
+    buildTools(app, id);
+  }
+
+  function buildTools(host, id) {
+    const app = host;
     const box = document.createElement('div');
     box.id = 'lessonTools';
     box.className = 'card';
@@ -640,9 +683,11 @@
       '<textarea id="noteBox" placeholder="اكتب ملاحظاتك هنا… (بتتحفظ على حسابك)" style="width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:#fff;font-family:inherit"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn btn-primary btn-sm" id="noteSave">حفظ</button><span id="noteMsg" class="crumb"></span></div></div>';
     app.appendChild(box);
-    tracePanel();
-    predictPanel();
-    translatorPanel();
+    if (!window.__mcScenesPlayer) {
+      tracePanel();
+      predictPanel();
+      translatorPanel();
+    }
     explainPanel();
     buildPanel();
     const toggle = box.querySelector('#noteToggle'), wrap = box.querySelector('#noteWrap');

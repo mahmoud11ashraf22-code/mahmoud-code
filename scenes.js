@@ -278,6 +278,11 @@
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
       '<button class="btn btn-primary btn-sm" id="scPlay">' + (st.playing ? 'وقّف' : 'شغّل الشرح') + '</button>' +
       '<button class="btn btn-ghost btn-sm" id="scShowAll">اعرض الكلام كله</button></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" id="mcXtraBar">' +
+      '<button class="btn btn-ghost btn-sm" id="mcXtPred">توقّع الناتج</button>' +
+      '<button class="btn btn-ghost btn-sm" id="mcXtTrace">التتبع</button>' +
+      '<button class="btn btn-ghost btn-sm" id="mcXtAr">شرح إضافي</button>' +
+      '<button class="btn btn-ghost btn-sm" id="mcXtTools">أدوات الدرس</button></div>' +
       '</div>' +
       (s.code ? (isConsole(s) ? (needsStaticRun(s) ? codeCard(s, true) : consoleCard(s))
         : isCodePreview(s) ? codeCard(s)
@@ -297,6 +302,13 @@
     if (isCodePreview(s) && s.code) wireCode(s);
     var play = a.querySelector('#scPlay');
     if (play) play.onclick = function () { st.playing ? stop() : start(); };
+    var toolsBtn = a.querySelector('#mcXtTools');
+    if (toolsBtn) toolsBtn.onclick = function () { try { window.__mcToolsOpen && window.__mcToolsOpen(); } catch (e) { } };
+    var XK = { Pred: 'predict', Trace: 'trace', Ar: 'ar' };
+    Object.keys(XK).forEach(function (k) {
+      var b = a.querySelector('#mcXt' + k);
+      if (b) b.onclick = function () { try { window.__mcXtra && window.__mcXtra.open(XK[k]); } catch (e) { } };
+    });
     var all = a.querySelector('#scShowAll');
     if (all) all.onclick = function () { st.shown = (scene().narration || []).length; draw(); };
     var nx = a.querySelector('#scNext');
