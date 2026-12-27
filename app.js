@@ -1121,7 +1121,7 @@ function renderPlayground() {
   $('#pgNew').onclick = () => {
     commit();
     const id = 'f' + (st.seq++);
-    st.files.push({ id: id, name: 'file ' + st.files.length + 1, html: '<h1>New file</h1>', css: '', js: '' });
+    st.files.push({ id: id, name: 'file ' + (st.files.length + 1), html: '<h1>New file</h1>', css: '', js: '' });
     st.active = id; pgSave(st); renderPlayground();
   };
   $('#pgRename').onclick = () => {
