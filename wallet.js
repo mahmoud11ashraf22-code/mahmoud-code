@@ -260,13 +260,27 @@
     loadPending(); loadWallets('');
   }
 
+  var _watchOn = false;
+  function watchPricing() {
+    if (_watchOn) return;
+    var app = document.getElementById('app');
+    if (!app) return;
+    _watchOn = true;
+    var t = null;
+    new MutationObserver(function () {
+      if ((location.hash || '').indexOf('#/pricing') !== 0) return;
+      clearTimeout(t);
+      t = setTimeout(hookPricing, 120);
+    }).observe(app, { childList: true, subtree: true });
+  }
+
   /* ---------------- wiring ---------------- */
   function handle() {
     var h = (location.hash || '#/').slice(2);
     var p = h.split('?')[0].split('/')[0];
     if (p === 'wallet') return renderWallet();
     if (p === 'admin-wallet') return renderAdminWallet();
-    if (p === 'pricing') { [200, 500, 900, 1500, 2400, 4000, 6500].forEach(function (t) { setTimeout(hookPricing, t); }); }
+    if (p === 'pricing') { [200, 500, 900, 1500, 2400, 4000, 6500].forEach(function (t) { setTimeout(hookPricing, t); }); watchPricing(); }
   }
   window.addEventListener('hashchange', function () { [0, 120, 350, 700].forEach(function (t) { setTimeout(handle, t); }); });
   setTimeout(function () {
