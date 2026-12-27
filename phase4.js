@@ -97,4 +97,5 @@
     }
     handle();
   }, 520);
+  if (window.mcRoute) { window.mcRoute('achievements', handle); }
 })();
