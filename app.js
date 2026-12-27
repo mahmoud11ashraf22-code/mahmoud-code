@@ -236,12 +236,14 @@ function route() {
   if (page === 'lesson') {
     if (window.__mcScenesPlayer) {
       const A = $('#app');
-      A.innerHTML = '<section class="sec" style="min-height:1470px;padding-top:10px" id="mcLessonSkel"><div class="card"><span class="loader"></span></div></section>';
+      /* reserve the space on #app itself: nothing to move when the player paints over it */
+      A.innerHTML = '';
+      try { A.style.minHeight = '1470px'; } catch (e) { }
       /* if the player has nothing to draw (a lesson without scenes), fall back to the classic page */
       setTimeout(() => {
         if ((location.hash || '').indexOf('#/lesson/' + arg) !== 0) return;
         if (document.getElementById('mcScenes')) return;
-        if (document.getElementById('mcLessonSkel')) renderLesson(arg);
+        if (!document.getElementById('mcScenes')) { try { A.style.minHeight = ''; } catch (e) { } renderLesson(arg); }
       }, 6000);
       return;
     }
