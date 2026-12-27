@@ -144,16 +144,21 @@
     app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card">بفتح الغرفة…</div></section>';
     var since = '';
     var first = true;
+    var busy = false, seen = {};
     async function pull() {
+      if (busy) return;
+      busy = true;
       var j;
       try { j = await api('/rooms/' + encodeURIComponent(id) + (since ? '?since=' + encodeURIComponent(since) : '')); }
       catch (e) {
+        busy = false;
         stopPoll();
         app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:30px"><h3>' +
           (e.code === 'not_a_member' ? 'الغرفة للأعضاء بس' : 'مش لاقي الغرفة') + '</h3><p style="color:var(--muted)">' + esc(e.message) + '</p><a class="btn btn-ghost btn-sm" href="#/groups">المجموعات</a></div></section>';
         return;
       }
-      var room = j.room || {}, msgs = j.messages || [];
+      busy = false;
+      var room = j.room || {}, msgs = (j.messages || []).filter(function (m) { if (seen[m.id]) return false; seen[m.id] = 1; return true; });
       if (msgs.length) since = msgs[msgs.length - 1].created_at;
       if (first) {
         first = false;
