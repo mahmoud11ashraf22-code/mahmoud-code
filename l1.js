@@ -102,7 +102,7 @@ window.CURRICULUM.push({
       hints: ['أمرين كل واحد في سطر: git init ثم git status.'],
       checks: [
         { label: 'استخدمت git init', any: ['^git init$'] },
-        { label: 'شفت الحالة', any: ['^git status$'] }
+        { label: 'شفت Status', any: ['^git status$'] }
       ]
     },
     {
@@ -158,9 +158,9 @@ window.CURRICULUM.push({
       blocks: [
         { p: 'أي صفحة ويب بتفتحها في المتصفح هي ملف <b>HTML</b> — اختصار <b>HyperText Markup Language</b>. مش لغة برمجة، دي لغة <b>وسوم (tags)</b> بتقول للمتصفح: ده عنوان، ده نص، دي صورة.' },
         { p: 'كل وسم ليه فتح وقفل. الفتح كده <code>&lt;h1&gt;</code> والقفل كده <code>&lt;/h1&gt;</code>، واللي بينهم هو المحتوى:' },
-        { code: '<h1>أهلاً بيك</h1>' },
+        { code: '<h1>Hello</h1>' },
         { p: 'الهيكل الثابت لأي صفحة بيبقى كده:' },
-        { code: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <title>عنوان التاب</title>\n</head>\n<body>\n  <h1>محتوى الصفحة</h1>\n</body>\n</html>' },
+        { code: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>' },
         { list: [
           '<code>&lt;!DOCTYPE html&gt;</code> بيقول للمتصفح: دي صفحة HTML حديثة.',
           '<code>&lt;head&gt;</code> معلومات مش ظاهرة للزائر (زي عنوان التاب).',
@@ -169,14 +169,14 @@ window.CURRICULUM.push({
         ] },
         { note: 'العناوين بتتدرج من <code>&lt;h1&gt;</code> (أكبر وأهم) لحد <code>&lt;h6&gt;</code>. استخدم <code>h1</code> واحد بس في الصفحة.' }
       ],
-      task: 'اكتب صفحة فيها <code>h1</code> مكتوب فيه <b>مرحبًا بالعالم</b>، وجواها <code>title</code> اسمه <b>صفحتي الأولى</b>.',
+      task: 'اكتب صفحة فيها <code>h1</code> مكتوب فيه <b>Hello World</b>، وجواها <code>title</code> اسمه <b>My First Page</b>.',
       starter: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <!-- اكتب العنوان هنا -->\n</head>\n<body>\n  <!-- اكتب أول عنوان هنا -->\n</body>\n</html>',
-      solution: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <title>صفحتي الأولى</title>\n</head>\n<body>\n  <h1>مرحبًا بالعالم</h1>\n</body>\n</html>',
+      solution: '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>',
       hints: ['العنوان اللي في التاب بيتكتب جوه <code>&lt;title&gt;</code> في الـ head.', 'العنوان الكبير في الصفحة هو <code>&lt;h1&gt;</code>، ومحتواه بين الفتح والقفل.'],
       checks: [
         { label: 'في عنوان h1 واحد', fn: (c) => c.count('h1') === 1 || `لاقيت ${c.count('h1')} من h1 — محتاج واحد بالظبط` },
-        { label: 'نص الـ h1 هو «مرحبًا بالعالم»', fn: (c) => c.txt('h1') === 'مرحبًا بالعالم' || `النص اللي لاقيته: «${c.txt('h1') || 'فاضي'}»` },
-        { label: 'عنوان الصفحة (title) هو «صفحتي الأولى»', fn: (c) => c.txt('title') === 'صفحتي الأولى' || `عنوان التاب اللي لاقيته: «${c.txt('title') || 'فاضي'}»` }
+        { label: 'نص الـ h1 هو «Hello World»', fn: (c) => c.txt('h1') === 'Hello World' || `النص اللي لاقيته: «${c.txt('h1') || 'فاضي'}»` },
+        { label: 'عنوان الصفحة (title) هو «My First Page»', fn: (c) => c.txt('title') === 'My First Page' || `My First Page اللي لاقيته: «${c.txt('title') || 'فاضي'}»` }
       ]
     },
     {
@@ -184,7 +184,7 @@ window.CURRICULUM.push({
       goal: 'تفرّق بين الفقرة والنص العريض والمائل، وتستخدمهم صح.',
       blocks: [
         { p: 'النص العادي بيتكتب جوه <code>&lt;p&gt;</code> (paragraph). لو عايز تأكيد على كلمة معينة:' },
-        { code: '<p>البرمجة مش حفظ، دي <strong>مهارة</strong> بتتحسن بالتمرين.</p>' },
+        { code: '<p>Programming is not memorizing, it is a <strong>skill</strong> that improves with practice.</p> <!-- البرمجة مش حفظ، دي مهارة بتتحسن بالتمرين -->' },
         { list: [
           '<code>&lt;strong&gt;</code> = نص <b>عريض</b> ومهم (المتصفح بيقراه كتأكيد).',
           '<code>&lt;em&gt;</code> = نص <i>مائل</i> (تشديد في المعنى).',
@@ -193,15 +193,15 @@ window.CURRICULUM.push({
         ] },
         { tip: 'استخدم <code>strong</code> مش <code>b</code> لو المعنى إن الكلمة مهمة. الاتنين بيظهروا عريض، بس الأول بيقول للمتصفح ومحركات البحث إن ده تأكيد.' }
       ],
-      task: 'اكتب فقرة فيها جملة «أنا بتعلم <b>HTML</b> من الصفر» بحيث كلمة HTML تكون داخل <code>strong</code>، وبعدها سطر جديد فيه كلمة «وبعدين CSS» جوه <code>em</code>.',
-      starter: '<p>اكتب الفقرة هنا</p>',
-      solution: '<p>أنا بتعلم <strong>HTML</strong> من الصفر<br><em>وبعدين CSS</em></p>',
+      task: 'اكتب فقرة فيها جملة «I am learning <b>HTML</b> from scratch» بحيث كلمة HTML تكون داخل <code>strong</code>، وبعدها سطر جديد فيه كلمة «then CSS» جوه <code>em</code>.',
+      starter: '<p>Write your paragraph here</p>',
+      solution: '<p>I am learning <strong>HTML</strong> from scratch<br><em>then CSS</em></p>',
       hints: ['الفقرة واحدة، والـ br بيقسمها لسطرين.', 'الـ strong حوالين HTML بس، والـ em حوالين «وبعدين CSS».'],
       checks: [
         { label: 'في فقرة p واحدة', fn: (c) => c.count('p') === 1 || `لاقيت ${c.count('p')} فقرة` },
         { label: 'كلمة HTML جوه strong', fn: (c) => c.txt('strong') === 'HTML' || `الـ strong فيه: «${c.txt('strong') || 'فاضي'}»` },
         { label: 'في سطر جديد br', fn: (c) => c.count('br') >= 1 || 'محتاج <br> بين السطرين' },
-        { label: '«وبعدين CSS» جوه em', fn: (c) => c.txt('em').includes('وبعدين CSS') || `الـ em فيه: «${c.txt('em') || 'فاضي'}»` }
+        { label: '«then CSS» جوه em', fn: (c) => c.txt('em').includes('then CSS') || `الـ em فيه: «${c.txt('em') || 'فاضي'}»` }
       ]
     },
     {
@@ -209,7 +209,7 @@ window.CURRICULUM.push({
       goal: 'تبني قائمة نقط وقائمة مرقّمة.',
       blocks: [
         { p: 'القوائم شكلين، وكل واحد ليه وسم مختلف:' },
-        { code: '<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>\n\n<ol>\n  <li>اتعلم</li>\n  <li>طبّق</li>\n</ol>' },
+        { code: '<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>\n\n<ol>\n  <li>Learn</li>\n  <li>Apply</li>\n</ol>' },
         { list: [
           '<code>&lt;ul&gt;</code> = قائمة غير مرتبة (نقط).',
           '<code>&lt;ol&gt;</code> = قائمة مرتبة (أرقام) — استخدمها لما الترتيب مهم.',
@@ -217,15 +217,15 @@ window.CURRICULUM.push({
         ] },
         { warn: 'لو كتبت <code>li</code> بره <code>ul</code> أو <code>ol</code> الصفحة هتشتغل بس هتبقى غلط دلاليًا.' }
       ],
-      task: 'اعمل قائمة نقط فيها 3 مهارات (HTML, CSS, JavaScript)، وتحتها قائمة مرقّمة فيها خطوتين: «اتعلم» و«طبّق».',
+      task: 'اعمل قائمة نقط فيها 3 مهارات (HTML, CSS, JavaScript)، وتحتها قائمة مرقّمة فيها خطوتين: «Learn» و«Apply».',
       starter: '<!-- القائمة الأولى -->\n\n<!-- القائمة التانية -->',
-      solution: '<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n  <li>JavaScript</li>\n</ul>\n<ol>\n  <li>اتعلم</li>\n  <li>طبّق</li>\n</ol>',
+      solution: '<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n  <li>JavaScript</li>\n</ul>\n<ol>\n  <li>Learn</li>\n  <li>Apply</li>\n</ol>',
       hints: ['القائمة النقط = ul، والمرقّمة = ol، وكل عنصر جواهم li.'],
       checks: [
         { label: 'في قائمة ul فيها 3 عناصر', fn: (c) => c.count('ul li') === 3 || `لاقيت ${c.count('ul li')} عنصر في ul` },
         { label: 'في قائمة ol فيها عنصرين', fn: (c) => c.count('ol li') === 2 || `لاقيت ${c.count('ol li')} عنصر في ol` },
         { label: 'المهارات الثلاثة موجودة', fn: (c) => { const t = c.txt('ul'); return ['HTML', 'CSS', 'JavaScript'].every((x) => t.includes(x)) || 'محتاج HTML و CSS و JavaScript في القائمة' } },
-        { label: '«اتعلم» و«طبّق» في القائمة المرقّمة', fn: (c) => { const t = c.txt('ol'); return t.includes('اتعلم') && t.includes('طبّق') || 'ناقص خطوة' } }
+        { label: '«Learn» و«Apply» في القائمة المرقّمة', fn: (c) => { const t = c.txt('ol'); return t.includes('Learn') && t.includes('Apply') || 'ناقص خطوة' } }
       ]
     },
     {
@@ -233,7 +233,7 @@ window.CURRICULUM.push({
       goal: 'تضيف لينك وصورة، وتفهم الخصائص (attributes).',
       blocks: [
         { p: 'الوسوم بتاخد <b>خصائص (attributes)</b> جوه وسم الفتح، شكلها <code>اسم="قيمة"</code>:' },
-        { code: '<a href="https://example.com">افتح الموقع</a>\n<img src="photo.jpg" alt="صورة شخصية">' },
+        { code: '<a href="https://example.com">Open the site</a>\n<img src="photo.jpg" alt="profile photo">' },
         { list: [
           '<code>href</code> = العنوان اللي اللينك بيروح له.',
           '<code>src</code> = مسار الصورة.',
@@ -242,15 +242,15 @@ window.CURRICULUM.push({
         ] },
         { note: 'الصورة وسم منفرد: <code>&lt;img&gt;</code> من غير قفل.' }
       ],
-      task: 'حط لينك لـ <b>https://mahmoud-study.pages.dev</b> مكتوب عليه «منصتي»، وصورة مسارها <b>me.jpg</b> ووصفها <b>صورتي</b>.',
+      task: 'حط لينك لـ <b>https://mahmoud-study.pages.dev</b> مكتوب عليه «My Site»، وصورة مسارها <b>me.jpg</b> ووصفها <b>My Photo</b>.',
       starter: '<!-- اللينك -->\n\n<!-- الصورة -->',
-      solution: '<a href="https://mahmoud-study.pages.dev">منصتي</a>\n<img src="me.jpg" alt="صورتي">',
+      solution: '<a href="https://mahmoud-study.pages.dev">My Site</a>\n<img src="me.jpg" alt="My Photo">',
       hints: ['اللينك = a ومعاه href.', 'الصورة = img ومعاها src و alt.'],
       checks: [
         { label: 'في لينك a بمسار صح', fn: (c) => c.attr('a', 'href').includes('mahmoud-study.pages.dev') || `اللينك بيوصل لـ: ${c.attr('a', 'href') || 'مفيش'}` },
-        { label: 'نص اللينك «منصتي»', fn: (c) => c.txt('a') === 'منصتي' || `مكتوب: «${c.txt('a')}»` },
+        { label: 'نص اللينك «My Site»', fn: (c) => c.txt('a') === 'My Site' || `مكتوب: «${c.txt('a')}»` },
         { label: 'الصورة مسارها me.jpg', fn: (c) => c.attr('img', 'src') === 'me.jpg' || `src = ${c.attr('img', 'src') || 'مفيش'}` },
-        { label: 'الصورة ليها alt = «صورتي»', fn: (c) => c.attr('img', 'alt') === 'صورتي' || 'الـ alt ناقص أو غلط' }
+        { label: 'الصورة ليها alt = «My Photo»', fn: (c) => c.attr('img', 'alt') === 'My Photo' || 'الـ alt ناقص أو غلط' }
       ]
     },
     {
@@ -258,7 +258,7 @@ window.CURRICULUM.push({
       goal: 'تعرض بيانات في جدول منظم.',
       blocks: [
         { p: 'الجدول بيتكوّن من صفوف وخلايا:' },
-        { code: '<table>\n  <tr>\n    <th>الاسم</th>\n    <th>المستوى</th>\n  </tr>\n  <tr>\n    <td>محمود</td>\n    <td>محترف</td>\n  </tr>\n</table>' },
+        { code: '<table>\n  <tr>\n    <th>Name</th>\n    <th>Level</th>\n  </tr>\n  <tr>\n    <td>Mahmoud</td>\n    <td>Pro</td>\n  </tr>\n</table>' },
         { list: [
           '<code>table</code> = الجدول كله.',
           '<code>tr</code> = صف (table row).',
@@ -267,15 +267,15 @@ window.CURRICULUM.push({
         ] },
         { tip: 'الجدول للبيانات اللي فعلًا جدولية (نتايج، أسعار). لو بتعمل تخطيط صفحة، استخدم CSS مش جداول.' }
       ],
-      task: 'اعمل جدول فيه صف عناوين (الدرس، الحالة) وصف بيانات واحد: «HTML» و«خلصت».',
+      task: 'اعمل جدول فيه صف عناوين (Lesson، Status) وصف بيانات واحد: «HTML» و«Done».',
       starter: '<table>\n\n</table>',
-      solution: '<table>\n  <tr><th>الدرس</th><th>الحالة</th></tr>\n  <tr><td>HTML</td><td>خلصت</td></tr>\n</table>',
+      solution: '<table>\n  <tr><th>Lesson</th><th>Status</th></tr>\n  <tr><td>HTML</td><td>Done</td></tr>\n</table>',
       hints: ['صف العناوين فيه th، وصف البيانات فيه td.'],
       checks: [
         { label: 'في جدول table', fn: (c) => c.count('table') === 1 || 'محتاج جدول واحد' },
         { label: 'صفين tr', fn: (c) => c.count('tr') === 2 || `لاقيت ${c.count('tr')} صف` },
         { label: 'خلية عنوان th', fn: (c) => c.count('th') === 2 || 'محتاج خليتين عنوان' },
-        { label: 'البيانات صح', fn: (c) => { const t = c.qa('td').map((e) => e.textContent).join(' '); return (t.includes('HTML') && t.includes('خلصت')) || 'البيانات ناقصة' } }
+        { label: 'البيانات صح', fn: (c) => { const t = c.qa('td').map((e) => e.textContent).join(' '); return (t.includes('HTML') && t.includes('Done')) || 'البيانات ناقصة' } }
       ]
     },
     {
@@ -283,7 +283,7 @@ window.CURRICULUM.push({
       goal: 'تبني فورم تسجيل بسيط بمدخلات وزر.',
       blocks: [
         { p: 'الفورم هو المكان اللي المستخدم بيدخل فيه بيانات:' },
-        { code: '<form>\n  <label for="name">الاسم</label>\n  <input id="name" type="text" placeholder="اكتب اسمك">\n  <input type="email" placeholder="بريدك">\n  <button type="submit">إرسال</button>\n</form>' },
+        { code: '<form>\n  <label for="name">Name</label>\n  <input id="name" type="text" placeholder="Your name">\n  <input type="email" placeholder="your email">\n  <button type="submit">Send</button>\n</form>' },
         { list: [
           '<code>input type="text"</code> = نص، <code>type="email"</code> = بريد، <code>type="password"</code> = باسورد.',
           '<code>label</code> = اسم الحقل، و <code>for</code> بيربطه بالـ input عن طريق الـ id.',
@@ -292,15 +292,15 @@ window.CURRICULUM.push({
         ] },
         { warn: 'كل input لازم يكون ليه label — ده مش رفاهية، ده اللي بيخلي قارئ الشاشة يعرف الحقل ده لإيه.' }
       ],
-      task: 'اعمل فورم فيه: label «اسمك» مربوط بـ input نصي id="name"، وحقل بريد، وزر «سجّل».',
+      task: 'اعمل فورم فيه: label «Your Name» مربوط بـ input نصي id="name"، وحقل بريد، وزر «Sign Up».',
       starter: '<form>\n\n</form>',
-      solution: '<form>\n  <label for="name">اسمك</label>\n  <input id="name" type="text" placeholder="اكتب اسمك">\n  <input type="email" placeholder="بريدك">\n  <button type="submit">سجّل</button>\n</form>',
+      solution: '<form>\n  <label for="name">Your Name</label>\n  <input id="name" type="text" placeholder="Your name">\n  <input type="email" placeholder="your email">\n  <button type="submit">Sign Up</button>\n</form>',
       hints: ['الـ label بيربط بالـ input عن طريق for = id.', 'حقل البريد نوعه email.'],
       checks: [
         { label: 'في فورم form', fn: (c) => c.count('form') === 1 || 'محتاج form' },
         { label: 'label مربوط بالـ input بـ id="name"', fn: (c) => { const l = c.q('label'); return !!l && l.getAttribute('for') === 'name' && !!c.q('#name') || 'الربط بين label و input ناقص' } },
         { label: 'في حقل بريد إلكتروني', fn: (c) => !!c.q('input[type="email"]') || 'محتاج input type="email"' },
-        { label: 'زر مكتوب عليه «سجّل»', fn: (c) => c.txt('button') === 'سجّل' || `الزر مكتوب عليه: «${c.txt('button')}»` }
+        { label: 'زر مكتوب عليه «Sign Up»', fn: (c) => c.txt('button') === 'Sign Up' || `الزر مكتوب عليه: «${c.txt('button')}»` }
       ]
     },
     {
@@ -308,7 +308,7 @@ window.CURRICULUM.push({
       goal: 'تقسم الصفحة بأسماء معناها واضح، مش div وخلاص.',
       blocks: [
         { p: 'الصفحة الاحترافية بتتقسم بعناصر معناها مفهوم من اسمها:' },
-        { code: '<header>الشعار والقائمة</header>\n<nav>روابط التنقل</nav>\n<main>\n  <section>قسم</section>\n</main>\n<footer>حقوق النشر</footer>' },
+        { code: '<header>logo and menu</header>\n<nav>navigation links</nav>\n<main>\n  <section>Section</section>\n</main>\n<footer>copyright</footer>' },
         { list: [
           '<code>header</code> = رأس الصفحة (لوجو + عنوان).',
           '<code>nav</code> = روابط التنقل.',
@@ -318,14 +318,14 @@ window.CURRICULUM.push({
         ] },
         { note: 'ده بيساعد محركات البحث وقارئات الشاشة، وكمان بيخلي الكود أسهل في القراءة بعد شهور.' }
       ],
-      task: 'اعمل هيكل صفحة: header فيه h1 «موقعي»، وmain فيه section فيها p، وfooter فيه نص «كل الحقوق محفوظة».',
+      task: 'اعمل هيكل صفحة: header فيه h1 «My Site»، وmain فيه section فيها p، وfooter فيه نص «All rights reserved».',
       starter: '<!-- رأس الصفحة -->\n\n<!-- المحتوى -->\n\n<!-- التذييل -->',
-      solution: '<header>\n  <h1>موقعي</h1>\n</header>\n<main>\n  <section>\n    <p>أهلاً بيك في موقعي.</p>\n  </section>\n</main>\n<footer>كل الحقوق محفوظة</footer>',
+      solution: '<header>\n  <h1>My Site</h1>\n</header>\n<main>\n  <section>\n    <p>Welcome to my site.</p>\n  </section>\n</main>\n<footer>All rights reserved</footer>',
       hints: ['header فيه h1، و main جواه section جواها p، و footer في الآخر.'],
       checks: [
-        { label: 'في header فيه h1', fn: (c) => c.txt('header h1') === 'موقعي' || 'الـ h1 مش جوه header أو نصه غلط' },
+        { label: 'في header فيه h1', fn: (c) => c.txt('header h1') === 'My Site' || 'الـ h1 مش جوه header أو نصه غلط' },
         { label: 'في main جواه section', fn: (c) => c.count('main section') === 1 || 'محتاج section جوه main' },
-        { label: 'في footer', fn: (c) => c.txt('footer').includes('كل الحقوق محفوظة') || 'الـ footer ناقص أو نصه غلط' },
+        { label: 'في footer', fn: (c) => c.txt('footer').includes('All rights reserved') || 'الـ footer ناقص أو نصه غلط' },
         { label: 'الترتيب: header قبل main قبل footer', fn: (c) => { const h = c.code.indexOf('<header'), m = c.code.indexOf('<main'), f = c.code.indexOf('<footer'); return h >= 0 && h < m && m < f || 'رتب العناصر: header ثم main ثم footer' } }
       ]
     },
@@ -338,11 +338,11 @@ window.CURRICULUM.push({
         { tip: 'ده أول مشروع ليك. خده وقتك، وبعد ما يعدّي التحقق ابعت اللينك لأي حد تثق فيه.' }
       ],
       task: 'ابني صفحة تعريف كاملة بالعناصر اللي فوق.',
-      starter: '<header>\n  <h1>اسمك</h1>\n</header>\n<main>\n  <!-- صورتك -->\n  <!-- فقرة عنك -->\n  <!-- مهاراتك -->\n  <!-- لينك -->\n</main>\n<footer>تواصل معايا</footer>',
-      solution: '<header>\n  <h1>محمود أشرف</h1>\n</header>\n<main>\n  <img src="me.jpg" alt="صورتي">\n  <p>أنا <strong>مطوّر</strong> بتعلم البرمجة من الصفر.</p>\n  <ul>\n    <li>HTML</li>\n    <li>CSS</li>\n    <li>JavaScript</li>\n  </ul>\n  <a href="https://github.com">حسابي على GitHub</a>\n</main>\n<footer>كل الحقوق محفوظة</footer>',
+      starter: '<header>\n  <h1>Your Name</h1>\n</header>\n<main>\n  <!-- صورتك -->\n  <!-- فقرة عنك -->\n  <!-- مهاراتك -->\n  <!-- لينك -->\n</main>\n<footer>Contact me</footer>',
+      solution: '<header>\n  <h1>Mahmoud Ashraf</h1>\n</header>\n<main>\n  <img src="me.jpg" alt="My Photo">\n  <p>I am a <strong>developer</strong> learning to code from scratch.</p>\n  <ul>\n    <li>HTML</li>\n    <li>CSS</li>\n    <li>JavaScript</li>\n  </ul>\n  <a href="https://github.com">My GitHub account</a>\n</main>\n<footer>All rights reserved</footer>',
       hints: ['استخدم الـ header و main و footer زي الدرس اللي فات.', 'الصورة محتاجة alt، واللينك محتاج href.'],
       checks: [
-        { label: 'h1 باسمك جوه header', fn: (c) => { const t = c.txt('header h1'); return t.length > 1 || 'الـ h1 ناقص أو فاضي' } },
+        { label: 'h1 بYour Name جوه header', fn: (c) => { const t = c.txt('header h1'); return t.length > 1 || 'الـ h1 ناقص أو فاضي' } },
         { label: 'صورة مع alt', fn: (c) => { const i = c.q('img'); return !!i && (i.getAttribute('alt') || '').length > 1 || 'الصورة ناقصة أو من غير alt' } },
         { label: 'فقرة فيها strong', fn: (c) => c.count('p strong') >= 1 || 'محتاج strong جوه فقرة' },
         { label: '3 مهارات على الأقل', fn: (c) => c.count('li') >= 3 || `لاقيت ${c.count('li')} مهارة` },
@@ -555,9 +555,9 @@ window.CURRICULUM.push({
         { list: ['حاوية .card بحشو وإطار مدور.', 'اسم بخط كبير.', 'زر بتدرج وظل.', 'كله متوسّط في النص.'] },
         { tip: 'ده أول تصميم ليك. خد وقتك في الألوان والمسافات — الفرق بين تصميم عادي واحترافي بيبقى في المسافات.' }
       ],
-      task: 'صمّم كارت فيه h2 باسمك، وفقرة، وزر «تواصل»، بخلفية #12121f، إطار مدور 18px، وحشو 24px، والزر بتدرج.',
-      starter: '<style>\n  .card { }\n  .card h2 { }\n  .card .btn { }\n</style>\n<div class="card">\n  <h2>اسمك</h2>\n  <p>مطوّر ويب بيتعلم من الصفر.</p>\n  <button class="btn">تواصل</button>\n</div>',
-      solution: '<style>\n  body { background: #07070d; color: #fff; font-family: sans-serif; display: grid; place-items: center; min-height: 90vh; }\n  .card { background: #12121f; border: 1px solid #2a2a45; border-radius: 18px; padding: 24px; text-align: center; max-width: 320px; }\n  .card h2 { margin: 0 0 8px; font-size: 24px; }\n  .card p { color: #9a97b8; font-size: 14px; }\n  .card .btn { background: linear-gradient(135deg,#7c5cff,#22e1ff); color: #fff; border: 0; padding: 12px 22px; border-radius: 12px; box-shadow: 0 12px 30px -10px #7c5cff; font-weight: 700; }\n</style>\n<div class="card">\n  <h2>محمود</h2>\n  <p>مطوّر ويب بيتعلم من الصفر.</p>\n  <button class="btn">تواصل</button>\n</div>',
+      task: 'صمّم كارت فيه h2 بYour Name، وفقرة، وزر «تواصل»، بخلفية #12121f، إطار مدور 18px، وحشو 24px، والزر بتدرج.',
+      starter: '<style>\n  .card { }\n  .card h2 { }\n  .card .btn { }\n</style>\n<div class="card">\n  <h2>Your Name</h2>\n  <p>developer ويب بيتعلم from scratch.</p>\n  <button class="btn">تواصل</button>\n</div>',
+      solution: '<style>\n  body { background: #07070d; color: #fff; font-family: sans-serif; display: grid; place-items: center; min-height: 90vh; }\n  .card { background: #12121f; border: 1px solid #2a2a45; border-radius: 18px; padding: 24px; text-align: center; max-width: 320px; }\n  .card h2 { margin: 0 0 8px; font-size: 24px; }\n  .card p { color: #9a97b8; font-size: 14px; }\n  .card .btn { background: linear-gradient(135deg,#7c5cff,#22e1ff); color: #fff; border: 0; padding: 12px 22px; border-radius: 12px; box-shadow: 0 12px 30px -10px #7c5cff; font-weight: 700; }\n</style>\n<div class="card">\n  <h2>Mahmoud</h2>\n  <p>developer ويب بيتعلم from scratch.</p>\n  <button class="btn">تواصل</button>\n</div>',
       hints: ['ابدأ بخلفية الكارت وحشوه، بعدين الأركان، بعدين الزر.', 'center للنص بيخلي الكارت شكله أنضف.'],
       checks: [
         { label: 'في كارت .card', fn: (c) => !!c.q('.card') || 'محتاج div كلاسه card' },
