@@ -2,6 +2,8 @@
 (function () {
   window.__mcRoutes = window.__mcRoutes || {};
   window.mcRoute = function (page, fn) { window.__mcRoutes[page] = fn; };
+  window.mcRole = function () { try { var u = JSON.parse(localStorage.getItem('mcode.user') || 'null'); return (u && u.role) || ''; } catch (e) { return ''; } };
+  window.mcStaff = function () { var r = window.mcRole(); return r === 'admin' || r === 'teacher'; };
   function curPage() { return (location.hash || '#/').slice(2).split('?')[0].split('/')[0]; }
   function app() { return document.getElementById('app'); }
   function looksHome() {
