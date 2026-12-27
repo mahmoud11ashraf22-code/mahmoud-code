@@ -285,7 +285,17 @@
     if (parts[0] === 'group' && parts[1]) { stopPoll(); return renderGroup(decodeURIComponent(parts[1])); }
     if (parts[0] === 'room' && parts[1]) return renderRoom(decodeURIComponent(parts[1]));
     if (parts[0] === 'followers' || parts[0] === 'following') { stopPoll(); return renderFollows(parts[0]); }
-    if (parts[0] === 'thread' && parts[1]) { [700, 1500, 2600].forEach(function (t) { setTimeout(function () { injectThread(decodeURIComponent(parts[1])); }, t); }); return; }
+    if (parts[0] === 'thread' && parts[1]) {
+      var tid = decodeURIComponent(parts[1]);
+      var tries = 0;
+      pollTimers.push(setInterval(function () {
+        tries++;
+        injectThread(tid);
+        if (tries > 10) stopPoll();
+      }, 1200));
+      injectThread(tid);
+      return;
+    }
     stopPoll();
   }
   window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000, 4200].forEach(function (t) { setTimeout(handle, t); }); });
