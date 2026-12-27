@@ -37,7 +37,7 @@ button{font-family:inherit}
   background-size:56px 56px;mask-image:radial-gradient(circle at 50% 20%,#000 20%,transparent 78%)}
 
 /* topbar */
-.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;
+.topbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:18px;
   padding:12px clamp(14px,3vw,34px);background:rgba(7,7,13,.78);backdrop-filter:blur(18px);
   border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.5px}
@@ -45,7 +45,7 @@ button{font-family:inherit}
   color:#0a0a12;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--pink));box-shadow:0 0 22px rgba(124,92,255,.55)}
 .brand-text{font-size:15px;color:#fff}
 .brand-text em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet-2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.mainnav{display:flex;gap:4px;margin-inline-start:8px}
+.mainnav{display:flex;flex-wrap:wrap;row-gap:2px;gap:4px;margin-inline-start:8px;min-width:0}
 .mainnav a{padding:8px 13px;border-radius:10px;font-size:14px;font-weight:700;color:var(--muted);transition:.18s}
 .mainnav a:hover{color:#fff;background:rgba(255,255,255,.06)}
 .mainnav a.active{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,225,255,.14));box-shadow:inset 0 0 0 1px rgba(124,92,255,.4)}
@@ -62,7 +62,7 @@ button{font-family:inherit}
 
 .app{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,38px) clamp(14px,3vw,34px) 90px}
 @media(max-width:900px){
-  .mainnav{position:fixed;inset:64px 10px auto 10px;flex-direction:column;padding:10px;border-radius:16px;
+  .mainnav{position:fixed;inset:64px 10px auto 10px;flex-direction:column;padding:10px;border-radius:16px;z-index:60;
     background:rgba(12,12,22,.98);border:1px solid var(--line);box-shadow:var(--shadow);display:none}
   .mainnav.open{display:flex}
   .menu-btn{display:block}
@@ -341,3 +341,7 @@ pre.code .n{color:#ffc94d}.prose pre.code .t{color:#22e1ff}
 .pg-preview{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0a0a14}
 .pg-frame{width:100%;height:360px;border:0;background:#fff;display:block}
 .pg-tabs .tab{background:transparent;border:1px solid transparent}
+
+
+
+@media(max-width:1400px) and (min-width:901px){.mainnav a{padding:7px 10px;font-size:13px}.mainnav{gap:2px}}
