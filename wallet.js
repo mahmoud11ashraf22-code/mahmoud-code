@@ -266,7 +266,7 @@
     var p = h.split('?')[0].split('/')[0];
     if (p === 'wallet') return renderWallet();
     if (p === 'admin-wallet') return renderAdminWallet();
-    if (p === 'pricing') { [200, 500, 900, 1500, 2400].forEach(function (t) { setTimeout(hookPricing, t); }); }
+    if (p === 'pricing') { [200, 500, 900, 1500, 2400, 4000, 6500].forEach(function (t) { setTimeout(hookPricing, t); }); }
   }
   window.addEventListener('hashchange', function () { setTimeout(handle, 60); });
   setTimeout(function () {
