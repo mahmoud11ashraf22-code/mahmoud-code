@@ -1,73 +1,7 @@
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
 window.CURRICULUM = window.CURRICULUM || [];
-window.EXAM = window.EXAM || null;
-window.CURRICULUM.push({
- "id": "basics",
- "title": "أساسيات البرمجة",
- "subtitle": "التفكير المنطقي قبل اللغة",
- "ico": "🧠",
- "color": "#6C2BD9",
- "desc": "قبل أي لغة: إزاي تحوّل مشكلة لخطوات، وتخزن بيانات، وتاخد قرارات، وتكرر شغل. دي المهارة اللي بتفضل معاك بعد ما تنسى أي لغة.",
- "lessons": [
-  {
-   "id": "fun-01",
-   "title": "الخوارزمية: من المشكلة للخطوات",
-   "minutes": 6,
-   "mode": "js",
-   "goal": "تحوّل مشكلة مكتوبة لكلام عادي لخطوات ينفذها الكمبيوتر.",
-   "blocks": [],
-   "task": "اكتب دالة <code>average3(a, b, c)</code> بترجع متوسط 3 درجات.",
-   "starter": "function average3(a, b, c) {\n\n}\n",
-   "solution": "function average3(a, b, c) {\n  const sum = a + b + c;\n  return sum / 3;\n}\nconsole.log(average3(60, 70, 80));",
-   "hints": [
-    "اجمع التلاتة الأول في متغير، وبعدين اقسم على 3."
-   ],
-   "checks": [
-    {
-     "label": "average3(60,70,80) = 70",
-     "expr": "average3(60,70,80)",
-     "expect": 70
-    },
-    {
-     "label": "بتشتغل مع أرقام عشرية",
-     "expr": "average3(1,2,2)",
-     "expect": 1.6666666666666667
-    }
-   ]
-  },
-  {
-   "id": "fun-02",
-   "title": "المتغيرات: ذاكرة البرنامج",
-   "minutes": 6,
-   "mode": "js",
-   "goal": "تعرف إمتى تحتاج متغير وإزاي تسميه."
-  },
-  {
-   "id": "fun-03",
-   "title": "القرارات: if بالتفكير",
-   "minutes": 7,
-   "mode": "js",
-   "goal": "تكتب كل الاحتمالات قبل ما تكتب كود."
-  },
-  {
-   "id": "fun-04",
-   "title": "التكرار: أتمتة الشغل المتكرر",
-   "minutes": 7,
-   "mode": "js",
-   "goal": "تلاقي النمط المتكرر وتحوّله حلقة."
-  },
-  {
-   "id": "fun-05",
-   "title": "تفكيك المشكلة",
-   "minutes": 8,
-   "mode": "js",
-   "goal": "تقسم مشكلة كبيرة لدوال صغيرة."
-  },
-  {
-   "id": "fun-06",
-   "title": "تصحيح الأخطاء",
-   "minutes": 8,
-   "mode": "js",
-   "goal": "تلاقي الغلطة في كود مكتوب وتصلّحها."
-  }
- ]
-});
+window.CURRICULUM.push({"id":"basics","title":"أساسيات البرمجة","subtitle":"التفكير المنطقي قبل اللغة","ico":"🧠","color":"#6C2BD9","desc":"قبل أي لغة: إزاي تحوّل مشكلة لخطوات، وتخزن بيانات، وتاخد قرارات، وتكرر شغل. دي المهارة اللي بتفضل معاك بعد ما تنسى أي لغة.","lessons":[{"id":"fun-01","title":"الخوارزمية: من المشكلة للخطوات","minutes":6,"mode":"js","goal":"تحوّل مشكلة مكتوبة لكلام عادي لخطوات ينفذها الكمبيوتر.","blocks":[],"task":"اكتب دالة <code>average3(a, b, c)</code> بترجع متوسط 3 درجات.","starter":"function average3(a, b, c) {\n\n}\n","solution":"function average3(a, b, c) {\n  const sum = a + b + c;\n  return sum / 3;\n}\nconsole.log(average3(60, 70, 80));","hints":["اجمع التلاتة الأول في متغير، وبعدين اقسم على 3."],"checks":[{"label":"average3(60,70,80) = 70","expr":"average3(60,70,80)","expect":70},{"label":"بتشتغل مع أرقام عشرية","expr":"average3(1,2,2)","expect":1.6666666666666667}]},{"id":"fun-02","title":"المتغيرات: ذاكرة البرنامج","minutes":6,"mode":"js","goal":"تعرف إمتى تحتاج متغير وإزاي تسميه."},{"id":"fun-03","title":"القرارات: if بالتفكير","minutes":7,"mode":"js","goal":"تكتب كل الاحتمالات قبل ما تكتب كود."},{"id":"fun-04","title":"التكرار: أتمتة الشغل المتكرر","minutes":7,"mode":"js","goal":"تلاقي النمط المتكرر وتحوّله حلقة."},{"id":"fun-05","title":"تفكيك المشكلة","minutes":8,"mode":"js","goal":"تقسم مشكلة كبيرة لدوال صغيرة."},{"id":"fun-06","title":"تصحيح الأخطاء","minutes":8,"mode":"js","goal":"تلاقي الغلطة في كود مكتوب وتصلّحها."}]});
+window.CURRICULUM.push({"id":"git","title":"Git و GitHub","subtitle":"حفظ شغلك ومشاركته","ico":"🌿","color":"#2ee6a8","desc":"Git بيسجّل تاريخ شغلك، وGitHub بيخليك تشاركه وتشتغل مع فريق. المحرر هنا محاكي طرفية حقيقي للأوامر الأساسية.","lessons":[{"id":"git-01","title":"git init و status","minutes":6,"mode":"shell","goal":"تنشئ مستودع وتعرف حالة الملفات.","blocks":[],"task":"نشّئ مستودع جديد وشوف حالته.","starter":"# اكتب الأوامر هنا\n","solution":"git init\ngit status","hints":["أمرين كل واحد في سطر: git init ثم git status."],"checks":[{"label":"استخدمت git init","any":["^git init$"]},{"label":"شفت Status","any":["^git status$"]}]},{"id":"git-02","title":"add و commit","minutes":8,"mode":"shell","goal":"تحفظ تغييراتك في كوميت."},{"id":"git-03","title":"الفروع (branches)","minutes":8,"mode":"shell","goal":"تشتغل على نسخة تجريبية من غير ما تلمس الأصل."},{"id":"git-04","title":"remote و push","minutes":7,"mode":"shell","goal":"ترفع شغلك على GitHub."}]});
+window.CURRICULUM.push({"id":"html","title":"HTML","subtitle":"هيكل أي صفحة ويب","ico":"</>","color":"#ff7a59","desc":"من أول وسم لحد صفحة كاملة بعناصرها الدلالية والفورم. HTML هو الهيكل اللي كل حاجة بتتبني عليه.","lessons":[{"id":"html-01","title":"أول صفحة HTML","minutes":5,"mode":"html","goal":"تعرف شكل أي صفحة ويب وتكتب أول عنوان فيها.","blocks":[{"p":"أي صفحة ويب بتفتحها في المتصفح هي ملف <b>HTML</b> — اختصار <b>HyperText Markup Language</b>. مش لغة برمجة، دي لغة <b>وسوم (tags)</b> بتقول للمتصفح: ده عنوان، ده نص، دي صورة."},{"p":"كل وسم ليه فتح وقفل. الفتح كده <code>&lt;h1&gt;</code> والقفل كده <code>&lt;/h1&gt;</code>، واللي بينهم هو المحتوى:"},{"code":"<h1>Hello</h1>"},{"p":"الهيكل الثابت لأي صفحة بيبقى كده:"},{"code":"<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>"},{"list":["<code>&lt;!DOCTYPE html&gt;</code> بيقول للمتصفح: دي صفحة HTML حديثة.","<code>&lt;head&gt;</code> معلومات مش ظاهرة للزائر (زي عنوان التاب).","<code>&lt;body&gt;</code> كل اللي الزائر بيشوفه.","<code>dir=\"rtl\"</code> بتخلي اتجاه الصفحة من اليمين للشمال (مهم للعربي)."]},{"note":"العناوين بتتدرج من <code>&lt;h1&gt;</code> (أكبر وأهم) لحد <code>&lt;h6&gt;</code>. استخدم <code>h1</code> واحد بس في الصفحة."}],"task":"اكتب صفحة فيها <code>h1</code> مكتوب فيه <b>Hello World</b>، وجواها <code>title</code> اسمه <b>My First Page</b>.","starter":"<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <!-- اكتب The Title هنا -->\n</head>\n<body>\n  <!-- اكتب أول عنوان هنا -->\n</body>\n</html>","solution":"<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>","hints":["العنوان اللي في التاب بيتكتب جوه <code>&lt;title&gt;</code> في الـ head.","العنوان الكبير في الصفحة هو <code>&lt;h1&gt;</code>، ومحتواه بين الفتح والقفل."],"checks":[{"label":"في عنوان h1 واحد"},{"label":"نص الـ h1 هو «Hello World»"},{"label":"عنوان الصفحة (title) هو «My First Page»"}]},{"id":"html-02","title":"النصوص والتأكيد","minutes":6,"mode":"html","goal":"تفرّق بين الفقرة والنص العريض والمائل، وتستخدمهم صح."},{"id":"html-03","title":"القوائم","minutes":6,"mode":"html","goal":"تبني قائمة نقط وقائمة مرقّمة."},{"id":"html-04","title":"الروابط والصور","minutes":7,"mode":"html","goal":"تضيف لينك وصورة، وتفهم الخصائص (attributes)."},{"id":"html-05","title":"الجداول","minutes":7,"mode":"html","goal":"تعرض بيانات في جدول منظم."},{"id":"html-06","title":"الفورم والمدخلات","minutes":8,"mode":"html","goal":"تبني فورم تسجيل بسيط بمدخلات وزر."},{"id":"html-07","title":"العناصر الدلالية","minutes":7,"mode":"html","goal":"تقسم الصفحة بأسماء معناها واضح، مش div وخلاص."},{"id":"html-08","title":"مشروع: صفحة تعريفك","minutes":12,"mode":"html","goal":"تجمع كل اللي اتعلمته في صفحة واحدة كاملة."}]});
+window.CURRICULUM.push({"id":"css","title":"CSS","subtitle":"الشكل والتصميم","ico":"🎨","color":"#22e1ff","desc":"من أول لون لحد تصميم متجاوب بـ Flexbox و Grid. هنا الصفحة بتتحول من نص عادي لحاجة شكلها احترافي.","lessons":[{"id":"css-01","title":"أول ستايل","minutes":6,"mode":"html","goal":"تغير لون النص والخلفية بأول قاعدة CSS.","blocks":[{"p":"<b>CSS</b> اختصار <b>Cascading Style Sheets</b> — ورقات الأنماط. بتكتب جوه <code>&lt;style&gt;</code> في الـ head."},{"code":"<style>\n  body {\n    background: #07070d;\n    color: #ffffff;\n  }\n</style>"},{"p":"شكل القاعدة: <code>selector { property: value; }</code>"},{"list":["<code>body</code> هو الـ selector (العنصر اللي بنستهدفه).","<code>background</code> و<code>color</code> خصائص.","كل خاصية بتنتهي بـ <code>;</code> — من غيرها القاعدة ممكن تتكسر."]},{"note":"ألوان ممكن تكتبها باسم (<code>red</code>) أو هيكس (<code>#ff0000</code>) أو <code>rgb(255,0,0)</code>."}],"task":"خلي خلفية الصفحة سودا (<code>#0a0a14</code>) والنص أبيض، وخلي لون الـ h1 أزرق فاتح (<code>#22e1ff</code>).","starter":"<style>\n  /* write your rules here */\n</style>\n<h1>My First Style</h1>","solution":"<style>\n  body { background: #0a0a14; color: #ffffff; }\n  h1 { color: #22e1ff; }\n</style>\n<h1>My First Style</h1>","hints":["القاعدة بتتكتب: selector { property: value; }","الـ body للخلفية والنص، والـ h1 للون العنوان."],"checks":[{"label":"خلفية الصفحة غامقة"},{"label":"لون نص الصفحة أبيض"},{"label":"لون الـ h1 أزرق فاتح"}]},{"id":"css-02","title":"الخطوط والنصوص","minutes":7,"mode":"html","goal":"تظبط حجم الخط وسمكه ومحاذاته."},{"id":"css-03","title":"الصندوق: الحشو والحدود","minutes":8,"mode":"html","goal":"تفهم إن كل عنصر صندوق، وتتحكم في حشوه وإطاره."},{"id":"css-04","title":"التدرجات والظلال","minutes":7,"mode":"html","goal":"تضيف تدرج لوني وظل يخلي التصميم نيون."},{"id":"css-05","title":"Flexbox: صف واحد","minutes":9,"mode":"html","goal":"ترتب عناصر جنب بعضها وتوزعهم صح."},{"id":"css-06","title":"Flexbox: كروت متساوية","minutes":8,"mode":"html","goal":"تخلي الكروت تتوزع بالتساوي وتنزل سطر جديد على الموبايل."},{"id":"css-07","title":"Grid: شبكة حقيقية","minutes":9,"mode":"html","goal":"تعمل شبكة أعمدة بأقل كود."},{"id":"css-08","title":"التجاوب (Responsive)","minutes":9,"mode":"html","goal":"تخلي التصميم يتظبط على الموبايل لوحده."},{"id":"css-09","title":"مشروع: كارت نيون","minutes":14,"mode":"html","goal":"تصمم كارت بروفايل كامل بتدرج وظل وتجاوب."}]});

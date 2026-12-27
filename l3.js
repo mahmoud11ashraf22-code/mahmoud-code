@@ -1,73 +1,7 @@
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
 window.CURRICULUM = window.CURRICULUM || [];
-window.EXAM = window.EXAM || null;
-window.CURRICULUM.push({
- "id": "react",
- "title": "React",
- "subtitle": "بناء واجهات حديثة",
- "ico": "⚛️",
- "color": "#22e1ff",
- "desc": "أشهر مكتبة واجهات في العالم. هتفهم المكوّنات والخصائص والحالة — بنفس المنطق اللي React بيشتغل بيه جوه.",
- "lessons": [
-  {
-   "id": "react-01",
-   "title": "المكوّن (Component)",
-   "minutes": 7,
-   "mode": "js",
-   "goal": "تفهم إن المكوّن دالة بترجع واجهة.",
-   "blocks": [],
-   "task": "اكتب <code>Welcome()</code> بترجع عنصر <code>{ type: \"h1\", props: { children: \"Hello World\" } }</code>.",
-   "starter": "function Welcome() {\n\n}\n",
-   "solution": "function Welcome() {\n  return { type: \"h1\", props: { children: \"Hello World\" } };\n}",
-   "hints": [
-    "الدالة بترجع كائن فيه type و props، وجوه props فيه children."
-   ],
-   "checks": [
-    {
-     "label": "النوع h1",
-     "expr": "Welcome().type",
-     "expect": "h1"
-    },
-    {
-     "label": "النص صح",
-     "expr": "Welcome().props.children",
-     "expect": "Hello World"
-    }
-   ]
-  },
-  {
-   "id": "react-02",
-   "title": "الخصائص (Props)",
-   "minutes": 8,
-   "mode": "js",
-   "goal": "تمرر بيانات لمكوّن."
-  },
-  {
-   "id": "react-03",
-   "title": "الحالة (State)",
-   "minutes": 9,
-   "mode": "js",
-   "goal": "تغيّر الحالة من غير ما تعدّل الأصل."
-  },
-  {
-   "id": "react-04",
-   "title": "القوائم والمفاتيح",
-   "minutes": 8,
-   "mode": "js",
-   "goal": "ترسم مصفوفة عناصر بمفاتيح صح."
-  },
-  {
-   "id": "react-05",
-   "title": "الأحداث",
-   "minutes": 7,
-   "mode": "js",
-   "goal": "تربط دالة بزر."
-  },
-  {
-   "id": "react-06",
-   "title": "مشروع: منطق تطبيق React",
-   "minutes": 15,
-   "mode": "js",
-   "goal": "تبني reducer كامل لتطبيق مهام."
-  }
- ]
-});
+window.CURRICULUM.push({"id":"react","title":"React","subtitle":"بناء واجهات حديثة","ico":"⚛️","color":"#22e1ff","desc":"أشهر مكتبة واجهات في العالم. هتفهم المكوّنات والخصائص والحالة — بنفس المنطق اللي React بيشتغل بيه جوه.","lessons":[{"id":"react-01","title":"المكوّن (Component)","minutes":7,"mode":"js","goal":"تفهم إن المكوّن دالة بترجع واجهة.","blocks":[],"task":"اكتب <code>Welcome()</code> بترجع عنصر <code>{ type: \"h1\", props: { children: \"Hello World\" } }</code>.","starter":"function Welcome() {\n\n}\n","solution":"function Welcome() {\n  return { type: \"h1\", props: { children: \"Hello World\" } };\n}","hints":["الدالة بترجع كائن فيه type و props، وجوه props فيه children."],"checks":[{"label":"النوع h1","expr":"Welcome().type","expect":"h1"},{"label":"النص صح","expr":"Welcome().props.children","expect":"Hello World"}]},{"id":"react-02","title":"الخصائص (Props)","minutes":8,"mode":"js","goal":"تمرر بيانات لمكوّن."},{"id":"react-03","title":"الحالة (State)","minutes":9,"mode":"js","goal":"تغيّر الحالة من غير ما تعدّل الأصل."},{"id":"react-04","title":"القوائم والمفاتيح","minutes":8,"mode":"js","goal":"ترسم مصفوفة عناصر بمفاتيح صح."},{"id":"react-05","title":"الأحداث","minutes":7,"mode":"js","goal":"تربط دالة بزر."},{"id":"react-06","title":"مشروع: منطق تطبيق React","minutes":15,"mode":"js","goal":"تبني reducer كامل لتطبيق مهام."}]});
+window.CURRICULUM.push({"id":"python","title":"Python","subtitle":"لغة الباك اند والذكاء الاصطناعي","ico":"🐍","color":"#b6ff3c","desc":"لغة بسيطة وقوية، بتشتغل في السيرفرات وتحليل البيانات والذكاء الاصطناعي. هتكتبها وتشغّلها جوه الصفحة فعليًا.","lessons":[{"id":"py-01","title":"أول كود Python","minutes":5,"mode":"python","goal":"تطبع أول سطر بلغة Python.","blocks":[],"task":"اطبع: <b>I am learning Python</b>","starter":"# اكتب الكود هنا\n","solution":"print(\"I am learning Python\")","hints":["print(\"النص\")"],"checks":[{"label":"الرسالة ظهرت","stdout":"I am learning Python","mode":"contains"}]},{"id":"py-02","title":"المتغيرات والأنواع","minutes":7,"mode":"python","goal":"تخزن قيم وتعرف نوعها."},{"id":"py-03","title":"الشروط","minutes":8,"mode":"python","goal":"تكتب if / elif / else بمسافات صح."},{"id":"py-04","title":"الحلقات","minutes":8,"mode":"python","goal":"تلف على الأرقام والعناصر."},{"id":"py-05","title":"الدوال","minutes":9,"mode":"python","goal":"تكتب دالة بمعاملات وقيمة راجعة."},{"id":"py-06","title":"القوائم والقواميس","minutes":9,"mode":"python","goal":"تخزن مجموعات بيانات منظمة."},{"id":"py-07","title":"النصوص والملفات","minutes":9,"mode":"python","goal":"تقسّم نص وتعالجه — ده اللي هتعمله مع أي بيانات."},{"id":"py-08","title":"مشروع: مدير مهام","minutes":16,"mode":"python","goal":"تبني برنامج مهام كامل بلغة Python."}]});
+window.CURRICULUM.push({"id":"backend","title":"الباك اند وقواعد البيانات","subtitle":"السيرفر والـ API","ico":"🗄️","color":"#a78bfa","desc":"الجزء اللي المستخدم مش بيشوفه: السيرفر، الـ API، قاعدة البيانات، والأمان. هنا التطبيق بيبقى حقيقي.","lessons":[{"id":"be-01","title":"العميل والسيرفر","minutes":7,"mode":"js","goal":"تفهم رحلة الطلب من المتصفح للسيرفر ورجوعه.","blocks":[],"task":"اعمل كائن <code>req</code> يمثل طلب: method = \"GET\"، path = \"/students\"، headers فيه Accept = \"application/json\".","starter":"const req = {\n\n};\n","solution":"const req = {\n  method: \"GET\",\n  path: \"/students\",\n  headers: { Accept: \"application/json\" }\n};\nconsole.log(req);","hints":["الكائن فيه 3 خصائص: method و path و headers.","headers نفسه كائن جواه Accept."],"checks":[{"label":"method = GET","expr":"req.method","expect":"GET"},{"label":"path = /students","expr":"req.path","expect":"/students"},{"label":"في هيدر Accept","expr":"req.headers.Accept","expect":"application/json"}]},{"id":"be-02","title":"JSON و API","minutes":8,"mode":"js","goal":"تقرا رد API وتستخرج منه اللي محتاجه."},{"id":"be-03","title":"SQL: أول استعلام","minutes":9,"mode":"sql","goal":"تقرا بيانات من جدول بقاعدة بيانات."},{"id":"be-04","title":"SQL: فلترة وترتيب","minutes":10,"mode":"sql","goal":"تختار صفوف بشروط وترتبها."},{"id":"be-05","title":"أول سيرفر: دالة المعالج","minutes":10,"mode":"js","goal":"تكتب أول معالج طلب (request handler)."},{"id":"be-06","title":"الأمان والتحقق من المدخلات","minutes":10,"mode":"js","goal":"ترفض البيانات الغلط قبل ما تدخل قاعدة البيانات."},{"id":"be-07","title":"مشروع: API كامل","minutes":18,"mode":"js","goal":"تبني API صغير فيه قراءة وإضافة وحذف."}]});
+window.CURRICULUM.push({"id":"databases","title":"قواعد البيانات","subtitle":"SQL من الصفر","ico":"🧮","color":"#FACC15","desc":"تخزين البيانات واسترجاعها. هتكتب SQL حقيقي على قاعدة بيانات شغالة جوه الصفحة.","lessons":[{"id":"db-01","title":"العدّ والملخص","minutes":7,"mode":"sql","goal":"تعدّ الصفوف وتطلع ملخص من البيانات.","blocks":[],"task":"اعرف عدد الطلاب في جدول <code>students</code>.","starter":"SELECT ","solution":"SELECT COUNT(*) FROM students;","hints":["SELECT COUNT(*) FROM students;"],"checks":[{"label":"العدد = 6","expect":[[6]]}]},{"id":"db-02","title":"البحث النصي (LIKE)","minutes":8,"mode":"sql","goal":"تبحث جوه النصوص."},{"id":"db-03","title":"الترتيب والحد","minutes":8,"mode":"sql","goal":"ترتب النتايج وتاخد أعلى عدد."},{"id":"db-04","title":"تصميم جدول","minutes":9,"mode":"sql","goal":"تفكر في الأعمدة والعلاقات قبل ما تكتب كود."}]});
