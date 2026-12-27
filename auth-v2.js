@@ -193,8 +193,7 @@
     render();
   }
 
-  window.addEventListener('hashchange', function () { setTimeout(maybeMount, 260); });
+  window.addEventListener('hashchange', function () { setTimeout(maybeMount, 260); setTimeout(maybeMount, 900); });
   window.addEventListener('load', function () { setTimeout(gate, 40); });
-  setTimeout(maybeMount, 150);
-  setTimeout(maybeMount, 900);
+  [80, 300, 700, 1300, 2100, 3200, 4600].forEach(function (t) { setTimeout(maybeMount, t); });
 })();
