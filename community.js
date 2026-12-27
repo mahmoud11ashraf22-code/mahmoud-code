@@ -231,6 +231,53 @@
       '</section>';
   }
 
+  /* ---------------- forum: accept best answer ---------------- */
+  async function injectThread(id) {
+    if (!token()) return;
+    var j;
+    try { j = await api('/forum/threads/' + encodeURIComponent(id)); } catch (e) { return; }
+    var t = j.thread || {}, replies = j.replies || [];
+    var box = document.getElementById('thBox');
+    if (!box) return;
+    var me = user() || {};
+    var isAuthor = (t.author_id && me.id && t.author_id === me.id) || (t.user_id && me.id && t.user_id === me.id);
+    var nodes = Array.prototype.slice.call(box.querySelectorAll('div[style*="border-bottom"]'));
+    nodes.forEach(function (node, i) {
+      var rep = replies[i];
+      if (!rep) return;
+      if (rep.accepted && !node.querySelector('.accTag')) {
+        node.style.background = 'rgba(74,222,128,.08)';
+        var cr = node.querySelector('.crumb');
+        if (cr) {
+          var tag = document.createElement('span');
+          tag.className = 'accTag';
+          tag.style.cssText = 'color:#4ade80;font-size:11px;margin-inline-start:8px';
+          tag.textContent = '✔ أفضل إجابة';
+          cr.appendChild(tag);
+        }
+      }
+      if (isAuthor && !rep.accepted && !node.querySelector('[data-accept]')) {
+        var b = document.createElement('button');
+        b.className = 'btn btn-ghost btn-sm';
+        b.dataset.accept = rep.id;
+        b.textContent = 'اقبل كأفضل إجابة';
+        b.style.marginTop = '6px';
+        b.onclick = async function () {
+          b.disabled = true;
+          try {
+            var r = await api('/forum/threads/' + encodeURIComponent(id) + '/accept', { method: 'POST', body: { reply_id: rep.id } });
+            toast('اتقبلت ✔ +' + (r.xp_awarded || 0) + ' XP لصاحب الرد', 'ok');
+            setTimeout(function () { location.hash = '#/forum'; setTimeout(function () { location.hash = '#/thread/' + id; }, 150); }, 700);
+          } catch (e) {
+            b.disabled = false;
+            toast(e.code === 'not_thread_author' ? 'القبول لصاحب الموضوع بس' : e.code === 'reply_not_found' ? 'الرد مش في الموضوع ده' : e.message, 'err');
+          }
+        };
+        node.appendChild(b);
+      }
+    });
+  }
+
   function handle() {
     var h = (location.hash || '#/').slice(2).split('?')[0];
     var parts = h.split('/');
@@ -238,6 +285,7 @@
     if (parts[0] === 'group' && parts[1]) { stopPoll(); return renderGroup(decodeURIComponent(parts[1])); }
     if (parts[0] === 'room' && parts[1]) return renderRoom(decodeURIComponent(parts[1]));
     if (parts[0] === 'followers' || parts[0] === 'following') { stopPoll(); return renderFollows(parts[0]); }
+    if (parts[0] === 'thread' && parts[1]) { [700, 1500, 2600].forEach(function (t) { setTimeout(function () { injectThread(decodeURIComponent(parts[1])); }, t); }); return; }
     stopPoll();
   }
   window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000, 4200].forEach(function (t) { setTimeout(handle, t); }); });
