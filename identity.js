@@ -47,7 +47,7 @@
         '<div style="margin-top:-34px;flex:0 0 auto">' + avatar(p, 74) + '</div>' +
         '<div style="flex:1;min-width:170px">' +
           '<h2 style="margin:0 0 4px">' + esc(p.name || 'طالب MAHMOUD CODE') + '</h2>' +
-          '<div class="crumb">' + (p.username ? '@' + esc(p.username) : 'من غير username') + (p.dev_id ? ' · ' + esc(p.dev_id) : '') +
+          '<div class="crumb">' + (p.username ? '<bdi dir="ltr">@' + esc(p.username) + '</bdi>' : 'من غير username') + (p.dev_id ? ' · <bdi dir="ltr">' + esc(p.dev_id) + '</bdi>' : '') +
             (p.verified ? ' · <span style="color:#22e1ff">موثّق ✔</span>' : '') + '</div>' +
         '</div>' +
         (opts.actions || '') +
@@ -245,7 +245,7 @@
       followBtn = '<button class="btn ' + (soc.is_following ? 'btn-ghost' : 'btn-primary') + ' btn-sm" id="folBtn" data-u="' + esc(p.username) + '" data-on="' + (soc.is_following ? '1' : '0') + '">' + (soc.is_following ? 'إلغاء المتابعة' : 'متابعة') + '</button>';
     }
     var socLine = '<div class="crumb" style="margin-top:4px"><a href="#/followers" style="color:inherit;display:inline-block;padding:7px 2px">' + (soc.followers || 0) + ' متابع</a> · <a href="#/following" style="color:inherit;display:inline-block;padding:7px 2px">' + (soc.following || 0) + ' يتابع</a></div>';
-    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>@' + esc(p.username || handle) + '</h2><p>صفحة مطوّر على MAHMOUD CODE' + (j.is_owner ? ' — دي صفحتك' : '') + '.</p>' + socLine + '</div>' +
+    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2><bdi dir="ltr">@' + esc(p.username || handle) + '</bdi></h2><p>صفحة مطوّر على MAHMOUD CODE' + (j.is_owner ? ' — دي صفحتك' : '') + '.</p>' + socLine + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + followBtn + '<a class="btn btn-ghost btn-sm" href="#/">الرئيسية</a></div></div>' +
       identityCard(p, j.stats || {}, j.achievements || {}, {}) +
       skillsBlock(j.skills) + projectsBlock(j.projects) + certsBlock(j.certificates) + '</section>';
