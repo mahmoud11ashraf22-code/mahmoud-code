@@ -100,23 +100,32 @@
     document.getElementById('obQuiz').onclick = function () { location.hash = '#/preview-quiz'; };
   }
 
+  function paintWelcome() {
+    if (!tok()) return;
+    if (state() === 'done') { location.hash = '#/roadmap'; return; }
+    if (document.getElementById('obStart')) return;
+    welcome();
+  }
+  function paintQuiz() {
+    if (!tok()) return;
+    if (document.querySelector('[data-q]')) return;
+    quiz();
+  }
   function route() {
     var h = location.hash || '#/';
     if (h.indexOf('#/welcome') === 0) {
-      if (!tok()) return;
-      if (state() === 'done') { location.hash = '#/roadmap'; return; }
-      welcome();
+      paintWelcome();
+      [500, 1400, 2600, 4000].forEach(function (t) { setTimeout(paintWelcome, t); });
       return;
     }
     if (h.indexOf('#/preview-quiz') === 0) {
-      if (!tok()) return;
-      quiz();
+      paintQuiz();
+      [500, 1400, 2600, 4000].forEach(function (t) { setTimeout(paintQuiz, t); });
       return;
     }
-    setTimeout(previewBanner, 900);
-    setTimeout(previewBanner, 2200);
+    [600, 1500, 2600, 4000].forEach(function (t) { setTimeout(previewBanner, t); });
   }
 
-  window.addEventListener('hashchange', function () { setTimeout(route, 600); });
-  setTimeout(route, 1100);
+  window.addEventListener('hashchange', function () { setTimeout(route, 300); });
+  setTimeout(route, 900);
 })();
