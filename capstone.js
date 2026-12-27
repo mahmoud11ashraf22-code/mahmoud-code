@@ -7,7 +7,7 @@
       blocks: [],
       task: 'اكتب البرنامج كامل: <code>std::cin</code> للمدخلات، <code>switch</code> أو <code>if/else</code> للعمليات، حماية من القسمة على صفر، وحلقة <code>while</code> بتقف على 0.',
       starter: '#include <iostream>\n\nint main() {\n    // مشروعك هنا\n    return 0;\n}',
-      solution: '#include <iostream>\n\nint main() {\n    double a, b;\n    char op;\n    while (true) {\n        std::cin >> a >> op >> b;\n        if (a == 0) break;\n        switch (op) {\n            case \'+\': std::cout << a + b << std::endl; break;\n            case \'-\': std::cout << a - b << std::endl; break;\n            case \'*\': std::cout << a * b << std::endl; break;\n            case \'/\':\n                if (b == 0) std::cout << "القسمة على صفر مش مسموحة" << std::endl;\n                else std::cout << a / b << std::endl;\n                break;\n            default: std::cout << "عملية غير معروفة" << std::endl;\n        }\n    }\n    return 0;\n}',
+      solution: '#include <iostream>\n\nint main() {\n    double a, b;\n    char op;\n    while (true) {\n        std::cin >> a >> op >> b;\n        if (a == 0) break;\n        switch (op) {\n            case \'+\': std::cout << a + b << std::endl; break;\n            case \'-\': std::cout << a - b << std::endl; break;\n            case \'*\': std::cout << a * b << std::endl; break;\n            case \'/\':\n                if (b == 0) std::cout << "division by zero is not allowed" << std::endl;\n                else std::cout << a / b << std::endl;\n                break;\n            default: std::cout << "unknown operation" << std::endl;\n        }\n    }\n    return 0;\n}',
       hints: ['while (true) و break جوه الشرط.', 'switch على الحرف op.', 'اختبر b == 0 قبل القسمة.'],
       checks: [
         { label: 'بيقرا المدخلات بـ std::cin', must: ['std::cin'] },
@@ -51,12 +51,12 @@
       blocks: [],
       task: 'اكتب <code>report(rows)</code> بترجع قاموس فيه: <code>count</code>، <code>totals</code> (لكل مدينة)، <code>median</code>، و<code>outliers</code>.',
       starter: 'def report(rows):\n    # نظّف، جمّع، احسب، واكشف الشواذ\n    pass\n',
-      solution: 'def report(rows):\n    clean = []\n    for city, amount in rows:\n        if city is None or amount is None:\n            continue\n        if not isinstance(amount, (int, float)) or amount < 0:\n            continue\n        clean.append((city, amount))\n    totals = {}\n    for city, amount in clean:\n        totals[city] = totals.get(city, 0) + amount\n    values = sorted(a for _, a in clean)\n    n = len(values)\n    if n == 0:\n        med = 0\n    elif n % 2:\n        med = values[n // 2]\n    else:\n        med = (values[n // 2 - 1] + values[n // 2]) / 2\n    m = sum(values) / n if n else 0\n    var = sum((v - m) ** 2 for v in values) / n if n else 0\n    sd = var ** 0.5\n    outs = [v for v in values if sd and abs(v - m) > 2 * sd]\n    return {"count": n, "totals": totals, "median": med, "outliers": outs}\n\nr = report([("القاهرة", 300), ("أسيوط", 120), ("القاهرة", 200), ("أسيوط", None), ("الجيزة", -5)])\nprint(r["count"], r["totals"], r["median"])',
+      solution: 'def report(rows):\n    clean = []\n    for city, amount in rows:\n        if city is None or amount is None:\n            continue\n        if not isinstance(amount, (int, float)) or amount < 0:\n            continue\n        clean.append((city, amount))\n    totals = {}\n    for city, amount in clean:\n        totals[city] = totals.get(city, 0) + amount\n    values = sorted(a for _, a in clean)\n    n = len(values)\n    if n == 0:\n        med = 0\n    elif n % 2:\n        med = values[n // 2]\n    else:\n        med = (values[n // 2 - 1] + values[n // 2]) / 2\n    m = sum(values) / n if n else 0\n    var = sum((v - m) ** 2 for v in values) / n if n else 0\n    sd = var ** 0.5\n    outs = [v for v in values if sd and abs(v - m) > 2 * sd]\n    return {"count": n, "totals": totals, "median": med, "outliers": outs}\n\nr = report([("Cairo", 300), ("Assiut", 120), ("Cairo", 200), ("Assiut", None), ("Giza", -5)])\nprint(r["count"], r["totals"], r["median"])',
       hints: ['نظّف الأول وبعدين احسب.', 'الوسيط بيحتاج ترتيب.', 'الشواذ: |v - m| > 2 × الانحراف المعياري.'],
       checks: [
         { label: 'التنظيف شال الفراغات والسالب', expr: 'report([("أ",10),("ب",None),("ج",-1)])["count"]', expect: 1 },
         { label: 'التجميع صح', expr: 'report([("أ",10),("أ",5),("ب",7)])["totals"]["أ"]', expect: 15 },
-        { label: 'الوسيط للعدد الزوجي', expr: 'report([("أ",10),("ب",20)])["median"]', expect: 15 },
+        { label: 'الوسيط للعدد الeven', expr: 'report([("أ",10),("ب",20)])["median"]', expect: 15 },
         { label: 'بيكتشف الشاذ', expr: '1 if 200 in report([("أ",10),("ب",11),("ج",12),("د",13),("ه",14),("و",200)])["outliers"] else 0', expect: 1 }
       ]
     },
@@ -66,7 +66,7 @@
       blocks: [],
       task: 'اكتب <code>openLesson(state, id)</code> بترجع حالة جديدة فيها <code>route: "lesson"</code> و<code>currentId</code> و<code>lastOpened</code>، و<code>loadFailed(state, error)</code> بترجع حالة فيها رسالة خطأ عربية.',
       starter: 'function openLesson(state, id) {\n\n}\n\nfunction loadFailed(state, error) {\n\n}\n',
-      solution: 'function openLesson(state, id) {\n  return Object.assign({}, state, { route: "lesson", currentId: id, lastOpened: id });\n}\n\nfunction loadFailed(state, error) {\n  return Object.assign({}, state, { loading: false, error: "مش قادر أجيب الدروس — اتأكد من النت وجرب تاني" });\n}',
+      solution: 'function openLesson(state, id) {\n  return Object.assign({}, state, { route: "lesson", currentId: id, lastOpened: id });\n}\n\nfunction loadFailed(state, error) {\n  return Object.assign({}, state, { loading: false, error: "could not load lessons — check your connection" });\n}',
       hints: ['Object.assign عشان تعمل نسخة.', 'الخطأ لازم يبقى نص عربي واضح.'],
       checks: [
         { label: 'الفتح بيغير الشاشة والـ id', expr: 'openLesson({route:"list"}, "js-01").route', expect: 'lesson' },
