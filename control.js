@@ -59,19 +59,25 @@
     var box = app.querySelector('#ccBox');
     await migrate();
     var d = {};
+    function safeCall(p) {
+      return Promise.race([
+        p.catch(function () { return null; }),
+        new Promise(function (r) { setTimeout(function () { r(null); }, 7000); })
+      ]);
+    }
     var jobs = {
-      me: api('/me').catch(function () { return null; }),
-      prog: api('/me/progress').catch(function () { return null; }),
-      skills: api('/me/skills').catch(function () { return null; }),
-      certs: api('/me/certificates').catch(function () { return null; }),
-      snips: api('/me/snippets?kind=all').catch(function () { return null; }),
-      errs: api('/me/errors?open=1&limit=10').catch(function () { return null; }),
-      cards: api('/me/flashcards').catch(function () { return null; }),
-      ses: api('/me/sessions?limit=7').catch(function () { return null; }),
-      follow: api('/me/following?limit=10').catch(function () { return null; }),
-      ivs: api('/me/interviews').catch(function () { return null; }),
-      notes: api('/me/notes').catch(function () { return null; }),
-      marks: api('/me/bookmarks?kind=all').catch(function () { return null; })
+      me: safeCall(api('/me')),
+      prog: safeCall(api('/me/progress')),
+      skills: safeCall(api('/me/skills')),
+      certs: safeCall(api('/me/certificates')),
+      snips: safeCall(api('/me/snippets?kind=all')),
+      errs: safeCall(api('/me/errors?open=1&limit=10')),
+      cards: safeCall(api('/me/flashcards')),
+      ses: safeCall(api('/me/sessions?limit=7')),
+      follow: safeCall(api('/me/following?limit=10')),
+      ivs: safeCall(api('/me/interviews')),
+      notes: safeCall(api('/me/notes')),
+      marks: safeCall(api('/me/bookmarks?kind=all'))
     };
     var keys = Object.keys(jobs);
     var vals = await Promise.all(keys.map(function (k) { return jobs[k]; }));
