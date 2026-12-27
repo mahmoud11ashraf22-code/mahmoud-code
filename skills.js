@@ -61,7 +61,7 @@
       '<div class="sec-head"><div><h2>شجرة المهارات</h2><p>كل درس عقدة — بتفتح لما اللي قبلها يتقفل. اتقانها = خلاص الدرس واختباره.</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/roadmap">المسارات</a></div>' +
       '<div class="grid g3" style="margin-bottom:14px">' +
-        '<div class="card" style="text-align:center"><div class="crumb">مهارات متقنة</div><h3 style="margin:6px 0 0">' + masteredCount + ' / ' + allNodes.length + '</h3><div class="bar" style="margin-top:8px"><i style="width:' + pctAll + '%"></i></div></div>' +
+        '<div class="card" style="text-align:center"><div class="crumb">مهارات متقنة</div><h3 style="margin:6px 0 0">' + masteredCount + ' من ' + allNodes.length + ' عقدة</h3><div class="bar" style="margin-top:8px"><i style="width:' + pctAll + '%"></i></div></div>' +
         '<div class="card"><div class="crumb">الخطوة الجاية</div>' + (next
           ? '<div style="font-size:14px;margin-top:8px">' + esc(next.n.title) + '</div><div class="crumb">' + esc(next.g.title) + '</div><a class="btn btn-primary btn-sm" style="margin-top:10px" href="#/lesson/' + esc(next.n.id) + '">افتح الدرس</a>'
           : '<p style="color:var(--muted);margin:8px 0 0">خلصت كل العقد المتاحة 🎉</p>') + '</div>' +
@@ -71,7 +71,7 @@
         return '<div class="card" style="margin-bottom:12px">' +
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:18px">' + g.ico + '</span>' +
           '<a href="#/track/' + g.id + '" style="flex:1;font-size:14.5px;font-weight:700;color:inherit;text-decoration:none">' + esc(g.title) + '</a>' +
-          '<span class="crumb">' + g.mastered + '/' + g.total + '</span>' +
+          '<span class="crumb">' + g.mastered + ' من ' + g.total + '</span>' +
           '<div class="bar" style="width:100px;margin:0"><i style="width:' + g.pct + '%"></i></div></div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
           g.nodes.map(function (n) {
