@@ -225,7 +225,7 @@
       '<div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="#/followers">متابعينك</a><a class="btn btn-ghost btn-sm" href="#/following">اللي بتتابعهم</a></div></div>' +
       (list.length ? '<div class="grid g2">' + list.map(function (u) {
         return '<div class="card" style="display:flex;gap:10px;align-items:center">' +
-          '<div style="flex:1"><div style="font-size:14px">' + esc(u.name || '') + '</div><div class="crumb">' + (u.username ? '@' + esc(u.username) : '') + (u.dev_id ? ' · ' + esc(u.dev_id) : '') + '</div></div>' +
+          '<div style="flex:1"><div style="font-size:14px">' + esc(u.name || '') + '</div><div class="crumb">' + (u.username ? '<bdi dir="ltr">@' + esc(u.username) + '</bdi>' : '') + (u.dev_id ? ' · <bdi dir="ltr">' + esc(u.dev_id) + '</bdi>' : '') + '</div></div>' +
           (u.username ? '<a class="btn btn-ghost btn-sm" href="#/u/' + esc(u.username) + '">الصفحة</a>' : '') + '</div>';
       }).join('') + '</div>' : '<div class="card" style="text-align:center;padding:30px"><h3>لسه فاضي</h3><p style="color:var(--muted)">' + (kind === 'followers' ? 'لما حد يتابعك هيظهر هنا.' : 'تابع مطورين من صفحاتهم العامة.') + '</p></div>') +
       '</section>';
