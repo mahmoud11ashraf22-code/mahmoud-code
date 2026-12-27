@@ -185,7 +185,7 @@
     if (!onAccount()) location.replace('#/account');
   }
 
-  function maybeMount() {
+  window.__mcAuthMount = maybeMount; function maybeMount() {
     gate(); if (tok()) return;
     if (!onAccount()) return;
     if (legacy() || window.__mcAuthLegacy) { document.body.classList.remove('mc-locked'); return; }
