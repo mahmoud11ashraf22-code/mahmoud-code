@@ -59,6 +59,22 @@
       inject(files.shift()).then(next).catch(function () { state[p] = 'failed'; fail(p); });
     })();
   }
+
+  /* header: clear sign-in entry for guests */
+  function authToggle() {
+    var on = false;
+    try { on = !!localStorage.getItem('mcode.token'); } catch (e) {}
+    var lb = document.getElementById('loginBtn'), sb = document.getElementById('signupBtn'), cu = document.getElementById('chipUser');
+    if (lb) lb.style.display = on ? 'none' : '';
+    if (sb) sb.style.display = on ? 'none' : '';
+    if (cu) cu.style.display = on ? '' : 'none';
+  }
+  window.__mcAuthToggle = authToggle;
+  setTimeout(authToggle, 300);
+  setTimeout(authToggle, 1200);
+  window.addEventListener('hashchange', function () { setTimeout(authToggle, 300); });
+  setInterval(authToggle, 2500);
+
   window.__mcLazy = {
     needs: function (p) { return !!MAP[p] && state[p] !== 'done' && state[p] !== 'loading'; },
     load: load,
