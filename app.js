@@ -403,6 +403,10 @@ function renderLesson(id) {
         ${mode === 'html' ? '<iframe class="preview" id="preview" sandbox="allow-same-origin" title="preview"></iframe>' : '<div class="console" id="console"><span class="muted">اضغط «تشغيل» عشان تشوف الناتج هنا.</span></div>'}
       </div>
       <div class="tab-body" id="tab-checks"><div class="checks" id="checks"></div></div>
+      <div id="pyProg" style="display:none;margin:10px 0 0">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px"><span>بيجهّز بايثون…</span><span id="pyPct"></span></div>
+        <div style="height:7px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#22e1ff);transition:width .2s"></i></div>
+      </div>
       <div class="editor-actions">
         <button class="btn btn-sm btn-run" id="btnRun">▶ تشغيل</button>
         <button class="btn btn-sm btn-check" id="btnCheck">✓ تحقق</button>
@@ -514,45 +518,134 @@ function runJSInSandbox(code, exprs, fixture) {
 }
 
 let pyPromise = null;
-function ensurePyodide() {
-  if (pyPromise) return pyPromise;
-  pyPromise = new Promise((resolve, reject) => {
-    let settled = false;
-    const fail = (msg) => { if (settled) return; settled = true; pyPromise = null; reject(new Error(msg)); };
-    const timer = setTimeout(() => fail('محرك Python بياخد وقت طويل في التحميل (أول مرة بس) — استنى ثانية وجرّب تاني.'), 40000);
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
-    s.onload = async () => {
-      try {
-        const py = await window.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
-        if (settled) return;
-        settled = true; clearTimeout(timer); resolve(py);
-      } catch (e) { clearTimeout(timer); fail('محرك Python وقع في التحميل — جرّب تاني.'); }
-    };
-    s.onerror = () => { clearTimeout(timer); fail('مش قادر أحمّل Python. اتأكد إن النت شغال وجرب تاني.'); };
-    document.head.appendChild(s);
-  });
-  return pyPromise;
-}
-async function runPython(code, exprs = []) {
-  const py = await ensurePyodide();
-  const out = [];
-  py.setStdout({ batched: (s) => out.push(s) });
-  py.setStderr({ batched: (s) => out.push(s) });
-  let fatal = null;
-  try { await py.runPythonAsync(code); } catch (e) { fatal = String(e.message || e).split('\n').filter(Boolean).slice(-1)[0] || String(e); }
-  const vals = {}, errs = {};
-  if (!fatal) {
-    for (let i = 0; i < exprs.length; i++) {
-      try {
-        const r = py.runPython("import json as __jm\n__jm.dumps(" + exprs[i] + ")");
-        vals[i] = String(r);
-      } catch (e) { errs[i] = String(e.message || e).split('\n').filter(Boolean).slice(-1)[0] || String(e); }
-    }
+/* ---------- python runner (web worker + progress + timeout) ---------- */
+const PY_BASE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const PY_FILES = ['pyodide.js', 'pyodide-lock.json', 'python_stdlib.zip', 'pyodide.asm.wasm'];
+let pyW = null, pySeq = 0, pyPending = {}, pyLoaded = false, pyPre = null, pyProgressCb = null, pyProgressPct = 0;
+
+function pySetProgress(p) {
+  pyProgressPct = p;
+  if (typeof pyProgressCb === 'function') { try { pyProgressCb(p); } catch (e) {} }
+  const el = document.getElementById('pyProg');
+  if (el) {
+    el.style.display = 'block';
+    const bar = el.querySelector('i'), lbl = el.querySelector('span');
+    if (bar) bar.style.width = Math.round(p * 100) + '%';
+    if (lbl) lbl.textContent = p >= 1 ? 'بايثون جاهز ✓' : 'بيجهّز بايثون… ' + Math.round(p * 100) + '%';
   }
-  return { logs: out, vals, errs, fatal };
 }
 
+function pyWorker() {
+  if (pyW) return pyW;
+  pyW = new Worker('py-worker.js');
+  pyW.onmessage = (e) => {
+    const d = e.data || {};
+    if (d.type === 'ready') pyLoaded = true;
+    const w = pyPending[d.id];
+    if (w) { delete pyPending[d.id]; w(d); }
+  };
+  pyW.onerror = () => {
+    Object.keys(pyPending).forEach((k) => { try { pyPending[k]({ type: 'error', message: 'worker' }); } catch (e) {} delete pyPending[k]; });
+    pyKill();
+  };
+  return pyW;
+}
+
+function pyKill() {
+  if (pyW) { try { pyW.terminate(); } catch (e) {} }
+  pyW = null; pyLoaded = false;
+}
+
+function pyCall(msg, timeoutMs) {
+  const w = pyWorker();
+  const id = 'p' + (++pySeq);
+  return new Promise((resolve) => {
+    let done = false;
+    pyPending[id] = (d) => { if (done) return; done = true; clearTimeout(t); resolve(d); };
+    const t = setTimeout(() => { if (done) return; done = true; delete pyPending[id]; pyKill(); resolve({ type: 'timeout' }); }, timeoutMs);
+    w.postMessage(Object.assign({ id: id }, msg));
+  });
+}
+
+/* preload the 5MB payload once, with real byte progress, warmed into the HTTP cache */
+function pyPreload(onProgress) {
+  if (onProgress) pyProgressCb = onProgress;
+  if (pyPre) return pyPre;
+  pyPre = (async () => {
+    let sizes = [];
+    try {
+      sizes = await Promise.all(PY_FILES.map((f) => fetch(PY_BASE + f, { method: 'HEAD' }).then((r) => Number(r.headers.get('content-length')) || 0).catch(() => 0)));
+    } catch (e) { sizes = PY_FILES.map(() => 0); }
+    const total = sizes.reduce((a, b) => a + b, 0) || 1;
+    let done = 0;
+    for (let i = 0; i < PY_FILES.length; i++) {
+      try {
+        const r = await fetch(PY_BASE + PY_FILES[i], { cache: 'force-cache' });
+        if (!r.body || !r.body.getReader) { done += sizes[i] || total / PY_FILES.length; pySetProgress(Math.min(0.99, done / total)); continue; }
+        const reader = r.body.getReader();
+        while (true) {
+          const step = await reader.read();
+          if (step.done) break;
+          done += (step.value && step.value.length) || 0;
+          pySetProgress(Math.min(0.99, done / total));
+        }
+      } catch (e) {
+        done += sizes[i] || 0;
+      }
+    }
+    pySetProgress(1);
+  })().catch(() => { pyPre = null; });
+  return pyPre;
+}
+
+async function pyEnsure() {
+  if (pyLoaded && pyW) return true;
+  await pyPreload();
+  const r = await pyCall({ type: 'init' }, 60000);
+  if (r && r.type === 'ready') { pyLoaded = true; return true; }
+  pyKill();
+  return false;
+}
+
+async function runPython(code, exprs = []) {
+  const ok = await pyEnsure();
+  if (!ok) {
+    const e = new Error('مش قادر أشغّل محرك بايثون دلوقتي.');
+    e.pyDown = true;
+    throw e;
+  }
+  const r = await pyCall({ type: 'run', code: code, exprs: exprs }, 10000);
+  if (r && r.type === 'timeout') {
+    const e = new Error('الكود واخد وقت طويل (أكتر من 10 ثواني) — شكلك عملت حلقة لا نهائية.');
+    e.pyTimeout = true;
+    throw e;
+  }
+  if (r && r.type === 'error') {
+    const e = new Error('محرك بايثون وقع: ' + (r.message || ''));
+    e.pyDown = true;
+    throw e;
+  }
+  return { logs: r.logs || [], vals: r.vals || {}, errs: r.errs || {}, fatal: r.fatal || null };
+}
+
+/* structural check when the runtime can't start: keeps the lesson unblocked */
+function pyStructCheck(code, L) {
+  const src = String(code || '');
+  const res = [];
+  const need = [];
+  (L.checks || []).forEach((c) => {
+    const m = String(c.expr || '').match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
+    if (m && need.indexOf(m[1]) < 0) need.push(m[1]);
+  });
+  if (!src.trim()) return (L.checks || []).map((c) => ({ label: c.label, ok: false, msg: 'الكود فاضي.' }));
+  need.forEach((fn) => {
+    res.push({ label: 'في دالة ' + fn, ok: new RegExp('def\\s+' + fn + '\\s*\\(').test(src), msg: 'محتاج تعريف def ' + fn + '(…)' });
+  });
+  res.push({ label: 'في return جوه الدالة', ok: /\breturn\b/.test(src), msg: 'الدالة لازم ترجّع قيمة بـ return' });
+  const open = (src.match(/\(/g) || []).length, close = (src.match(/\)/g) || []).length;
+  res.push({ label: 'الأقواس متوازنة', ok: open === close, msg: 'في قوس ناقص أو زيادة' });
+  return res;
+}
 
 /* ---------- mini SQL engine (learning sandbox) ---------- */
 const DB = {
@@ -687,6 +780,11 @@ function markChecks(L, arr) {
 function bindLessonButtons(L, mode) {
   $('#btnRun').onclick = () => doRun(L, mode);
   $('#btnCheck').onclick = () => runAndCheck(L, mode);
+  if (mode === 'python') {
+    const p = document.getElementById('pyProg');
+    if (p) p.style.display = 'block';
+    pyPreload((pct) => { const el = document.getElementById('pyPct'); if (el) el.textContent = pct >= 1 ? 'جاهز ✓' : Math.round(pct * 100) + '%'; });
+  }
   $('#btnHint').onclick = () => showHint(L);
   if (mode === 'html') { const e = $('#editor'); if (e) e.addEventListener('input', () => { }); }
 }
@@ -789,9 +887,28 @@ async function runAndCheck(L, mode) {
     }
   } catch (e) {
     results = (L.checks || []).map((c) => ({ label: c.label, ok: false, msg: String(e.message || e) }));
+    if (e && (e.pyDown || e.pyTimeout)) {
+      results.__pyIssue = e.pyDown ? 'down' : 'timeout';
+    }
   }
   btn.disabled = false; btn.textContent = '✓ تحقق';
   renderChecks(L, results);
+  if (results.__pyIssue) {
+    const box = document.getElementById('checks');
+    if (box) {
+      const d = document.createElement('div');
+      d.style.cssText = 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap';
+      d.innerHTML = '<button class="btn btn-primary btn-sm" id="pyRetry">حاول تاني</button><button class="btn btn-ghost btn-sm" id="pyStruct">تحقق من غير تشغيل</button>';
+      box.appendChild(d);
+      const rb = document.getElementById('pyRetry'), sb = document.getElementById('pyStruct');
+      if (rb) rb.onclick = () => { pyKill(); pyPre = null; pySetProgress(0); runAndCheck(L, mode); };
+      if (sb) sb.onclick = () => {
+        const res = pyStructCheck(getCode(), L);
+        renderChecks(L, res);
+        toast('فحص شكلي بس — المحرك مش شغال، فمفيش تنفيذ حقيقي.', 'err');
+      };
+    }
+  }
   const allPass = results.length > 0 && results.every((r) => r.ok);
   const v = $('#verdict');
   if (allPass) {
