@@ -53,7 +53,7 @@
       chip.href = '#/notifications';
       chip.dataset.bell = '1';
       chip.style.cssText = 'position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);text-decoration:none;font-size:15px';
-      chip.textContent = '🔔';
+      chip.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.2L4.2 16h15.6L18 12.2V9a6 6 0 0 0-6-6z"/><path d="M9.6 19a2.4 2.4 0 0 0 4.8 0"/></svg>';
       stats.insertBefore(chip, stats.firstChild);
     }
     try {
