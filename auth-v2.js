@@ -85,7 +85,7 @@
       msg(mode === 'signup' ? 'بنعمل الحساب…' : 'بندخل…', false);
       try {
         var j = await phoneAuth(mode === 'signup' ? '/auth/register' : '/auth/login',
-          mode === 'signup' ? { phone: phone, password: pass, name: name } : { phone: phone, password: pass });
+          mode === 'signup' ? { phone: phone, password: pass, password_confirm: p2, name: name } : { phone: phone, password: pass });
         if (saveSession(j)) { msg('تمام ✓', false); location.hash = '#/'; setTimeout(function () { location.reload(); }, 200); return; }
         msg('السيرفر رجّع رد غير متوقع.', true);
       } catch (e) {
