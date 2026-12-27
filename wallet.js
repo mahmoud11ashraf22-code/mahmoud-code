@@ -26,7 +26,7 @@
   function shell(inner, title, sub, actions) {
     var app = document.getElementById('app');
     if (!app) return;
-    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="sec-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub || '') + '</p></div>' + (actions || '') + '</div>' + inner + '</section>';
+    app.innerHTML = '<section class="sec" style="padding-top:10px"><div class="sec-head"><div><h2>' + esc(title) + '</h2><p>' + esc(sub || '') + '</p></div>' + (actions || '') + '</div>' + inner + '</section>';
   }
   function guest(msg) {
     shell('<div class="card" style="text-align:center;padding:34px"><h3>لازم تسجل دخول</h3><p style="color:var(--muted)">' + esc(msg) + '</p><a class="btn btn-primary btn-sm" href="#/account">تسجيل الدخول</a></div>', 'المحفظة', 'رصيدك، تعبئته، وسجل كل حركة.');
@@ -44,11 +44,21 @@
       '<div class="crumb">رصيد ' + (t.balance_after == null ? '—' : t.balance_after) + '</div></div></div>';
   }
 
+  function skel() {
+    return '<div class="card" style="text-align:center;padding:26px 18px;margin-bottom:14px">' +
+      '<div class="crumb">رصيدك الحالي</div>' +
+      '<div style="font-size:42px;font-weight:800;margin:6px 0 0;line-height:1.1;color:var(--muted)">—</div>' +
+      '<p style="color:var(--muted);margin:10px 0 0;font-size:13px">بجيب رصيدك…</p></div>' +
+      '<div class="card" style="margin-bottom:14px"><div class="crumb">إزاي تشحن في ٣ خطوات</div>' +
+      '<div style="height:96px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px">بجهّز الخطوات…</div></div>';
+  }
+
   /* ---------------- student wallet ---------------- */
   async function renderWallet() {
     if (!token()) return guest('سجّل دخولك عشان تشوف رصيدك وتعبّيه.');
-    shell('<div id="wBox"><div class="card">بجيب رصيدك…</div></div>', 'المحفظة', 'رصيدك، تعبئته، وسجل كل حركة.', '<a class="btn btn-ghost btn-sm" href="#/pricing">الأسعار</a>');
+    shell('<div id="wBox"></div>', 'المحفظة', 'رصيدك، تعبئته، وسجل كل حركة.');
     var box = document.getElementById('wBox');
+    box.innerHTML = skel();
     var w;
     try { w = await api('/me/wallet'); }
     catch (e) { box.innerHTML = '<div class="card" style="color:#f87171">' + esc(e.message) + '</div>'; return; }
