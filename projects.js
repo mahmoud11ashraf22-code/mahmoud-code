@@ -9,6 +9,31 @@
   function when(t) { var d = new Date(t); return d.toLocaleDateString('ar-EG') + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function toast(m, k) { if (window.toast) window.toast(m, k); }
 
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  async function api(p, o) {
+    o = o || {};
+    const r = await fetch(API + p, {
+      method: o.method || 'GET',
+      headers: Object.assign({ 'content-type': 'application/json' }, token() ? { authorization: 'Bearer ' + token() } : {}),
+      body: o.body ? JSON.stringify(o.body) : undefined
+    });
+    const j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.ok === false) { const e = new Error((j.error && j.error.message) || ('HTTP ' + r.status)); e.code = j.error && j.error.code; throw e; }
+    return j;
+  }
+  async function loadServer() {
+    if (!token()) return null;
+    try {
+      const j = await api('/projects/submissions?limit=50');
+      const list = (j.submissions || []).map(function (x) {
+        return { id: x.id, title: x.title, desc: x.description, score: x.score, at: Date.parse(x.created_at) || Date.now(), notes: (x.findings || []).map(function (f) { return (f.rule || '') + (f.line ? ' · سطر ' + f.line : '') + ': ' + (f.message || ''); }), remote: true };
+      });
+      save(list);
+      return list;
+    } catch (e) { return null; }
+  }
+
   function pgCode() {
     try {
       var st = JSON.parse(localStorage.getItem('mcode.pg.files') || 'null');
@@ -20,10 +45,15 @@
     return '';
   }
 
-  function render() {
+  async function render() {
     var app = document.getElementById('app');
     if (!app) return;
     var list = load();
+    if (token()) {
+      app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card"><span class="loader"></span> بجيب تسليماتك…</div></section>';
+      var srv = await loadServer();
+      if (srv) list = srv;
+    }
     app.innerHTML = '<section class="sec" style="padding-top:28px">' +
       '<div class="sec-head"><div><h2>مشاريعي 📦</h2><p>سلّم مشروعك، والمراجع الآلي بيقيّمه ويعرض لك الملاحظات قبل أي حد يشوفه.</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/playground">افتح مساحة التجربة</a></div>' +
@@ -52,7 +82,7 @@
     code.value = pgCode();
     document.getElementById('prPull').onclick = function () { code.value = pgCode(); toast('جبت كود مساحة التجربة', 'ok'); };
 
-    document.getElementById('prSend').onclick = function () {
+    document.getElementById('prSend').onclick = async function () {
       var title = document.getElementById('prTitle').value.trim();
       var desc = document.getElementById('prDesc').value.trim();
       var body = code.value;
@@ -72,11 +102,22 @@
         msg.textContent = 'الدرجة ' + r.score + ' أقل من ' + MIN + ' — صلّح الملاحظات اللي على الشمال وبعدها سلّم.';
         return;
       }
-      var all = load();
-      all.push({ title: title, desc: desc, code: body, score: r.score, notes: r.notes.map(function (n) { return n.catName + (n.line ? ' · سطر ' + n.line : '') + ': ' + n.why; }), at: Date.now() });
-      save(all);
+      var findings = r.notes.map(function (n) { return { rule: n.rule, line: n.line || null, message: n.why }; });
+      msg.style.color = '#7c5cff'; msg.textContent = 'بسلّم على السيرفر…';
+      var savedRemote = false;
+      if (token()) {
+        try {
+          await api('/projects/submissions', { method: 'POST', body: { title: title, description: desc, code: body, score: r.score, findings: findings } });
+          savedRemote = true;
+        } catch (e) { savedRemote = false; }
+      }
+      if (!savedRemote) {
+        var all = load();
+        all.push({ title: title, desc: desc, code: body, score: r.score, notes: findings.map(function (f) { return (f.rule || '') + (f.line ? ' · سطر ' + f.line : '') + ': ' + f.message; }), at: Date.now() });
+        save(all);
+      }
       msg.style.color = '#4ade80';
-      msg.textContent = 'اتسلّم ✓ — الدرجة ' + r.score + '/100.';
+      msg.textContent = 'اتسلّم ✓ — الدرجة ' + r.score + '/100.' + (savedRemote ? ' (محفوظ على حسابك)' : ' (محفوظ على الجهاز — السيرفر مش متاح دلوقتي)');
       toast('اتسلّم مشروعك ✓', 'ok');
       setTimeout(render, 900);
     };
