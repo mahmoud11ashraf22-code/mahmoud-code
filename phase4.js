@@ -87,7 +87,7 @@
     const h = (location.hash || '#/').slice(2);
     if (h.split('?')[0].split('/')[0] === 'achievements') renderAchievements();
   }
-  window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200].forEach(function (t) { setTimeout(handle, t); }); });
+  window.addEventListener('hashchange', function () { [0, 120, 350, 700, 1200, 2000, 3000, 4200].forEach(function (t) { setTimeout(handle, t); }); });
   setTimeout(() => {
     const nav = document.getElementById('mainnav');
     if (nav && !nav.querySelector('[data-nav="achievements"]')) {
