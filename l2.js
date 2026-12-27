@@ -6,11 +6,11 @@ window.CURRICULUM.push({
       id: 'js-01', title: 'أول كود JavaScript', minutes: 5, mode: 'js',
       goal: 'تطبع أول رسالة في الكونسول.',
       blocks: [],
-      task: 'اطبع في الكونسول: <b>أنا بتعلم JavaScript</b>',
+      task: 'اطبع في الكونسول: <b>I am learning JavaScript</b>',
       starter: '// اكتب الكود هنا\n',
-      solution: 'console.log("أنا بتعلم JavaScript");',
+      solution: 'console.log("I am learning JavaScript");',
       hints: ['console.log("النص") — النص بين علامات تنصيص.'],
-      checks: [{ label: 'الرسالة ظهرت في الكونسول', stdout: 'أنا بتعلم JavaScript', mode: 'contains' }]
+      checks: [{ label: 'الرسالة ظهرت في الكونسول', stdout: 'I am learning JavaScript', mode: 'contains' }]
     },
     {
       id: 'js-02', title: 'المتغيرات', minutes: 7, mode: 'js',
@@ -18,7 +18,7 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اعمل متغير <code>name</code> فيه اسمك، ومتغير <code>age</code> فيه سنك، واطبع الاتنين في الكونسول.',
       starter: '// عرّف المتغيرات\n\n',
-      solution: 'const name = "محمود";\nlet age = 26;\nconsole.log(name, age);',
+      solution: 'const name = "Mahmoud";\nlet age = 26;\nconsole.log(name, age);',
       hints: ['const name = "..."; ثم let age = رقم;'],
       checks: [
         { label: 'المتغير name موجود', expr: 'typeof name', expect: 'string' },
@@ -31,11 +31,11 @@ window.CURRICULUM.push({
       goal: 'تتعامل مع النصوص والأرقام ودمجهم.',
       blocks: [],
       task: 'اعمل متغير <code>full</code> فيه اسمك الكامل مدموج من <code>first</code> و<code>last</code>، واطبع جملة فيها اسمك باستخدام template literal.',
-      starter: 'const first = "محمود";\nconst last = "أشرف";\n\n',
-      solution: 'const first = "محمود";\nconst last = "أشرف";\nconst full = first + " " + last;\nconst msg = `أهلاً ${full}`;\nconsole.log(msg);',
+      starter: 'const first = "Mahmoud";\nconst last = "Ashraf";\n\n',
+      solution: 'const first = "Mahmoud";\nconst last = "Ashraf";\nconst full = first + " " + last;\nconst msg = `Hello ${full}`;\nconsole.log(msg);',
       hints: ['const full = first + " " + last;', 'بعدين اطبع `أهلاً ${full}`.'],
       checks: [
-        { label: 'full فيه الاسم كامل', expr: 'full', expect: 'محمود أشرف' },
+        { label: 'full فيه الاسم كامل', expr: 'full', expect: 'Mahmoud Ashraf' },
         { label: 'طول النص صح', expr: 'full.length', expect: 10 }
       ]
     },
@@ -57,14 +57,14 @@ window.CURRICULUM.push({
       id: 'js-05', title: 'الشروط if / else', minutes: 8, mode: 'js',
       goal: 'تخلي الكود ياخد قرار.',
       blocks: [],
-      task: 'اعمل دالة <code>grade(score)</code> بترجع "ممتاز" لو 90+، "جيد" لو 75+، "ضعيف" غير كده.',
+      task: 'اعمل دالة <code>grade(score)</code> بترجع "Excellent" لو 90+، "Good" لو 75+، "Weak" غير كده.',
       starter: 'function grade(score) {\n  // اكتب الشروط\n}\n\nconsole.log(grade(95));\n',
-      solution: 'function grade(score) {\n  if (score >= 90) return "ممتاز";\n  if (score >= 75) return "جيد";\n  return "ضعيف";\n}\nconsole.log(grade(95));',
+      solution: 'function grade(score) {\n  if (score >= 90) return "Excellent";\n  if (score >= 75) return "Good";\n  return "Weak";\n}\nconsole.log(grade(95));',
       hints: ['استخدم if و return جوه الدالة.', 'خلي شرط 90 الأول.'],
       checks: [
-        { label: 'grade(95) = ممتاز', expr: 'grade(95)', expect: 'ممتاز' },
-        { label: 'grade(80) = جيد', expr: 'grade(80)', expect: 'جيد' },
-        { label: 'grade(50) = ضعيف', expr: 'grade(50)', expect: 'ضعيف' }
+        { label: 'grade(95) = Excellent', expr: 'grade(95)', expect: 'Excellent' },
+        { label: 'grade(80) = Good', expr: 'grade(80)', expect: 'Good' },
+        { label: 'grade(50) = Weak', expr: 'grade(50)', expect: 'Weak' }
       ]
     },
     {
@@ -73,10 +73,10 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اكتب حلقة تطبع الأرقام من 1 لـ 10، ومتغير <code>sum</code> فيه مجموعهم (55).',
       starter: 'let sum = 0;\n\n',
-      solution: 'let sum = 0;\nfor (let i = 1; i <= 10; i++) {\n  console.log(i);\n  sum += i;\n}\nconsole.log("المجموع", sum);',
+      solution: 'let sum = 0;\nfor (let i = 1; i <= 10; i++) {\n  console.log(i);\n  sum += i;\n}\nconsole.log("Sum", sum);',
       hints: ['ابدأ let i = 1، وشرط i <= 10، وزوّد بـ i++.', 'جوه الحلقة: sum += i;'],
       checks: [
-        { label: 'المجموع = 55', expr: 'sum', expect: 55 },
+        { label: 'Sum = 55', expr: 'sum', expect: 55 },
         { label: 'طبعت الأرقام 1 لـ 10', stdout: '10', mode: 'contains' }
       ]
     },
@@ -114,7 +114,7 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اعمل كائن <code>user</code> فيه name و age و skills (مصفوفة فيها عنصرين)، ودالة <code>intro()</code> بترجع جملة فيها الاسم.',
       starter: 'const user = {\n\n};\n',
-      solution: 'const user = {\n  name: "محمود",\n  age: 26,\n  skills: ["HTML", "JS"],\n  intro() {\n    return `أنا ${this.name} وعندي ${this.skills.length} مهارات`;\n  }\n};\nconsole.log(user.intro());',
+      solution: 'const user = {\n  name: "Mahmoud",\n  age: 26,\n  skills: ["HTML", "JS"],\n  intro() {\n    return `I am ${this.name} and I have ${this.skills.length} skills`;\n  }\n};\nconsole.log(user.intro());',
       hints: ['الخصائص بين { } ومفصولة بفاصلة.', 'الدالة جوه الكائن بتتكتب intro() { return ... }'],
       checks: [
         { label: 'user.name نص', expr: 'typeof user.name', expect: 'string' },
@@ -126,13 +126,13 @@ window.CURRICULUM.push({
       id: 'js-10', title: 'التعامل مع DOM', minutes: 10, mode: 'js',
       goal: 'تغيّر محتوى الصفحة بالكود.',
       blocks: [],
-      task: 'في الصفحة عنصر <code>&lt;h1 id="title"&gt;قديم&lt;/h1&gt;</code>. غيّر نصه لـ «جديد» ولونه للأحمر، وأضف فقرة فيها «مرحبًا» في آخر الصفحة.',
+      task: 'في الصفحة عنصر <code>&lt;h1 id="title"&gt;قديم&lt;/h1&gt;</code>. غيّر نصه لـ «New» ولونه للأحمر، وأضف فقرة فيها «مرحبًا» في آخر الصفحة.',
       fixture: '<h1 id="title">قديم</h1>',
       starter: '// h1 موجود في الصفحة قبل تشغيل الكود\n\n',
-      solution: 'const title = document.querySelector("#title");\ntitle.textContent = "جديد";\ntitle.style.color = "red";\n\nconst p = document.createElement("p");\np.textContent = "مرحبًا";\ndocument.body.appendChild(p);',
+      solution: 'const title = document.querySelector("#title");\ntitle.textContent = "New";\ntitle.style.color = "red";\n\nconst p = document.createElement("p");\np.textContent = "Hello";\ndocument.body.appendChild(p);',
       hints: ['querySelector("#title") بيجيب العنصر بالـ id.', 'document.createElement("p") بعدين appendChild.'],
       checks: [
-        { label: 'نص العنوان اتغير لـ «جديد»', expr: 'document.querySelector("#title").textContent', expect: 'جديد' },
+        { label: 'نص العنوان اتغير لـ «New»', expr: 'document.querySelector("#title").textContent', expect: 'New' },
         { label: 'في فقرة مضافة في الصفحة', expr: 'document.body.textContent.includes("مرحبًا")', expect: true },
         { label: 'العنوان لونه أحمر', expr: 'document.querySelector("#title").style.color', expect: 'red' }
       ]
@@ -141,14 +141,14 @@ window.CURRICULUM.push({
       id: 'js-11', title: 'الأحداث (Events)', minutes: 9, mode: 'js',
       goal: 'تخلي زر يعمل حاجة لما تدوس عليه.',
       blocks: [],
-      task: 'في الصفحة زر <code>#go</code> و<div id="out">. لما تدوس على الزر، خلي نص <code>#out</code> يبقى «اتداس» وزوّد عدّاد <code>clicks</code> بواحد.',
+      task: 'في الصفحة زر <code>#go</code> و<div id="out">. لما تدوس على الزر، خلي نص <code>#out</code> يبقى «clicked» وزوّد عدّاد <code>clicks</code> بواحد.',
       fixture: '<button id="go">اضغط</button><div id="out"></div>',
       starter: 'let clicks = 0;\nconst btn = document.querySelector("#go");\n\n',
-      solution: 'let clicks = 0;\nconst btn = document.querySelector("#go");\nbtn.addEventListener("click", () => {\n  clicks++;\n  document.querySelector("#out").textContent = "اتداس";\n});\nbtn.click();',
+      solution: 'let clicks = 0;\nconst btn = document.querySelector("#go");\nbtn.addEventListener("click", () => {\n  clicks++;\n  document.querySelector("#out").textContent = "clicked";\n});\nbtn.click();',
       hints: ['addEventListener("click", () => { ... })', 'زوّد clicks++ جوه الدالة.'],
       checks: [
         { label: 'الحدث اشتغل والعدّاد زاد', expr: 'clicks', expect: 1 },
-        { label: 'نص #out اتغير', expr: 'document.querySelector("#out").textContent', expect: 'اتداس' }
+        { label: 'نص #out اتغير', expr: 'document.querySelector("#out").textContent', expect: 'clicked' }
       ]
     },
     {
@@ -157,11 +157,11 @@ window.CURRICULUM.push({
       blocks: [],
       task: 'اكتب دالة <code>safeParse(text)</code> بتحاول تعمل JSON.parse، وبترجع الكائن لو نجحت، أو <code>null</code> لو فشلت.',
       starter: 'function safeParse(text) {\n\n}\n',
-      solution: 'function safeParse(text) {\n  try {\n    return JSON.parse(text);\n  } catch (err) {\n    return null;\n  }\n}\nconsole.log(safeParse(\'{"a":1}\'), safeParse("غلط"));',
+      solution: 'function safeParse(text) {\n  try {\n    return JSON.parse(text);\n  } catch (err) {\n    return null;\n  }\n}\nconsole.log(safeParse(\'{"a":1}\'), safeParse("bad"));',
       hints: ['حط JSON.parse جوه try، و return null جوه catch.'],
       checks: [
         { label: 'بيقرا JSON صح', expr: 'safeParse(\'{"a":1}\').a', expect: 1 },
-        { label: 'بيرجع null للنص الغلط', expr: 'safeParse("مش JSON")', expect: null },
+        { label: 'بيرجع null للنص الbad', expr: 'safeParse("مش JSON")', expect: null },
         { label: 'مش بيرمي خطأ', expr: 'typeof safeParse("x")', expect: 'object' }
       ]
     },
@@ -170,8 +170,8 @@ window.CURRICULUM.push({
       goal: 'تفهم ليه الكود بيستنى البيانات من النت.',
       blocks: [],
       task: 'اكتب دالة <code>loadUser()</code> بتعمل await لـ <code>fakeFetch()</code> وبترجع <code>res.name</code>.',
-      starter: 'function fakeFetch() {\n  return new Promise((resolve) => setTimeout(() => resolve({ name: "محمود" }), 50));\n}\n\n',
-      solution: 'function fakeFetch() {\n  return new Promise((resolve) => setTimeout(() => resolve({ name: "محمود" }), 50));\n}\n\nasync function loadUser() {\n  const res = await fakeFetch();\n  return res.name;\n}',
+      starter: 'function fakeFetch() {\n  return new Promise((resolve) => setTimeout(() => resolve({ name: "Mahmoud" }), 50));\n}\n\n',
+      solution: 'function fakeFetch() {\n  return new Promise((resolve) => setTimeout(() => resolve({ name: "Mahmoud" }), 50));\n}\n\nasync function loadUser() {\n  const res = await fakeFetch();\n  return res.name;\n}',
       hints: ['async function loadUser() { const res = await fakeFetch(); return res.name; }'],
       checks: [
         { label: 'loadUser بترجع اسم', expr: 'loadUser() instanceof Promise', expect: true }
@@ -187,7 +187,7 @@ window.CURRICULUM.push({
       hints: ['addTask: tasks.push({ title, done: false }).', 'removeTask: tasks.splice(index, 1).', 'pending: filter ثم length.'],
       checks: [
         { label: 'addTask بتضيف', expr: '(addTask("أ"), addTask("ب"), tasks.length)', expect: 2 },
-        { label: 'المهمة الجديدة done=false', expr: 'tasks[0].done', expect: false },
+        { label: 'المهمة الNewة done=false', expr: 'tasks[0].done', expect: false },
         { label: 'pending بتعد صح', expr: 'pending()', expect: 2 },
         { label: 'removeTask بتحذف', expr: '(removeTask(0), tasks.length)', expect: 1 }
       ]
