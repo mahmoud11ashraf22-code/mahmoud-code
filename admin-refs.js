@@ -49,7 +49,7 @@
   function drawRefs() {
     var a = app(); if (!a) return;
     a.innerHTML = '<section class="sec" style="padding-top:12px">' +
-      '<div class="sec-head"><div><h2>الإحالات</h2><p>كل إحالة مؤكدة = ٣٪ خصم لصاحب الكود، بحد أقصى ٣٠٪.</p></div>' +
+      '<div class="sec-head"><div><h2>الإحالات</h2><p>كل إحالة مؤكدة = ٢٥٪ خصم لصاحب الكود، بحد أقصى ٤٠٪. والمدعو بياخد ١٠٪ على أول طلب.</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/admin-pay">طلبات الدفع</a></div>' +
       (note ? '<div class="card" style="margin-bottom:10px;color:#f87171">' + esc(note) + '</div>' : '') +
       '<div style="display:flex;gap:6px;margin-bottom:12px">' +
