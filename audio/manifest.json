@@ -336,27 +336,27 @@
   },
   "dbg-01": {
     "file": "audio/dbg-01.ogg",
-    "duration_seconds": 170.2,
+    "duration_seconds": 312.1,
     "src": "audio/dbg-01.ogg"
   },
   "dbg-02": {
     "file": "audio/dbg-02.ogg",
-    "duration_seconds": 111.5,
+    "duration_seconds": 317.8,
     "src": "audio/dbg-02.ogg"
   },
   "dbg-03": {
     "file": "audio/dbg-03.ogg",
-    "duration_seconds": 131.8,
+    "duration_seconds": 305.7,
     "src": "audio/dbg-03.ogg"
   },
   "dbg-04": {
     "file": "audio/dbg-04.ogg",
-    "duration_seconds": 176.0,
+    "duration_seconds": 309.6,
     "src": "audio/dbg-04.ogg"
   },
   "dbg-05": {
     "file": "audio/dbg-05.ogg",
-    "duration_seconds": 142.2,
+    "duration_seconds": 300.9,
     "src": "audio/dbg-05.ogg"
   },
   "ds-01": {
