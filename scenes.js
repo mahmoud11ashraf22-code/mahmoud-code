@@ -69,7 +69,8 @@
       if (r.status >= 500) { st.err = 'السيرفر مش بيرد دلوقتي — جرّب تاني بعد لحظة.'; window.__mcScenesErr = st.err; clearMode(); return null; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var j = await r.json();
-      if (!j || !j.scenes || !j.scenes.length) { clearMode(); return null; }
+      if (!j || !j.scenes || !j.scenes.length) { window.__mcScenesEmpty = true; clearMode(); return null; }
+      window.__mcScenesEmpty = false; window.__mcScenesFails = 0;
       st.data = j; st.id = id; st.i = 0; st.shown = 0;
       postProgress(id, 'started').catch(function () { });   /* البداية تتسجل في الخلفية — مش بتوقف عرض الدرس */
       postPosition(id);
@@ -499,14 +500,19 @@
   function stop() { st.playing = false; clearTimeout(st.timer); var audio = document.getElementById('scAudio'); if (audio) { try { audio.pause(); } catch (e) {} } }
 
   var busy = false;
-  async function render() {
+  async function render(force) {
     var id = lessonId();
     if (!id) return;
     if (busy) return;
+    if (force) { st.data = null; st.id = ''; st.err = ''; }
     busy = true;
     var data = st.data && st.id === id ? st.data : await load(id);
     busy = false;
-    if (!data) { clearMode(); return; }
+    if (!data) {
+      /* فشل تحميل: نفضل في المشغّل ونعرض كارت المحاولة — مش ننزل للنسخة القديمة */
+      if (st.err) { window.__mcScenesFails = (window.__mcScenesFails || 0) + 1; drawError(); return; }
+      clearMode(); return;
+    }
     if (lessonId() !== id) { clearMode(); return; }
     if (st.playing) return;
     draw();
@@ -516,6 +522,26 @@
       if (lessonId() !== id || n++ > 20) { clearInterval(t); return; }
       if (!document.getElementById('mcScenes')) draw();
     }, 400);
+  }
+
+  function drawError() {
+    var a = app();
+    if (!a) return;
+    try { document.body.classList.add('mc-scenes-mode'); } catch (e) { }
+    var trackId = (st.data && st.data.lesson && st.data.lesson.track_id) || '';
+    a.innerHTML = '<section class="sec" style="padding-top:20px" id="mcScenesErr"><div class="card" style="text-align:center;padding:28px">' +
+      '<div style="font-size:30px;line-height:1">📡</div>' +
+      '<h3 style="margin:10px 0 6px">' + esc(st.err || 'مش قادر أحمّل الدرس دلوقتي — اتأكد من الاتصال وجرّب تاني.') + '</h3>' +
+      '<p style="color:var(--muted);margin:0 0 14px">الدرس هيفضل زي ما هو — مش محتاج تخرج منه.</p>' +
+      '<button class="btn btn-primary btn-sm" id="scRetry">جرّب تاني</button>' +
+      (trackId ? '<a class="btn btn-ghost btn-sm" href="#/track/' + esc(trackId) + '" style="margin-inline-start:8px">المسار</a>' : '') +
+      '</div></section>';
+    var rb = a.querySelector('#scRetry');
+    if (rb) rb.onclick = function () {
+      rb.disabled = true; rb.textContent = 'بحاول…';
+      window.__mcScenesErr = ''; st.err = '';
+      render(true);
+    };
   }
 
   function clearMode() { try { document.body.classList.remove('mc-scenes-mode'); } catch (e) { } }

@@ -245,11 +245,18 @@ function route() {
       A.innerHTML = '';
       try { A.style.minHeight = '1470px'; } catch (e) { }
       /* if the player has nothing to draw (a lesson without scenes), fall back to the classic page */
-      setTimeout(() => {
+      /* نسقط للنسخة القديمة في حالة واحدة بس: الدرس فعلاً من غير مشاهد.
+         لو المشاهد موجودة ولسه بتحمّل أو فشلت، المشغّل بيعرض كارت المحاولة بتاعه. */
+      const arm = (delay) => setTimeout(() => {
         if ((location.hash || '').indexOf('#/lesson/' + arg) !== 0) return;
         if (document.getElementById('mcScenes')) return;
-        if (document.getElementById('mcScenes')) return;
-        try { A.style.minHeight = ''; } catch (e) { }
+        if (window.__mcScenesEmpty === true) {
+          try { A.style.minHeight = ''; } catch (e) { }
+          A.innerHTML = '';
+          renderLesson(arg);
+          return;
+        }
+        if (window.__mcScenesFails) { arm(4000); return; }   /* المشغّل بيحاول تاني — منقفش في طريقه */
         if (window.__mcScenesErr) {
           const msg = window.__mcScenesErr;
           A.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="text-align:center;padding:26px">' +
@@ -257,11 +264,12 @@ function route() {
             '<h3 style="margin:10px 0 6px">' + msg + '</h3>' +
             '<button class="btn btn-primary btn-sm" id="mcLessonRetry">جرّب تاني</button></div></section>';
           const rb = document.getElementById('mcLessonRetry');
-          if (rb) rb.onclick = () => { window.__mcScenesErr = ''; rb.disabled = true; rb.textContent = 'بحاول…'; route(); };
+          if (rb) rb.onclick = () => { window.__mcScenesErr = ''; window.__mcScenesFails = 0; rb.disabled = true; rb.textContent = 'بحاول…'; route(); };
           return;
         }
-        renderLesson(arg);
-      }, 6000);
+        arm(6000);
+      }, delay);
+      arm(6000);
       return;
     }
     return renderLesson(arg);
