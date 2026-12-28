@@ -45,7 +45,9 @@
     var a = app();
     if (!a) return;
     var id = trackId();
-    var t = (window.CURRICULUM || []).filter(function (x) { return x.id === id; })[0];
+    /* مسارات السيرفر الجديدة (زي webdesign) مش موجودة في الملفات المحلية — نرجع لسكيولا السيرفر */
+    var t = (window.CURRICULUM || []).filter(function (x) { return x.id === id; })[0] ||
+            (window.SRV_CURRICULUM || []).filter(function (x) { return x && x.id === id; })[0];
     if (!t) return;
     try { document.body.classList.add('mc-track2'); } catch (e) {}
     var api = (apiTracks || []).filter(function (x) { return x.id === id; })[0] || {};

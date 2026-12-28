@@ -1,0 +1,5 @@
+# MAHMOUD CODE
+User-agent: *
+Allow: /
+
+Sitemap: https://mahmoud11ashraf22-code.github.io/mahmoud-code/sitemap.xml

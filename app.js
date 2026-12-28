@@ -423,10 +423,13 @@ function roadmapCat() {
 }
 
 /* مجموع دروس المنصة من السيرفر (بيشمل المسارات اللي المحلي معلّمها مخفي) */
+function srvTrack(id) {   /* مسار موجود على السيرفر بس مش في الملفات المحلية (زي webdesign) */
+  return (window.SRV_CURRICULUM || []).find((t) => t && t.id === id) || null;
+}
 function allLessonsTotal() {
   const ids = roadmapCat().map((c) => c.id);
   let n = 0;
-  ids.forEach((id) => { n += lessonTotal(trackOf(id) || {}); });
+  ids.forEach((id) => { n += lessonTotal(trackOf(id) || srvTrack(id) || {}); });
   return n || CORE().length;
 }
 
