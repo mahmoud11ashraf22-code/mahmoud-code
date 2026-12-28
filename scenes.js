@@ -33,7 +33,7 @@
   function lessonId() { var h = hash(); return h.indexOf('lesson/') === 0 ? decodeURIComponent(h.slice(7).split('?')[0]) : ''; }
   (function css() {
     var st = document.createElement('style');
-    st.textContent = 'body.mc-scenes-mode #app > *:not(#mcScenes){display:none!important}';
+    st.textContent = 'body.mc-scenes-mode #app > *:not(#mcScenes):not(#mcScenesErr){display:none!important}';
     document.head.appendChild(st);
   })();
   /* مش كل مشهد عنده صورة حقيقية: بعض المشاهد فيها placeholder زي "file-to-browser" — منعرضهوش */
@@ -530,7 +530,7 @@
     try { document.body.classList.add('mc-scenes-mode'); } catch (e) { }
     var trackId = (st.data && st.data.lesson && st.data.lesson.track_id) || '';
     a.innerHTML = '<section class="sec" style="padding-top:20px" id="mcScenesErr"><div class="card" style="text-align:center;padding:28px">' +
-      '<div style="font-size:30px;line-height:1">📡</div>' +
+      '<div style="font-size:26px;line-height:1;color:var(--muted)">⌁</div>' +
       '<h3 style="margin:10px 0 6px">' + esc(st.err || 'مش قادر أحمّل الدرس دلوقتي — اتأكد من الاتصال وجرّب تاني.') + '</h3>' +
       '<p style="color:var(--muted);margin:0 0 14px">الدرس هيفضل زي ما هو — مش محتاج تخرج منه.</p>' +
       '<button class="btn btn-primary btn-sm" id="scRetry">جرّب تاني</button>' +
@@ -542,9 +542,22 @@
       window.__mcScenesErr = ''; st.err = '';
       render(true);
     };
+    /* موديولات تانية (شريط الدروس، كارت الصوت) بترسم في #app وبتكنس الكارت —
+       بنتأكد إن كارت الخطأ فاضل ظاهر طول ما إحنا في الدرس ده */
+    var id = lessonId();
+    if (errTimer) { clearInterval(errTimer); errTimer = null; }
+    var n = 0;
+    errTimer = setInterval(function () {
+      if (lessonId() !== id || !st.err || n++ > 40) { clearInterval(errTimer); errTimer = null; return; }
+      if (!document.getElementById('mcScenesErr') && !document.getElementById('mcScenes')) drawError();
+    }, 400);
   }
+  var errTimer = null;
 
-  function clearMode() { try { document.body.classList.remove('mc-scenes-mode'); } catch (e) { } }
+  function clearMode() {
+    try { document.body.classList.remove('mc-scenes-mode'); } catch (e) { }
+    if (errTimer) { try { clearInterval(errTimer); } catch (e) { } errTimer = null; }
+  }
   function syncMode() {
     var id = lessonId();
     if (!id || (st.id && st.id !== id)) clearMode();
