@@ -1,0 +1,8 @@
+/* MAHMOUD CODE — Upgrade styles (additive, loaded after premium.css) */
+.mc-upgrade{margin-top:16px}
+.mc-video-wrap{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin-top:4px}
+.mc-video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mc-video-empty{border:1px dashed var(--line-2,rgba(255,255,255,.16));border-radius:14px;padding:14px 16px;color:var(--muted,#9a97b8);font-size:14px;line-height:1.6}
+.mc-lesson-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mc-copy{position:absolute;top:8px;left:8px;z-index:2}
+.mc-upgrade button:focus-visible,.mc-upgrade a:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
