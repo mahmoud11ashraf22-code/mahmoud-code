@@ -176,7 +176,12 @@
     }
     return '';
   }
-  function tracks() { return (window.CURRICULUM || []).filter(function (t) { return (t.lessons || []).length && !t.hidden; }); }
+  function tracks() {
+    var all = (window.CURRICULUM || []).filter(function (t) { return (t.lessons || []).length; });
+    var srv = (window.SRV_CURRICULUM || []).map(function (t) { return t && t.id; }).filter(Boolean);
+    if (srv.length) return all.filter(function (t) { return srv.indexOf(t.id) >= 0; });   /* السيرفر بيقول المنشور إيه */
+    return all.filter(function (t) { return !t.hidden; });
+  }
   function doneCount(t) { return (t.lessons || []).filter(function (l) { return prog && prog[l.id] && prog[l.id].status === 'completed'; }).length; }
   function totalDone() { var n = 0; tracks().forEach(function (t) { n += doneCount(t); }); return n; }
   function lastLesson() {

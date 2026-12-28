@@ -394,10 +394,13 @@ function mixTitle(t) {
 function roadmapCat() {
   const meta = {};
   (window.TRACK_CATALOG || []).forEach((c) => { meta[c.id] = c; });
-  const all = (window.CURRICULUM || []).filter((t) => t && t.id && !t.hidden);
+  const all = (window.CURRICULUM || []).filter((t) => t && t.id);
+  /* السيرفر هو اللي بيحدد المسارات المنشورة (بقى ٢٢ وفيهم debuglab) — المحلي بيخفي بعضها بالغلط */
+  const srvIds = (window.SRV_CURRICULUM || []).filter((t) => t && t.id).map((t) => t.id);
+  const baseIds = srvIds.length ? srvIds : all.filter((t) => !t.hidden).map((t) => t.id);
   const order = (window.TRACK_CATALOG || []).map((c) => c.id);
-  const ids = order.filter((id) => all.some((t) => t.id === id))
-    .concat(all.map((t) => t.id).filter((id) => order.indexOf(id) < 0));
+  const ids = order.filter((id) => baseIds.indexOf(id) >= 0)
+    .concat(baseIds.filter((id) => order.indexOf(id) < 0));
   return ids.map((id) => {
     const c = meta[id] || {}, t = all.filter((x) => x.id === id)[0] || {};
     return {
@@ -419,12 +422,12 @@ function renderRoadmap() {
     <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${CURRICULUM.filter((t) => !t.hidden).reduce((a, t) => a + lessonTotal(t), 0)} درس مكتمل</span>
   </div>
   <div class="path">
-    ${cat.map((c) => {
+    ${cat.map((c, ci) => {
       const t = trackOf(c.id);
       const d = t ? doneCount(t) : 0, total = t ? lessonTotal(t) : 0;
       const full = t && d === total && total > 0;
       return `<div class="path-item ${full ? 'done' : ''}" style="${t ? 'cursor:pointer' : 'opacity:.6'}" ${t ? `onclick="location.hash='#/track/${c.id}'"` : ''}>
-        <div class="path-num">${full ? '✓' : String(c.n || '').padStart(2, '0')}</div>
+        <div class="path-num">${full ? '✓' : String(c.n || (ci + 1)).padStart(2, '0')}</div>
         <div>
           <h4>${c.ico || ''} ${mixTitle(c.title)} ${t ? '' : '<span class="badge-soon">قيد الإنشاء</span>'}
             ${c.level ? `<span class="pill" style="font-size:10.5px;padding:2px 8px">${c.level}</span>` : ''}</h4>
