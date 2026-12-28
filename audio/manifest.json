@@ -140,37 +140,37 @@
   "src": "audio/be-07.ogg"
  },
  "car-01": {
-  "duration_seconds": 136.8,
+  "duration_seconds": 316.5,
   "file": "audio/car-01.ogg",
   "src": "audio/car-01.ogg"
  },
  "car-02": {
-  "duration_seconds": 128.2,
+  "duration_seconds": 342.1,
   "file": "audio/car-02.ogg",
   "src": "audio/car-02.ogg"
  },
  "car-03": {
-  "duration_seconds": 133.2,
+  "duration_seconds": 326.6,
   "file": "audio/car-03.ogg",
   "src": "audio/car-03.ogg"
  },
  "car-04": {
-  "duration_seconds": 128.1,
+  "duration_seconds": 326.6,
   "file": "audio/car-04.ogg",
   "src": "audio/car-04.ogg"
  },
  "car-05": {
-  "duration_seconds": 133.3,
+  "duration_seconds": 318.8,
   "file": "audio/car-05.ogg",
   "src": "audio/car-05.ogg"
  },
  "car-06": {
-  "duration_seconds": 140.4,
+  "duration_seconds": 338.2,
   "file": "audio/car-06.ogg",
   "src": "audio/car-06.ogg"
  },
  "career-review": {
-  "duration_seconds": 131.1,
+  "duration_seconds": 328.8,
   "file": "audio/career-review.ogg",
   "src": "audio/career-review.ogg"
  },
