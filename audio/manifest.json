@@ -100,7 +100,7 @@
   "src": "audio/backend-review.ogg"
  },
  "basics-review": {
-  "duration_seconds": 146.9,
+  "duration_seconds": 337.7,
   "file": "audio/basics-review.ogg",
   "src": "audio/basics-review.ogg"
  },
@@ -395,22 +395,22 @@
   "src": "audio/ds-cap.ogg"
  },
  "fs-01": {
-  "duration_seconds": 129.6,
+  "duration_seconds": 322.8,
   "file": "audio/fs-01.ogg",
   "src": "audio/fs-01.ogg"
  },
  "fs-02": {
-  "duration_seconds": 120.5,
+  "duration_seconds": 325.3,
   "file": "audio/fs-02.ogg",
   "src": "audio/fs-02.ogg"
  },
  "fs-03": {
-  "duration_seconds": 128.1,
+  "duration_seconds": 330.3,
   "file": "audio/fs-03.ogg",
   "src": "audio/fs-03.ogg"
  },
  "fullstack-review": {
-  "duration_seconds": 117.0,
+  "duration_seconds": 336.2,
   "file": "audio/fullstack-review.ogg",
   "src": "audio/fullstack-review.ogg"
  },
@@ -485,27 +485,27 @@
   "src": "audio/gd-cap.ogg"
  },
  "git-01": {
-  "duration_seconds": 139.8,
+  "duration_seconds": 327.8,
   "file": "audio/git-01.ogg",
   "src": "audio/git-01.ogg"
  },
  "git-02": {
-  "duration_seconds": 133.0,
+  "duration_seconds": 324.5,
   "file": "audio/git-02.ogg",
   "src": "audio/git-02.ogg"
  },
  "git-03": {
-  "duration_seconds": 118.9,
+  "duration_seconds": 338.7,
   "file": "audio/git-03.ogg",
   "src": "audio/git-03.ogg"
  },
  "git-04": {
-  "duration_seconds": 125.3,
+  "duration_seconds": 337.4,
   "file": "audio/git-04.ogg",
   "src": "audio/git-04.ogg"
  },
  "git-review": {
-  "duration_seconds": 117.1,
+  "duration_seconds": 340.6,
   "file": "audio/git-review.ogg",
   "src": "audio/git-review.ogg"
  },
