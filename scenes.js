@@ -82,6 +82,10 @@
   }
 
   function scene() { return (st.data.scenes || [])[st.i] || {}; }
+  /* المقدمة الصوتية موجودة لأربع دروس بس؛ لو مفيش ملف مفيش زرار خالص */
+  function introSrc() {
+    try { return (window.LESSON_AUDIO || {})[st.id] || ''; } catch (e) { return ''; }
+  }
   /* أدوات الدرس (توقّع الناتج / التتبع / شرح إضافي) بتشتغل على كود المشهد الحالي */
   window.__mcCurrentCode = function () { try { return String(scene().code || ''); } catch (e) { return ''; } };
   window.__mcExpectedOutput = function () { try { var s = scene(); return String((s && (s.expected_output != null ? s.expected_output : s.expected)) || ''); } catch (e) { return ''; } };
@@ -367,7 +371,9 @@
       '<p class="crumb" style="margin:4px 0 0">مشهد ' + (st.i + 1) + ' من ' + total + ' · ' + minutes(st.data.est_minutes) + '</p></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
       '<a class="btn btn-ghost btn-sm" href="#/track/' + esc((st.data.lesson && st.data.lesson.track_id) || '') + '">المسار</a>' +
+      (introSrc() ? '<button class="btn btn-ghost btn-sm" id="scIntro">▶ مقدمة صوتية</button>' : '') +
       '<button class="btn btn-ghost btn-sm" id="scText">الشرح النصي</button></div></div>' +
+      (introSrc() ? '<div class="crumb" style="margin:-4px 0 8px">مقدمة صوتية قصيرة (أقل من دقيقة) — مش شرح الدرس كامل.</div>' : '') +
       '<div class="card">' +
       '<div style="font-size:17px;font-weight:800;margin-bottom:10px">' + esc(isolate(s.title || '')) + '</div>' +
       '<div id="scNarr">' + narrationHtml(s, st.shown) + '</div>' +
@@ -441,6 +447,20 @@
     if (nx) nx.onclick = function () { stop(); st.i++; st.shown = 0; draw(); };
     var pv = a.querySelector('#scPrev');
     if (pv) pv.onclick = function () { stop(); st.i = Math.max(0, st.i - 1); st.shown = 0; draw(); };
+    var intro = a.querySelector('#scIntro');
+    if (intro) {
+      var au = document.getElementById('scIntroEl');
+      if (!au) {
+        au = document.createElement('audio');
+        au.id = 'scIntroEl'; au.preload = 'none'; au.src = introSrc();
+        document.body.appendChild(au);
+      }
+      au.onended = function () { intro.textContent = '▶ مقدمة صوتية'; };
+      intro.onclick = function () {
+        if (au.paused) { au.play().then(function () { intro.textContent = '⏸ وقّف المقدمة'; }).catch(function () { intro.textContent = '▶ مقدمة صوتية'; }); }
+        else { au.pause(); intro.textContent = '▶ مقدمة صوتية'; }
+      };
+    }
     var tx = a.querySelector('#scText');
     if (tx) tx.onclick = function () { st.data = null; st.id = ''; render(); };
     var q = a.querySelector('#scQuiz');

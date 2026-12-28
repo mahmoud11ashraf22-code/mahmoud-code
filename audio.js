@@ -23,7 +23,7 @@
     card.style.marginTop = '16px';
     card.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <button class="btn btn-primary btn-sm" id="auPlay" style="min-width:96px">▶ اسمع الدرس</button>
+        <button class="btn btn-primary btn-sm" id="auPlay" style="min-width:110px">▶ مقدمة صوتية</button>
         <div style="flex:1;min-width:160px;display:flex;align-items:center;gap:10px">
           <span id="auCur" style="font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums">0:00</span>
           <input type="range" id="auSeek" min="0" max="100" value="0" step="0.5" style="flex:1">
@@ -31,7 +31,8 @@
         </div>
         <button class="btn btn-ghost btn-sm" id="auSpeed">سرعة 1×</button>
       </div>
-      <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)">الصوت بيحفظ مكانه، فلو قفلت الصفحة ترجع تكمل من نفس النقطة.</p>
+      <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)">دي مقدمة قصيرة للدرس (أقل من دقيقة) — مش شرح الدرس كامل. الشرح كله في المشاهد المكتوبة فوق.</p>
+      <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted)">الصوت بيحفظ مكانه، فلو قفلت الصفحة ترجع تكمل من نفس النقطة.</p>
       <audio id="auEl" preload="metadata" src="${src}"></audio>`;
     const anchor = app.querySelector('#lessonTop') || app.firstElementChild;
     if (anchor && anchor.parentNode === app) anchor.insertAdjacentElement('afterend', card);
@@ -63,7 +64,7 @@
       if (au.duration) seek.value = String((au.currentTime / au.duration) * 100);
       try { localStorage.setItem(KEY(id), JSON.stringify({ t: au.currentTime, rate: au.playbackRate })); } catch (e) {}
     });
-    au.addEventListener('ended', () => { playBtn.textContent = '▶ اسمع تاني'; });
+    au.addEventListener('ended', () => { playBtn.textContent = '▶ اسمع المقدمة تاني'; });
     playBtn.onclick = () => {
       if (au.paused) { au.play(); playBtn.textContent = '⏸ وقّف'; }
       else { au.pause(); playBtn.textContent = '▶ كمّل'; }
