@@ -345,3 +345,10 @@ pre.code .n{color:#ffc94d}.prose pre.code .t{color:#22e1ff}
 
 
 @media(max-width:1400px) and (min-width:901px){.mainnav a{padding:7px 10px;font-size:13px}.mainnav{gap:2px}}
+
+/* الشهادة: المحتوى كان ملزوق يمين وبيسيب فراغ كبير على الشمال — نوسّطه */
+.cert{text-align:center;align-items:center}
+.cert>.crumb{letter-spacing:3px}
+.cert .cmeta{justify-content:center;width:100%}
+.cert .seal{left:18px;right:auto;top:18px;width:64px;height:64px;font-size:10.5px}
+.cert .crumb{padding-inline:74px}

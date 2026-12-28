@@ -4,6 +4,7 @@
   var owned = null;          /* {all:bool, ids:{track:true}} */
   var stripped = false;
   var trackInfo = {};        /* trackId -> {owned, preview, price} — from /tracks, so a locked lesson is never requested */
+  var accessOk = false;      /* true only when the access map really loaded: never fake a paywall on a network failure */
 
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function isLockedPaywall() { try { return document.body.classList.contains('mc-locked-lesson'); } catch (e) { return false; } }
@@ -86,7 +87,7 @@
     if (!token()) { applyAccess({ all: false, tracks: [] }); return; }   /* guests: previews only */
     try {
       var r = await fetch(API + '/me/access', { headers: { authorization: 'Bearer ' + token() } });
-      if (r.ok) { applyAccess(await r.json()); return; }
+      if (r.ok) { applyAccess(await r.json()); accessOk = true; return; }
     } catch (e) {}
     try {
       var r2 = await fetch(API + '/tracks', { headers: { authorization: 'Bearer ' + token() } });
@@ -94,11 +95,27 @@
         var j = await r2.json();
         var list = (j.tracks || []).filter(function (t) { return t.owned; }).map(function (t) { return t.id; });
         applyAccess({ all: list.length === (j.tracks || []).length && list.length > 0, tracks: list });
+        accessOk = true;
         return;
       }
     } catch (e) {}
     applyAccess({ all: false, tracks: [] });
   }
+
+  /* إعادة جلب الصلاحيات: بعد موافقة الأدمن على الدفع، الصفحة المفتوحة لازم تلاحظ من غير ريفريش */
+  var lastAccessAt = 0;
+  window.__mcRefreshAccess = function () {
+    accessP = null; accessOk = false;
+    return loadAccess().catch(function () { });
+  };
+  window.addEventListener('hashchange', function () {
+    var head = (location.hash || '').slice(2).split('/')[0];
+    if (['lesson', 'track', 'dashboard', 'exams', 'courses', 'wallet'].indexOf(head) < 0) return;
+    if (Date.now() - lastAccessAt < 4000) return;      /* مش هنضرب السيرفر مع كل تنقّل */
+    lastAccessAt = Date.now();
+    accessP = null;
+    loadAccess().catch(function () { });
+  });
 
   /* any 402 from the lesson/scenes endpoints: wipe local content, never fall back */
   var origFetch = window.fetch;
@@ -116,7 +133,7 @@
         var known = (window.CURRICULUM || []).length > 0 || (window.SRV_CURRICULUM || []).length > 0;
         var tid = lessonTrackId(lid);
         if (known && !tid) return jsonRes(404, { ok: false, error: { code: 'unknown_lesson', message: 'الدرس ده مش موجود في المنهج الحالي' } });
-        if (owned && !owned.all && tid) {
+        if (accessOk && owned && !owned.all && tid) {
           var info = trackInfo[tid] || {};
           if (!owned.ids[tid] && lid !== info.preview) return paywallFor(tid);
         }

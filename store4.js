@@ -477,11 +477,67 @@
       '<div style="font-size:38px">🔒</div>' +
       '<h2 style="margin:8px 0">الدرس ده جوه ' + esc(info.trackTitle || 'مسار مدفوع') + '</h2>' +
       '<p style="color:var(--muted)">أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.</p>' +
+      '<div id="mcLockMsg" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>' +
       '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
-      (info.track ? '<a class="btn btn-primary" href="#/courses/pay/' + esc(info.track) + '">اشترك في المسار</a>' : '') +
+      '<button class="btn btn-primary" id="mcLockRefresh">حدّث الصلاحية</button>' +
+      (info.track ? '<a class="btn btn-ghost" href="#/courses/pay/' + esc(info.track) + '">اشترك في المسار</a>' : '') +
       '<a class="btn btn-ghost" href="#/courses/pay/bundle">الباقة الشاملة</a>' +
       (info.preview ? '<a class="btn btn-ghost" href="#/lesson/' + esc(info.preview) + '">درس المعاينة المجاني</a>' : '') +
       '</div></div></section>';
+    wireLockRefresh(info);
+  }
+
+  /* بعد موافقة الأدمن على الدفع: الشاشة دي لازم تلاحظ لوحدها من غير ريفريش من الطالب */
+  function wireLockRefresh(info) {
+    var a = app();
+    if (!a) return;
+    var btn = a.querySelector('#mcLockRefresh');
+    var note = a.querySelector('#mcLockMsg');
+    var id = lessonId();
+    var busy = false;
+    function say(t, color) { if (note) { note.textContent = t; note.style.color = color || 'var(--muted)'; } }
+    function refresh(silent) {
+      if (busy || !id) return;
+      busy = true;
+      if (!silent) { if (btn) { btn.disabled = true; btn.textContent = 'بنسأل…'; } say('بنسأل السيرفر على صلاحيتك…'); }
+      var p = (window.__mcRefreshAccess ? window.__mcRefreshAccess() : Promise.resolve());
+      p.then(function () {
+        return fetch(API + '/lessons/' + encodeURIComponent(id), { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
+      }).then(function (r) {
+        busy = false;
+        if (r && r.ok) {
+          say('اتفتح ✓ — بنحدّث الصفحة…', '#4ade80');
+          try { document.body.classList.remove('mc-locked-lesson'); } catch (e) { }
+          if (window.__mcLockObs) { try { window.__mcLockObs.disconnect(); } catch (e) { } window.__mcLockObs = null; }
+          try { delete lockCache[id]; } catch (e) { }
+          setTimeout(function () { location.reload(); }, 450);
+          return;
+        }
+        if (btn) { btn.disabled = false; btn.textContent = 'حدّث الصلاحية'; }
+        if (!silent) say('لسه مقفول. لو الموافقة لسه حاصلة دلوقتي، استنى دقيقة وجرّب تاني.');
+      }).catch(function () {
+        busy = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'حدّث الصلاحية'; }
+        if (!silent) say('مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني.', '#f87171');
+      });
+    }
+    if (btn) btn.onclick = function () { refresh(false); };
+    setTimeout(function () { if (lessonId() === id) refresh(true); }, 12000);    /* محاولة تلقائية */
+    setTimeout(function () { if (lessonId() === id) refresh(true); }, 45000);
+    /* لو عنده طلب دفع متوافق لسه مش فاتح المسار: نقوله ونحاول على طول */
+    if (token() && info.track) {
+      fetch(API + '/me/orders', { headers: { authorization: 'Bearer ' + token() } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var list = (j && j.orders) || [];
+        var hit = list.filter(function (o) {
+          var st = String(o.status || '').toLowerCase();
+          if (st !== 'approved' && st !== 'paid' && st !== 'active') return false;
+          return o.track_id === info.track || (o.items || []).indexOf(info.track) >= 0;
+        })[0];
+        if (!hit || lessonId() !== id) return;
+        say('طلبك اتوافق ✓ — بنفتح المسار دلوقتي…', '#4ade80');
+        refresh(true);
+      }).catch(function () { });
+    }
   }
   async function gateLesson() {
     var id = lessonId();

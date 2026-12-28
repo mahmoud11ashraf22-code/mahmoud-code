@@ -1253,14 +1253,14 @@ function renderCertificate() {
       <div class="crumb" style="letter-spacing:3px">MAHMOUD CODE — CERTIFICATE OF COMPLETION</div>
       <h2>شهادة إتمام مسار تعلم البرمجة</h2>
       <div class="cname">${esc(name)}</div>
-      <p style="color:var(--muted);margin:0;font-size:14px">أكمل مسار «من الصفر للاحتراف»: HTML، CSS، JavaScript، Python، الباك اند وقواعد البيانات، Git، والمشاريع التطبيقية — ونجح في الاختبار النهائي.</p>
+      <p style="color:var(--muted);margin:0;font-size:14px;line-height:1.9">أكمل مسار «من الصفر للاحتراف»: صفحات الويب وتنسيقها، وجافاسكريبت، وبايثون، والباك اند وقواعد البيانات، وجيت، والمشاريع التطبيقية — ونجح في الاختبار النهائي.</p>
     </div>
     <div class="cmeta">
-      <div>التاريخ<b>${S.exam.date}</b></div>
-      <div>النتيجة<b>${S.exam.score}%</b></div>
-      <div>الدروس<b>${done} / ${all}</b></div>
-      <div>الخبرة<b>${S.xp} XP</b></div>
-      <div>رقم التحقق<b style="font-family:var(--mono);font-size:13px">${certCode()}</b></div>
+      <div>التاريخ<b><bdi>${S.exam.date}</bdi></b></div>
+      <div>النتيجة<b><bdi>${S.exam.score}%</bdi></b></div>
+      <div>الدروس<b><bdi>${done} / ${all}</bdi></b></div>
+      <div>الخبرة<b><bdi>${S.xp} XP</bdi></b></div>
+      <div>رقم التحقق<b style="font-family:var(--mono);font-size:13px"><bdi>${certCode()}</bdi></b></div>
     </div>
   </div></div>
   <p style="text-align:center;color:var(--dim);font-size:12.5px;margin-top:14px">للتأكيد: الشهادة مرتبطة بتقدمك المحفوظ على هذا الجهاز.</p>` + footer();
