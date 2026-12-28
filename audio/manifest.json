@@ -176,42 +176,42 @@
   },
   "ch-01": {
     "file": "audio/ch-01.ogg",
-    "duration_seconds": 43.7,
+    "duration_seconds": 308.0,
     "src": "audio/ch-01.ogg"
   },
   "ch-02": {
     "file": "audio/ch-02.ogg",
-    "duration_seconds": 42.0,
+    "duration_seconds": 306.7,
     "src": "audio/ch-02.ogg"
   },
   "ch-03": {
     "file": "audio/ch-03.ogg",
-    "duration_seconds": 41.3,
+    "duration_seconds": 317.3,
     "src": "audio/ch-03.ogg"
   },
   "ch-04": {
     "file": "audio/ch-04.ogg",
-    "duration_seconds": 38.2,
+    "duration_seconds": 300.7,
     "src": "audio/ch-04.ogg"
   },
   "ch-05": {
     "file": "audio/ch-05.ogg",
-    "duration_seconds": 30.6,
+    "duration_seconds": 312.5,
     "src": "audio/ch-05.ogg"
   },
   "ch-06": {
     "file": "audio/ch-06.ogg",
-    "duration_seconds": 44.1,
+    "duration_seconds": 310.4,
     "src": "audio/ch-06.ogg"
   },
   "ch-07": {
     "file": "audio/ch-07.ogg",
-    "duration_seconds": 30.9,
+    "duration_seconds": 307.8,
     "src": "audio/ch-07.ogg"
   },
   "ch-08": {
     "file": "audio/ch-08.ogg",
-    "duration_seconds": 36.4,
+    "duration_seconds": 292.5,
     "src": "audio/ch-08.ogg"
   },
   "cpp-01": {
