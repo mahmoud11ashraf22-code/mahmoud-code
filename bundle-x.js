@@ -1,4 +1,4 @@
-/* MAHMOUD CODE bundle — bundle-x.js — 12 ملفات (من اللايف، cat2.js معدّل) */
+/* MAHMOUD CODE bundle — bundle-x.js — 12 ملفات */
 
 /* ===== bidi.js?v=mc16q1 ===== */
 /* MAHMOUD CODE — bidi polish: isolate Latin runs inside Arabic text */

@@ -1,6 +1,6 @@
-/* MAHMOUD CODE bundle — bundle-app.js — 15 ملفات (من اللايف، cat2.js معدّل) */
+/* MAHMOUD CODE bundle — bundle-app.js — 15 ملفات */
 
-/* ===== cat2.js?v=mc16x6 (معدّل: challenges) ===== */
+/* ===== cat2.js ===== */
 /* MAHMOUD CODE — catalog entries for the new tracks + label fixes (loaded after app2.js) */
 (function () {
   const cat = (window.TRACK_CATALOG = window.TRACK_CATALOG || []);
@@ -21,7 +21,7 @@
 })();
 
 
-/* ===== app.js?v=mc16ci ===== */
+/* ===== app.js ===== */
 /* MAHMOUD CODE — app engine */
 /* QA hooks: in-page error + failed-request log (no network, no storage) */
 window.__mcErrs = window.__mcErrs || [];
@@ -70,7 +70,12 @@ function save() { Data.persist(); }
 const ALL = () => CURRICULUM.flatMap((t) => t.lessons.map((l) => ({ ...l, track: t.id, trackTitle: t.title, trackColor: t.color, trackIco: t.ico })));
 const CORE = () => ALL().filter((l) => { const t = trackOf(l.track); return !t || !t.hidden; });
 function findLesson(id) { return ALL().find((l) => l.id === id); }
-function trackOf(id) { return CURRICULUM.find((t) => t.id === id); }
+function trackOf(id) {
+  /* السيرفر أولًا: المسارات الجديدة (webdesign/challenges) مش في الملفات المحلية */
+  const srv = (window.SRV_CURRICULUM || []).find((t) => t && t.id === id);
+  if (srv && (srv.lessons || []).length) return srv;
+  return CURRICULUM.find((t) => t.id === id);
+}
 function trackLessons(t) { return t.lessons.filter((l) => l.kind !== 'project' || true); }
 function doneCount(t) { return t.lessons.filter((l) => S.done[l.id]).length; }
 function totalDone() { return ALL().filter((l) => S.done[l.id]).length; }
@@ -431,8 +436,17 @@ function roadmapCat() {
   const srvIds = (window.SRV_CURRICULUM || []).filter((t) => t && t.id).map((t) => t.id);
   const baseIds = srvIds.length ? srvIds : all.filter((t) => !t.hidden).map((t) => t.id);
   const order = (window.TRACK_CATALOG || []).map((c) => c.id);
+  const srvPos = {};
+  (window.SRV_CURRICULUM || []).forEach((t, i) => { if (t && t.id) srvPos[t.id] = (typeof t.position === 'number' ? t.position : i); });
   const ids = order.filter((id) => baseIds.indexOf(id) >= 0)
-    .concat(baseIds.filter((id) => order.indexOf(id) < 0));
+    .concat(baseIds.filter((id) => order.indexOf(id) < 0))
+    .sort((a, b) => {
+      /* الترتيب برقم الكارت في الكتالوج الأول (ثابت ومش معتمد على تحميل السيرفر)، وبعده position السيرفر */
+      const na = (meta[a] && meta[a].n) || 0, nb = (meta[b] && meta[b].n) || 0;
+      if (na !== nb) return na - nb;
+      const pa = (a in srvPos) ? srvPos[a] : 999, pb = (b in srvPos) ? srvPos[b] : 999;
+      return pa - pb;
+    });
   return ids.map((id) => {
     const c = meta[id] || {}, t = all.filter((x) => x.id === id)[0] || {};
     return {
@@ -4037,7 +4051,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== track2.js?v=mc32t5 ===== */
+/* ===== track2.js ===== */
 /* MAHMOUD CODE — track details page v2: stages, lesson states, progress, price */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -4086,8 +4100,10 @@ async function renderPortfolio(username) {
     if (!a) return;
     var id = trackId();
     /* مسارات السيرفر الجديدة (زي webdesign) مش موجودة في الملفات المحلية — نرجع لسكيولا السيرفر */
-    var t = (window.CURRICULUM || []).filter(function (x) { return x.id === id; })[0] ||
-            (window.SRV_CURRICULUM || []).filter(function (x) { return x && x.id === id; })[0];
+    /* السيرفر هو مصدر الحقيقة: لو المسار موجود في الاتنين، نسخة السيرفر هي اللي تتعرض
+       (المحلي فيه نسخة قديمة من مسار challenges اسمها «تحديات» مثلًا) */
+    var t = (window.SRV_CURRICULUM || []).filter(function (x) { return x && x.id === id; })[0] ||
+            (window.CURRICULUM || []).filter(function (x) { return x.id === id; })[0];
     if (!t) return;
     try { document.body.classList.add('mc-track2'); } catch (e) {}
     var api = (apiTracks || []).filter(function (x) { return x.id === id; })[0] || {};
@@ -4095,8 +4111,9 @@ async function renderPortfolio(username) {
     var done = lessons.filter(function (l) { return stateOf(l.id)[0] === 'مكتمل'; }).length;
     var total = Number(api.lessons) > 0 ? Number(api.lessons) : lessons.length;
     var pct = total ? Math.round(done * 100 / total) : 0;
-    var owned = !!api.owned || staff();
     var price = Number(api.price_egp || 0);
+    /* مسار مجاني (مفيش سعر) = مفتوح للكل، مش «مقفول · 0 جنيه» */
+    var owned = !!api.owned || staff() || !(price > 0);
     var size = 5;
     var stages = [];
     for (var i = 0; i < lessons.length; i += size) stages.push(lessons.slice(i, i + size));

@@ -1,4 +1,4 @@
-/* MAHMOUD CODE bundle — bundle-core.js — 16 ملفات (من اللايف، cat2.js معدّل) */
+/* MAHMOUD CODE bundle — bundle-core.js — 16 ملفات */
 
 /* ===== data.js?v=my5apdvb ===== */
 /* MAHMOUD CODE — data layer (API-first, localStorage fallback for guests).
