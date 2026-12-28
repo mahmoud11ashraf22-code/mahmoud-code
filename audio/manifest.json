@@ -71,27 +71,27 @@
   },
   "api-01": {
     "file": "audio/api-01.ogg",
-    "duration_seconds": 153.0,
+    "duration_seconds": 322.1,
     "src": "audio/api-01.ogg"
   },
   "api-02": {
     "file": "audio/api-02.ogg",
-    "duration_seconds": 155.1,
+    "duration_seconds": 314.6,
     "src": "audio/api-02.ogg"
   },
   "api-03": {
     "file": "audio/api-03.ogg",
-    "duration_seconds": 144.2,
+    "duration_seconds": 307.0,
     "src": "audio/api-03.ogg"
   },
   "api-04": {
     "file": "audio/api-04.ogg",
-    "duration_seconds": 146.2,
+    "duration_seconds": 321.5,
     "src": "audio/api-04.ogg"
   },
   "apis-review": {
     "file": "audio/apis-review.ogg",
-    "duration_seconds": 145.9,
+    "duration_seconds": 313.8,
     "src": "audio/apis-review.ogg"
   },
   "backend-review": {
