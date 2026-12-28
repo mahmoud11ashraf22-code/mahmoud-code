@@ -212,6 +212,18 @@
     var done = totalDone();
     var next = lastLesson();
     var ts = tracks();
+    var allTotal = (function () { var n = 0; ts.forEach(function (t) { n += (t.lessons || []).length; }); return n; })();
+    var allDone = allTotal > 0 && totalDone() >= allTotal;   /* خلّص كل حاجة: مفيش «كمّل آخر درس» */
+    if (allDone) next = null;
+    function reviewHref() {   /* آخر درس خلصه فعلاً، وإلا خريطة المسارات */
+      var best = null;
+      Object.keys(prog || {}).forEach(function (id) {
+        var p = prog[id];
+        if (!p || p.status !== 'completed' || !p.completed_at) return;
+        if (!best || String(p.completed_at) > String(best.at)) best = { id: id, at: p.completed_at };
+      });
+      return best ? '#/lesson/' + best.id : '#/roadmap';
+    }
     var shown = ts.slice(0, 6);
     var shortcuts = [
       ['#/courses', 'الكورسات'], ['#/roadmap', 'المسارات'], ['#/exams', 'الاختبارات'],
@@ -232,7 +244,13 @@
       '<div class="stat" style="flex:1;min-width:90px"><b>' + xp + '</b><span>XP</span></div>' +
       '<div class="stat" style="flex:1;min-width:90px"><b>' + streak + '</b><span>يوم ستريك</span></div>' +
       '</div></div>' +
-      (next
+      (allDone
+        ? '<div class="card" style="margin-top:12px"><div class="crumb">خلصت كل الدروس</div>' +
+          '<div style="font-weight:700;margin-top:6px">' + done + ' من ' + allTotal + ' درس مكتمل — فاضل بس اختبار المسار</div>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
+          '<a class="btn btn-primary btn-sm" href="#/exams">جرّب اختبار المسار</a>' +
+          '<a class="btn btn-ghost btn-sm" href="' + reviewHref() + '">راجع درس</a></div></div>'
+        : next
         ? '<div class="card" style="margin-top:12px"><div class="crumb">كمّل آخر درس</div>' +
           '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
           '<div style="flex:1;min-width:160px"><div style="font-weight:800;font-size:15px">' + esc(next.lesson.title || '') + '</div>' +
