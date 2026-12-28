@@ -96,7 +96,7 @@
   },
   "backend-review": {
     "file": "audio/backend-review.ogg",
-    "duration_seconds": 124.9,
+    "duration_seconds": 341.7,
     "src": "audio/backend-review.ogg"
   },
   "basics-review": {
@@ -106,37 +106,37 @@
   },
   "be-01": {
     "file": "audio/be-01.ogg",
-    "duration_seconds": 143.9,
+    "duration_seconds": 347.9,
     "src": "audio/be-01.ogg"
   },
   "be-02": {
     "file": "audio/be-02.ogg",
-    "duration_seconds": 144.7,
+    "duration_seconds": 320.7,
     "src": "audio/be-02.ogg"
   },
   "be-03": {
     "file": "audio/be-03.ogg",
-    "duration_seconds": 151.0,
+    "duration_seconds": 313.4,
     "src": "audio/be-03.ogg"
   },
   "be-04": {
     "file": "audio/be-04.ogg",
-    "duration_seconds": 156.3,
+    "duration_seconds": 309.4,
     "src": "audio/be-04.ogg"
   },
   "be-05": {
     "file": "audio/be-05.ogg",
-    "duration_seconds": 139.5,
+    "duration_seconds": 320.0,
     "src": "audio/be-05.ogg"
   },
   "be-06": {
     "file": "audio/be-06.ogg",
-    "duration_seconds": 139.9,
+    "duration_seconds": 335.0,
     "src": "audio/be-06.ogg"
   },
   "be-07": {
     "file": "audio/be-07.ogg",
-    "duration_seconds": 129.0,
+    "duration_seconds": 346.5,
     "src": "audio/be-07.ogg"
   },
   "car-01": {
