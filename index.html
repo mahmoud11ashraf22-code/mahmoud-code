@@ -115,7 +115,7 @@
 <style>html.mc-guest #loginBtn,html.mc-guest #signupBtn{display:inline-flex}html.mc-auth #loginBtn,html.mc-auth #signupBtn{display:none}html.mc-guest #chipUser,html.mc-guest #bellSlot,html.mc-guest #chipXp,html.mc-guest #chipStreak{display:none!important}html.mc-auth #chipUser{display:inline-flex}</style>
 </head>
 <body>
-<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");try{document.documentElement.className=t?"mc-auth":"mc-guest";}catch(e0){}var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}var pub=/^#\/($|home\b|roadmap\b|courses\b|track\/|pricing\b|account(\/|$)|verify\/|reset\b)/;if(!t&&!pub.test(h||"#/")){location.replace("#/account");return;}var stf=false;try{var u=JSON.parse(localStorage.getItem("mcode.user")||"{}")||{};stf=(u.role==="admin"||u.role==="teacher");}catch(e2){}if(t&&(h==="#/"||h==="")&&stf){location.replace("#/admin-hub");}}catch(e){}})();</script>
+<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");try{document.documentElement.className=t?"mc-auth":"mc-guest";}catch(e0){}var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}if(h.indexOf("#/verify/")===0){return;}if(!t){if(h.indexOf("#/account")!==0){location.replace("#/account");return;}return;}}catch(e){}})();</script>
 <div class="bg-layer" aria-hidden="true">
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
