@@ -305,7 +305,7 @@
   "src": "audio/css-review.ogg"
  },
  "data-review": {
-  "duration_seconds": 163,
+  "duration_seconds": 304.3,
   "file": "audio/data-review.ogg",
   "src": "audio/data-review.ogg"
  },
@@ -360,37 +360,37 @@
   "src": "audio/dbg-05.ogg"
  },
  "ds-01": {
-  "duration_seconds": 176,
+  "duration_seconds": 311.6,
   "file": "audio/ds-01.ogg",
   "src": "audio/ds-01.ogg"
  },
  "ds-02": {
-  "duration_seconds": 164,
+  "duration_seconds": 337.5,
   "file": "audio/ds-02.ogg",
   "src": "audio/ds-02.ogg"
  },
  "ds-03": {
-  "duration_seconds": 152,
+  "duration_seconds": 312.6,
   "file": "audio/ds-03.ogg",
   "src": "audio/ds-03.ogg"
  },
  "ds-04": {
-  "duration_seconds": 142,
+  "duration_seconds": 316.4,
   "file": "audio/ds-04.ogg",
   "src": "audio/ds-04.ogg"
  },
  "ds-05": {
-  "duration_seconds": 142,
+  "duration_seconds": 328.4,
   "file": "audio/ds-05.ogg",
   "src": "audio/ds-05.ogg"
  },
  "ds-06": {
-  "duration_seconds": 182,
+  "duration_seconds": 321.3,
   "file": "audio/ds-06.ogg",
   "src": "audio/ds-06.ogg"
  },
  "ds-cap": {
-  "duration_seconds": 172,
+  "duration_seconds": 303.3,
   "file": "audio/ds-cap.ogg",
   "src": "audio/ds-cap.ogg"
  },
