@@ -4430,7 +4430,8 @@ async function renderPortfolio(username) {
     return r.json();
   }
   async function load() {
-    if (st.counts || st.busy || !token()) return;
+    if (!staff()) return;
+     if (st.counts || st.busy || !token()) return;
     st.busy = true;
     try { st.counts = await get('/admin/overview'); } catch (e) { st.err = e.message || 'مش قادر أجيب الإحصائيات.'; }
     try { st.pending = (await get('/admin/orders?status=pending&limit=5')).orders || []; } catch (e) { st.pending = []; }
