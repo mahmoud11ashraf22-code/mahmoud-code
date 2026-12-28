@@ -666,27 +666,27 @@
   },
   "prj-01": {
     "file": "audio/prj-01.ogg",
-    "duration_seconds": 161.4,
+    "duration_seconds": 311.9,
     "src": "audio/prj-01.ogg"
   },
   "prj-02": {
     "file": "audio/prj-02.ogg",
-    "duration_seconds": 136.2,
+    "duration_seconds": 305.4,
     "src": "audio/prj-02.ogg"
   },
   "prj-03": {
     "file": "audio/prj-03.ogg",
-    "duration_seconds": 136.3,
+    "duration_seconds": 318.7,
     "src": "audio/prj-03.ogg"
   },
   "prj-04": {
     "file": "audio/prj-04.ogg",
-    "duration_seconds": 149.7,
+    "duration_seconds": 310.0,
     "src": "audio/prj-04.ogg"
   },
   "projects-review": {
     "file": "audio/projects-review.ogg",
-    "duration_seconds": 138.2,
+    "duration_seconds": 319.9,
     "src": "audio/projects-review.ogg"
   },
   "py-01": {
