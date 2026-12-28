@@ -3859,8 +3859,8 @@ async function renderPortfolio(username) {
     a.innerHTML = '<section class="sec" style="padding-top:36px" id="mcLockScreen">' +
       '<div class="card" style="max-width:640px;margin:0 auto;text-align:center;border:1px solid rgba(124,92,255,.45)">' +
       '<div style="font-size:38px">🔒</div>' +
-      '<h2 style="margin:8px 0">الدرس ده جوه ' + esc(info.trackTitle || 'مسار مدفوع') + '</h2>' +
-      '<p style="color:var(--muted)">' + (payOff() ? 'المنصة مجانية — جرّب تحديث الصلاحية أو ارجع للمسارات.' : 'أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.') + '</p>' +
+      '<h2 style="margin:8px 0">' + (payOff() ? 'سجّل دخول عشان تفتح الدرس' : 'الدرس ده جوه ' + esc(info.trackTitle || 'مسار مدفوع')) + '</h2>' +
+      '<p style="color:var(--muted)">' + (payOff() ? 'كل الدروس مجانية — سجّل دخول أو اعمل حساب جديد.' : 'أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.') + '</p>' +
       '<div id="mcLockMsg" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>' +
       '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
       '<button class="btn btn-primary" id="mcLockRefresh">حدّث الصلاحية</button>' +

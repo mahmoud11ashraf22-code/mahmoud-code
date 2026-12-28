@@ -52,15 +52,6 @@
       html += '<div class="mc-video-empty">🎬 الفيديو قريبًا</div>';
     }
 
-    if (found) {
-      var ls = found.track.lessons || [];
-      var prev = ls[found.index - 1], next = ls[found.index + 1];
-      html += '<nav class="mc-lesson-nav" aria-label="التنقل بين الدروس">' +
-        (prev ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(prev.id) + '">‹ الدرس السابق: ' + esc(prev.title) + '</a>' : '<span></span>') +
-        (next ? '<a class="btn btn-primary btn-sm" href="#/lesson/' + esc(next.id) + '">الدرس التالي: ' + esc(next.title) + ' ›</a>' : '<span></span>') +
-        '</nav>';
-    }
-
     box.innerHTML = html;
 
     /* the lesson page hides every direct child of #app except the scenes container,
@@ -70,6 +61,25 @@
     if (anchor && anchor.parentNode === host) anchor.insertAdjacentElement('afterend', box);
     else host.insertBefore(box, host.firstChild);
 
+  }
+
+  function attachNav() {
+    var id = lessonId();
+    var app = document.getElementById('app');
+    if (!id || !app) return;
+    var host = document.getElementById('mcScenes') || app;
+    if (host.querySelector('.mc-lesson-nav')) return;
+    var found = findLesson(id);
+    if (!found) return;
+    var ls = found.track.lessons || [];
+    var prev = ls[found.index - 1], next = ls[found.index + 1];
+    if (!prev && !next) return;
+    var nav = document.createElement('nav');
+    nav.className = 'mc-lesson-nav'; nav.setAttribute('aria-label', 'التنقل بين الدروس');
+    nav.innerHTML =
+      (prev ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(prev.id) + '">‹ الدرس السابق: ' + esc(prev.title) + '</a>' : '<span></span>') +
+      (next ? '<a class="btn btn-primary btn-sm" href="#/lesson/' + esc(next.id) + '">الدرس التالي: ' + esc(next.title) + ' ›</a>' : '<span></span>');
+    host.appendChild(nav);
   }
 
   function attachCopy() {
@@ -96,7 +106,7 @@
 
   /* re-run when the SPA renders a lesson */
   var deb = null;
-  function schedule() { clearTimeout(deb); deb = setTimeout(function () { enhance(); attachCopy(); }, 60); }
+  function schedule() { clearTimeout(deb); deb = setTimeout(function () { enhance(); attachNav(); attachCopy(); }, 60); }
   window.addEventListener('hashchange', schedule);
   document.addEventListener('DOMContentLoaded', function () {
     var app = document.getElementById('app');
