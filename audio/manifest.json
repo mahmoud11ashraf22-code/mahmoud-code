@@ -416,32 +416,32 @@
  },
  "fun-01": {
   "file": "audio/fun-01.ogg",
-  "duration_seconds": 172.2,
+  "duration_seconds": 348.2,
   "src": "audio/fun-01.ogg"
  },
  "fun-02": {
   "file": "audio/fun-02.ogg",
-  "duration_seconds": 143.6,
+  "duration_seconds": 375.2,
   "src": "audio/fun-02.ogg"
  },
  "fun-03": {
   "file": "audio/fun-03.ogg",
-  "duration_seconds": 149.9,
+  "duration_seconds": 346.1,
   "src": "audio/fun-03.ogg"
  },
  "fun-04": {
   "file": "audio/fun-04.ogg",
-  "duration_seconds": 158.7,
+  "duration_seconds": 332.3,
   "src": "audio/fun-04.ogg"
  },
  "fun-05": {
   "file": "audio/fun-05.ogg",
-  "duration_seconds": 144.3,
+  "duration_seconds": 354.8,
   "src": "audio/fun-05.ogg"
  },
  "fun-06": {
   "file": "audio/fun-06.ogg",
-  "duration_seconds": 145.1,
+  "duration_seconds": 366.6,
   "src": "audio/fun-06.ogg"
  },
  "gamedev-review": {
