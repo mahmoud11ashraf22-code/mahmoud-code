@@ -444,10 +444,20 @@
         if (msg) { msg.textContent = 'التسجيل ماحصلش — اتأكد من النت وجرّب تاني.'; msg.style.color = '#f87171'; }
       }
     };
+    /* ضغطتين بسرعة على «التالي» كانوا بيعدّوا مشهدين — قفل صغير ٣٥٠ms */
+    var navLock = false;
+    function navGuard(fn) {
+      return function () {
+        if (navLock) return;
+        navLock = true;
+        setTimeout(function () { navLock = false; }, 350);
+        fn();
+      };
+    }
     var nx = a.querySelector('#scNext');
-    if (nx) nx.onclick = function () { stop(); st.i++; st.shown = 0; draw(); };
+    if (nx) nx.onclick = navGuard(function () { stop(); st.i++; st.shown = 0; draw(); });
     var pv = a.querySelector('#scPrev');
-    if (pv) pv.onclick = function () { stop(); st.i = Math.max(0, st.i - 1); st.shown = 0; draw(); };
+    if (pv) pv.onclick = navGuard(function () { stop(); st.i = Math.max(0, st.i - 1); st.shown = 0; draw(); });
     var intro = a.querySelector('#scIntro');
     if (intro) {
       var au = document.getElementById('scIntroEl');

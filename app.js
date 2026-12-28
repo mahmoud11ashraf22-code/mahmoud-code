@@ -422,12 +422,20 @@ function roadmapCat() {
   });
 }
 
+/* مجموع دروس المنصة من السيرفر (بيشمل المسارات اللي المحلي معلّمها مخفي) */
+function allLessonsTotal() {
+  const ids = roadmapCat().map((c) => c.id);
+  let n = 0;
+  ids.forEach((id) => { n += lessonTotal(trackOf(id) || {}); });
+  return n || CORE().length;
+}
+
 function renderRoadmap() {
   const cat = roadmapCat();
   const html = `
   <div class="sec-head" style="margin-top:8px">
     <div><h2>المسارات — <span id="mcTrackCount">${cat.length}</span> مسار</h2><p>من الصفر للاحتراف. كل مسار فيه دروس بتفتح بالترتيب، وكل مسار مبني على اللي قبله.</p></div>
-    <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${CURRICULUM.filter((t) => !t.hidden).reduce((a, t) => a + lessonTotal(t), 0)} درس مكتمل</span>
+    <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${allLessonsTotal()} درس مكتمل</span>
   </div>
   <div class="path">
     ${cat.map((c, ci) => {
@@ -1239,7 +1247,7 @@ function paintExamResult() {
 
 /* ---------- certificate ---------- */
 function renderCertificate() {
-  const allArr = CORE(), done = allArr.filter((l) => S.done[l.id]).length, all = allArr.length, passed = S.exam && S.exam.passed;
+  const allArr = CORE(), done = allArr.filter((l) => S.done[l.id]).length, all = allLessonsTotal(), passed = S.exam && S.exam.passed;
   if (!passed) {
     $('#app').innerHTML = `
     <div class="sec-head" style="margin-top:8px"><div><h2>شهادتك</h2><p>بتتفتح لما تنجح في الاختبار النهائي.</p></div></div>
