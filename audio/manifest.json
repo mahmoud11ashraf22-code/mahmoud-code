@@ -1,4 +1,36 @@
 {
+ "ai-01": {
+  "file": "audio/ai-01.ogg",
+  "duration_seconds": 169.1
+ },
+ "ai-02": {
+  "file": "audio/ai-02.ogg",
+  "duration_seconds": 161.6
+ },
+ "ai-03": {
+  "file": "audio/ai-03.ogg",
+  "duration_seconds": 170.1
+ },
+ "ai-04": {
+  "file": "audio/ai-04.ogg",
+  "duration_seconds": 163.0
+ },
+ "ai-05": {
+  "file": "audio/ai-05.ogg",
+  "duration_seconds": 167.9
+ },
+ "ai-06": {
+  "file": "audio/ai-06.ogg",
+  "duration_seconds": 164.2
+ },
+ "ai-cap": {
+  "file": "audio/ai-cap.ogg",
+  "duration_seconds": 131.4
+ },
+ "ai-review": {
+  "file": "audio/ai-review.ogg",
+  "duration_seconds": 152.5
+ },
  "alg-01": {
   "file": "audio/alg-01.ogg",
   "duration_seconds": 131.6
@@ -107,6 +139,38 @@
   "file": "audio/career-review.ogg",
   "duration_seconds": 131.1
  },
+ "ch-01": {
+  "file": "audio/ch-01.ogg",
+  "duration_seconds": 43.7
+ },
+ "ch-02": {
+  "file": "audio/ch-02.ogg",
+  "duration_seconds": 42.0
+ },
+ "ch-03": {
+  "file": "audio/ch-03.ogg",
+  "duration_seconds": 41.3
+ },
+ "ch-04": {
+  "file": "audio/ch-04.ogg",
+  "duration_seconds": 38.2
+ },
+ "ch-05": {
+  "file": "audio/ch-05.ogg",
+  "duration_seconds": 30.6
+ },
+ "ch-06": {
+  "file": "audio/ch-06.ogg",
+  "duration_seconds": 44.1
+ },
+ "ch-07": {
+  "file": "audio/ch-07.ogg",
+  "duration_seconds": 30.9
+ },
+ "ch-08": {
+  "file": "audio/ch-08.ogg",
+  "duration_seconds": 36.4
+ },
  "cpp-01": {
   "file": "audio/cpp-01.ogg",
   "duration_seconds": 148.3
@@ -179,6 +243,50 @@
   "file": "audio/css-review.ogg",
   "duration_seconds": 79.6
  },
+ "data-review": {
+  "file": "audio/data-review.ogg",
+  "duration_seconds": 140.1
+ },
+ "databases-review": {
+  "file": "audio/databases-review.ogg",
+  "duration_seconds": 158
+ },
+ "db-01": {
+  "file": "audio/db-01.ogg",
+  "duration_seconds": 152
+ },
+ "db-02": {
+  "file": "audio/db-02.ogg",
+  "duration_seconds": 163
+ },
+ "db-03": {
+  "file": "audio/db-03.ogg",
+  "duration_seconds": 153
+ },
+ "db-04": {
+  "file": "audio/db-04.ogg",
+  "duration_seconds": 159
+ },
+ "dbg-01": {
+  "file": "audio/dbg-01.ogg",
+  "duration_seconds": 170.2
+ },
+ "dbg-02": {
+  "file": "audio/dbg-02.ogg",
+  "duration_seconds": 111.5
+ },
+ "dbg-03": {
+  "file": "audio/dbg-03.ogg",
+  "duration_seconds": 131.8
+ },
+ "dbg-04": {
+  "file": "audio/dbg-04.ogg",
+  "duration_seconds": 176.0
+ },
+ "dbg-05": {
+  "file": "audio/dbg-05.ogg",
+  "duration_seconds": 142.2
+ },
  "fs-01": {
   "file": "audio/fs-01.ogg",
   "duration_seconds": 129.6
@@ -218,6 +326,10 @@
  "fun-06": {
   "file": "audio/fun-06.ogg",
   "duration_seconds": 145.1
+ },
+ "gamedev-review": {
+  "file": "audio/gamedev-review.ogg",
+  "duration_seconds": 113.2
  },
  "git-01": {
   "file": "audio/git-01.ogg",
@@ -331,6 +443,94 @@
   "file": "audio/js-review.ogg",
   "duration_seconds": 140.3
  },
+ "mobile-review": {
+  "file": "audio/mobile-review.ogg",
+  "duration_seconds": 127.7
+ },
+ "prj-01": {
+  "file": "audio/prj-01.ogg",
+  "duration_seconds": 161.4
+ },
+ "prj-02": {
+  "file": "audio/prj-02.ogg",
+  "duration_seconds": 136.2
+ },
+ "prj-03": {
+  "file": "audio/prj-03.ogg",
+  "duration_seconds": 136.3
+ },
+ "prj-04": {
+  "file": "audio/prj-04.ogg",
+  "duration_seconds": 149.7
+ },
+ "projects-review": {
+  "file": "audio/projects-review.ogg",
+  "duration_seconds": 138.2
+ },
+ "py-01": {
+  "file": "audio/py-01.ogg",
+  "duration_seconds": 183
+ },
+ "py-02": {
+  "file": "audio/py-02.ogg",
+  "duration_seconds": 182
+ },
+ "py-03": {
+  "file": "audio/py-03.ogg",
+  "duration_seconds": 163
+ },
+ "py-04": {
+  "file": "audio/py-04.ogg",
+  "duration_seconds": 173
+ },
+ "py-05": {
+  "file": "audio/py-05.ogg",
+  "duration_seconds": 165
+ },
+ "py-06": {
+  "file": "audio/py-06.ogg",
+  "duration_seconds": 154
+ },
+ "py-07": {
+  "file": "audio/py-07.ogg",
+  "duration_seconds": 163
+ },
+ "py-08": {
+  "file": "audio/py-08.ogg",
+  "duration_seconds": 151
+ },
+ "python-review": {
+  "file": "audio/python-review.ogg",
+  "duration_seconds": 142
+ },
+ "react-01": {
+  "file": "audio/react-01.ogg",
+  "duration_seconds": 137.8
+ },
+ "react-02": {
+  "file": "audio/react-02.ogg",
+  "duration_seconds": 152.4
+ },
+ "react-03": {
+  "file": "audio/react-03.ogg",
+  "duration_seconds": 147.5
+ },
+ "react-04": {
+  "file": "audio/react-04.ogg",
+  "duration_seconds": 142.7
+ },
+ "react-05": {
+  "file": "audio/react-05.ogg",
+  "duration_seconds": 150.8
+ },
+ "react-06": {
+  "file": "audio/react-06.ogg",
+  "duration_seconds": 137.8
+ },
+ "react-review": {
+  "file": "audio/react-review.ogg",
+  "duration_seconds": 136.7
+ },
  "sec-01": {
   "file": "audio/sec-01.ogg",
   "duration_seconds": 140.7
@@ -354,6 +554,34 @@
  "security-review": {
   "file": "audio/security-review.ogg",
   "duration_seconds": 125.3
+ },
+ "uiux-review": {
+  "file": "audio/uiux-review.ogg",
+  "duration_seconds": 183.6
+ },
+ "ux-01": {
+  "file": "audio/ux-01.ogg",
+  "duration_seconds": 115.6
+ },
+ "ux-02": {
+  "file": "audio/ux-02.ogg",
+  "duration_seconds": 146.5
+ },
+ "ux-03": {
+  "file": "audio/ux-03.ogg",
+  "duration_seconds": 174.0
+ },
+ "ux-04": {
+  "file": "audio/ux-04.ogg",
+  "duration_seconds": 123.9
+ },
+ "ux-05": {
+  "file": "audio/ux-05.ogg",
+  "duration_seconds": 139.5
+ },
+ "ux-06": {
+  "file": "audio/ux-06.ogg",
+  "duration_seconds": 110.1
  },
  "webdesign-01": {
   "file": "audio/webdesign-01.ogg",
@@ -402,33 +630,5 @@
  "webdesign-12": {
   "file": "audio/webdesign-12.ogg",
   "duration_seconds": 111.9
- },
- "react-01": {
-  "file": "audio/react-01.ogg",
-  "duration_seconds": 179
- },
- "react-03": {
-  "file": "audio/react-03.ogg",
-  "duration_seconds": 170
- },
- "react-02": {
-  "file": "audio/react-02.ogg",
-  "duration_seconds": 167
- },
- "react-04": {
-  "file": "audio/react-04.ogg",
-  "duration_seconds": 158
- },
- "react-05": {
-  "file": "audio/react-05.ogg",
-  "duration_seconds": 166
- },
- "react-06": {
-  "file": "audio/react-06.ogg",
-  "duration_seconds": 156
- },
- "react-review": {
-  "file": "audio/react-review.ogg",
-  "duration_seconds": 152
  }
 }
