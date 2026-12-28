@@ -402,5 +402,33 @@
  "webdesign-12": {
   "file": "audio/webdesign-12.ogg",
   "duration_seconds": 111.9
+ },
+ "react-01": {
+  "file": "audio/react-01.ogg",
+  "duration_seconds": 179
+ },
+ "react-03": {
+  "file": "audio/react-03.ogg",
+  "duration_seconds": 170
+ },
+ "react-02": {
+  "file": "audio/react-02.ogg",
+  "duration_seconds": 167
+ },
+ "react-04": {
+  "file": "audio/react-04.ogg",
+  "duration_seconds": 158
+ },
+ "react-05": {
+  "file": "audio/react-05.ogg",
+  "duration_seconds": 166
+ },
+ "react-06": {
+  "file": "audio/react-06.ogg",
+  "duration_seconds": 156
+ },
+ "react-review": {
+  "file": "audio/react-review.ogg",
+  "duration_seconds": 152
  }
 }
