@@ -689,22 +689,86 @@
     "duration_seconds": 138.2,
     "src": "audio/projects-review.ogg"
   },
-  "py-01": 357.2,
-  "py-02": 311.7,
-  "py-03": 310.0,
-  "py-04": 311.9,
-  "py-05": 313.1,
-  "py-06": 309.7,
-  "py-07": 302.0,
-  "py-08": 315.1,
-  "python-review": 310.6,
-  "react-01": 321.2,
-  "react-02": 316.3,
-  "react-03": 301.2,
-  "react-04": 318.2,
-  "react-05": 310.4,
-  "react-06": 312.5,
-  "react-review": 309.7,
+  "py-01": {
+    "file": "audio/py-01.ogg",
+    "duration_seconds": 357.2,
+    "src": "audio/py-01.ogg"
+  },
+  "py-02": {
+    "file": "audio/py-02.ogg",
+    "duration_seconds": 311.7,
+    "src": "audio/py-02.ogg"
+  },
+  "py-03": {
+    "file": "audio/py-03.ogg",
+    "duration_seconds": 310.0,
+    "src": "audio/py-03.ogg"
+  },
+  "py-04": {
+    "file": "audio/py-04.ogg",
+    "duration_seconds": 311.9,
+    "src": "audio/py-04.ogg"
+  },
+  "py-05": {
+    "file": "audio/py-05.ogg",
+    "duration_seconds": 313.1,
+    "src": "audio/py-05.ogg"
+  },
+  "py-06": {
+    "file": "audio/py-06.ogg",
+    "duration_seconds": 309.7,
+    "src": "audio/py-06.ogg"
+  },
+  "py-07": {
+    "file": "audio/py-07.ogg",
+    "duration_seconds": 302.0,
+    "src": "audio/py-07.ogg"
+  },
+  "py-08": {
+    "file": "audio/py-08.ogg",
+    "duration_seconds": 315.1,
+    "src": "audio/py-08.ogg"
+  },
+  "python-review": {
+    "file": "audio/python-review.ogg",
+    "duration_seconds": 310.6,
+    "src": "audio/python-review.ogg"
+  },
+  "react-01": {
+    "file": "audio/react-01.ogg",
+    "duration_seconds": 321.2,
+    "src": "audio/react-01.ogg"
+  },
+  "react-02": {
+    "file": "audio/react-02.ogg",
+    "duration_seconds": 316.3,
+    "src": "audio/react-02.ogg"
+  },
+  "react-03": {
+    "file": "audio/react-03.ogg",
+    "duration_seconds": 301.2,
+    "src": "audio/react-03.ogg"
+  },
+  "react-04": {
+    "file": "audio/react-04.ogg",
+    "duration_seconds": 318.2,
+    "src": "audio/react-04.ogg"
+  },
+  "react-05": {
+    "file": "audio/react-05.ogg",
+    "duration_seconds": 310.4,
+    "src": "audio/react-05.ogg"
+  },
+  "react-06": {
+    "file": "audio/react-06.ogg",
+    "duration_seconds": 312.5,
+    "src": "audio/react-06.ogg"
+  },
+  "react-review": {
+    "file": "audio/react-review.ogg",
+    "duration_seconds": 309.7,
+    "src": "audio/react-review.ogg"
+  },
   "sec-01": {
     "file": "audio/sec-01.ogg",
     "duration_seconds": 140.7,
