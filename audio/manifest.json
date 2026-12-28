@@ -245,7 +245,7 @@
  },
  "data-review": {
   "file": "audio/data-review.ogg",
-  "duration_seconds": 140.1
+  "duration_seconds": 163
  },
  "databases-review": {
   "file": "audio/databases-review.ogg",
@@ -286,6 +286,34 @@
  "dbg-05": {
   "file": "audio/dbg-05.ogg",
   "duration_seconds": 142.2
+ },
+ "ds-01": {
+  "file": "audio/ds-01.ogg",
+  "duration_seconds": 176
+ },
+ "ds-02": {
+  "file": "audio/ds-02.ogg",
+  "duration_seconds": 164
+ },
+ "ds-03": {
+  "file": "audio/ds-03.ogg",
+  "duration_seconds": 152
+ },
+ "ds-04": {
+  "file": "audio/ds-04.ogg",
+  "duration_seconds": 142
+ },
+ "ds-05": {
+  "file": "audio/ds-05.ogg",
+  "duration_seconds": 142
+ },
+ "ds-06": {
+  "file": "audio/ds-06.ogg",
+  "duration_seconds": 182
+ },
+ "ds-cap": {
+  "file": "audio/ds-cap.ogg",
+  "duration_seconds": 172
  },
  "fs-01": {
   "file": "audio/fs-01.ogg",
