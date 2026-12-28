@@ -499,9 +499,37 @@
   "file": "audio/js-review.ogg",
   "duration_seconds": 140.3
  },
+ "mb-01": {
+  "file": "audio/mb-01.ogg",
+  "duration_seconds": 150
+ },
+ "mb-02": {
+  "file": "audio/mb-02.ogg",
+  "duration_seconds": 148
+ },
+ "mb-03": {
+  "file": "audio/mb-03.ogg",
+  "duration_seconds": 141
+ },
+ "mb-04": {
+  "file": "audio/mb-04.ogg",
+  "duration_seconds": 141
+ },
+ "mb-05": {
+  "file": "audio/mb-05.ogg",
+  "duration_seconds": 135
+ },
+ "mb-06": {
+  "file": "audio/mb-06.ogg",
+  "duration_seconds": 134
+ },
+ "mb-cap": {
+  "file": "audio/mb-cap.ogg",
+  "duration_seconds": 141
+ },
  "mobile-review": {
   "file": "audio/mobile-review.ogg",
-  "duration_seconds": 127.7
+  "duration_seconds": 130
  },
  "prj-01": {
   "file": "audio/prj-01.ogg",
