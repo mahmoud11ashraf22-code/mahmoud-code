@@ -1,0 +1,62 @@
+{
+ "js-01": {
+  "file": "audio/js-01.ogg",
+  "duration_seconds": 126.1
+ },
+ "js-02": {
+  "file": "audio/js-02.ogg",
+  "duration_seconds": 134.0
+ },
+ "js-03": {
+  "file": "audio/js-03.ogg",
+  "duration_seconds": 115.0
+ },
+ "js-04": {
+  "file": "audio/js-04.ogg",
+  "duration_seconds": 121.4
+ },
+ "js-05": {
+  "file": "audio/js-05.ogg",
+  "duration_seconds": 112.4
+ },
+ "js-06": {
+  "file": "audio/js-06.ogg",
+  "duration_seconds": 135.5
+ },
+ "js-07": {
+  "file": "audio/js-07.ogg",
+  "duration_seconds": 137.7
+ },
+ "js-08": {
+  "file": "audio/js-08.ogg",
+  "duration_seconds": 129.8
+ },
+ "js-09": {
+  "file": "audio/js-09.ogg",
+  "duration_seconds": 132.1
+ },
+ "js-10": {
+  "file": "audio/js-10.ogg",
+  "duration_seconds": 133.6
+ },
+ "js-11": {
+  "file": "audio/js-11.ogg",
+  "duration_seconds": 132.6
+ },
+ "js-12": {
+  "file": "audio/js-12.ogg",
+  "duration_seconds": 123.7
+ },
+ "js-13": {
+  "file": "audio/js-13.ogg",
+  "duration_seconds": 92.1
+ },
+ "js-14": {
+  "file": "audio/js-14.ogg",
+  "duration_seconds": 137.4
+ },
+ "js-review": {
+  "file": "audio/js-review.ogg",
+  "duration_seconds": 140.3
+ }
+}
