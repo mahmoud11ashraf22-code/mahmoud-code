@@ -1,0 +1,1290 @@
+/* MAHMOUD CODE bundle — bundle-core.js — 16 ملفات (من اللايف، cat2.js معدّل) */
+
+/* ===== data.js?v=my5apdvb ===== */
+/* MAHMOUD CODE — data layer (API-first, localStorage fallback for guests).
+   Every network call in the app goes through here. No keys, only the public base URL. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.EXAM = window.EXAM || null;
+
+window.Data = (function () {
+  const KEY = 'mcode.v1', TOK = 'mcode.token', USERK = 'mcode.user';
+  const BASE = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev';
+  let token = localStorage.getItem(TOK) || '';
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem(USERK) || 'null'); } catch (e) { user = null; }
+
+  const base = { name: '', xp: 0, streak: { last: '', count: 0, best: 0 }, done: {}, code: {}, tries: {}, exam: null, firstDay: '', interview: {} };
+  function load() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return Object.assign({}, base, raw, { streak: Object.assign({}, base.streak, raw.streak || {}) });
+    } catch (e) { return JSON.parse(JSON.stringify(base)); }
+  }
+  let state = load();
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } };
+
+  async function call(path, opts = {}) {
+    if (!path || path === '/') throw new Error('missing api path');
+    const res = await fetch(BASE + '/v1' + path, {
+      method: opts.method || 'GET',
+      headers: Object.assign({ 'content-type': 'application/json' }, token ? { authorization: 'Bearer ' + token } : {}, opts.headers || {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok || (data && data.ok === false)) {
+      const err = new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
+      err.code = data && data.error && data.error.code;
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+  function setSession(t, u) {
+    token = t || ''; user = u || null;
+    if (t) localStorage.setItem(TOK, t); else localStorage.removeItem(TOK);
+    if (u) localStorage.setItem(USERK, JSON.stringify(u)); else localStorage.removeItem(USERK);
+    if (u && u.name) { state.name = u.name; persist(); }
+  }
+  function applyUser(u) {
+    if (!u) return;
+    user = u; localStorage.setItem(USERK, JSON.stringify(u));
+    if (u.name) state.name = u.name;
+    if (typeof u.xp === 'number') state.xp = u.xp;
+    if (u.streak) { state.streak.count = u.streak.count; state.streak.best = u.streak.best; }
+    persist();
+  }
+
+  /* كل كود خطأ بيرجع من السيرفر وليه رسالة عربية مفهومة للطالب */
+  const ERR = {
+    /* حساب ودخول */
+    invalid_email: 'البريد الإلكتروني مش صح — راجع الكتابة',
+    email_taken: 'البريد الإلكتروني ده مستخدم بالفعل — جرّب تدخل بدل ما تعمل حساب جديد',
+    email_not_found: 'مفيش حساب بالبريد الإلكتروني ده',
+    weak_password: 'كلمة السر ضعيفة — ٨ حروف على الأقل وفيها أرقام',
+    invalid_credentials: 'الرقم أو كلمة السر غلط',
+    wrong_password: 'كلمة السر غلط',
+    password_mismatch: 'كلمتا السر مش متطابقتين',
+    password_confirm: 'تأكيد كلمة السر مش مطابق',
+    invalid_code: 'الكود مش صح',
+    missing_code: 'اكتب الكود اللي وصلك',
+    code_expired: 'الكود انتهت صلاحيته — اطلب كود جديد',
+    code_used: 'الكود ده اتستخدم قبل كده — اطلب كود جديد',
+    invalid_token: 'الجلسة انتهت — ابدأ من الأول بكود جديد',
+    reset_token_expired: 'الجلسة انتهت — ابدأ من الأول بكود جديد',
+    unauthorized: 'جلستك انتهت — سجّل دخول تاني',
+    forbidden: 'مش مسموح بالعملية دي',
+    account_banned: 'الحساب ده موقوف — كلّم الدعم',
+    phone_taken: 'الرقم ده متسجل بالفعل — جرّب تدخل',
+    invalid_phone: 'رقم الموبايل مش صح — 11 رقم يبدأ بـ01',
+    invalid_username: 'اسم المستخدم مش مسموح — حروف إنجليزي وأرقام بس',
+    username_taken: 'اسم المستخدم ده محجوز — جرّب اسم تاني',
+    username_reserved: 'الاسم ده محجوز للمنصة — جرّب اسم تاني',
+    /* محتوى */
+    not_found: 'الحاجة دي مش موجودة',
+    unknown_lesson: 'الدرس ده مش موجود في المنهج الحالي',
+    unknown_product: 'العنصر ده مش متاح',
+    track_locked: 'المسار ده مقفول — اشترك الأول',
+    payment_required: 'المحتوى ده جوه مسار مدفوع — فعّل المسار الأول',
+    already_owned: 'المسار ده مفتوح على حسابك بالفعل',
+    track_incomplete: 'المسار لسه مش كامل — كلّم الدعم',
+    lesson_locked: 'الدرس ده بيحتاج تخلّص اللي قبله',
+    /* دفع */
+    invalid_reference: 'مرجع الطلب مش مظبوط',
+    duplicate_reference: 'الطلب ده متسجل قبل كده — راجع «طلباتي»',
+    invalid_tx_ref: 'مرجع الطلب مش مظبوط',
+    duplicate_tx_ref: 'الطلب ده متسجل قبل كده — راجع «طلباتي»',
+    invalid_from_wallet: 'رقم المحفظة اللي حوّلت منه مش صح — 11 رقم يبدأ بـ01',
+    invalid_sender_phone: 'رقم المحفظة اللي حوّلت منه مش صح — 11 رقم يبدأ بـ01',
+    missing_egp: 'المبلغ مطلوب',
+    invalid_amount_egp: 'المبلغ مش صح',
+    insufficient_balance: 'الرصيد مش كافي',
+    not_pending: 'الطلب ده اتراجع خلاص',
+    invalid_items: 'في عنصر مش متاح في الطلب',
+    unknown_item: 'في عنصر مش متاح في الطلب',
+    bundle_unavailable: 'الباقة مش متاحة دلوقتي',
+    /* امتحانات ومحتوى */
+    invalid_answers: 'الإجابات مش مكتملة',
+    invalid_answer: 'الإجابة مش صح',
+    not_eligible: 'مش مؤهل للخطوة دي لسه',
+    already_passed: 'انت نجحت في الاختبار ده قبل كده',
+    already_claimed: 'خدت المكافأة دي قبل كده',
+    /* منتدى ومجموعات */
+    not_a_member: 'انت مش عضو في المجموعة دي',
+    not_group_owner: 'الأدمن بس اللي يعمل كده',
+    not_thread_author: 'صاحب الموضوع بس اللي يعمل كده',
+    not_room_host: 'مضيف الغرفة بس اللي يعمل كده',
+    group_private: 'المجموعة دي خاصة',
+    /* عام */
+    rate_limited: 'جرّب بعد شوية — في حد أقصى للطلبات',
+    quota_exceeded: 'الكوتة خلصت النهاردة',
+    server_error: 'السيرفر فيه مشكلة دلوقتي — جرّب تاني بعد شوية',
+    nothing_to_update: 'مفيش حاجة اتغيرت'
+  };
+  function arErr(e) {
+    const code = (e && e.code) || '';
+    if (ERR[code]) return ERR[code];
+    const st = e && e.status;
+    if (st === 401) return 'جلستك انتهت — سجّل دخول تاني';
+    if (st === 403) return 'مش مسموح بالعملية دي';
+    if (st === 404) return 'الحاجة دي مش موجودة';
+    if (st === 429) return 'جرّب بعد شوية — في حد أقصى للطلبات';
+    if (st >= 500) return 'السيرفر فيه مشكلة دلوقتي — جرّب تاني بعد شوية';
+    return 'حصلت مشكلة — جرّب تاني';
+  }
+
+  return {
+    BASE,
+    get state() { return state; },
+    persist,
+    user() { return user; },
+    token() { return token; },
+    online() { return !!token; },
+    err(e) { return arErr(e); },
+
+    // ---- auth ----
+    async register(name, email, password) {
+      const r = await call('/auth/register', { method: 'POST', body: { name, email, password } });
+      setSession(r.token, r.user);
+      return r;
+    },
+    async login(email, password) {
+      const r = await call('/auth/login', { method: 'POST', body: { email, password } });
+      setSession(r.token, r.user);
+      return r;
+    },
+    async logout() { try { await call('/auth/logout', { method: 'POST' }); } catch (e) { } setSession('', null); Object.keys(state).forEach(function (k) { delete state[k]; }); Object.assign(state, JSON.parse(JSON.stringify(base))); persist(); try { localStorage.removeItem('mcode.expired'); } catch (e) { } },
+    async me() {
+      try { const r = await call('/me'); applyUser(r.user); return r; }
+      catch (e) {
+        if (e.status === 401) { setSession('', null); state.name = ''; persist(); try { localStorage.setItem('mcode.expired', '1'); } catch (x) { } }
+        throw e;
+      }
+    },
+    async resetStart(email, code) { return call('/auth/reset/start', { method: 'POST', body: { email, code } }); },
+    async resetFinish(reset_token, password) { return call('/auth/reset/finish', { method: 'POST', body: { reset_token, password } }); },
+    async newRecovery() { return call('/me/recovery', { method: 'POST' }); },
+    async referrals() { return call('/me/referrals'); },
+    async authSessions() { return (await call('/me/auth-sessions')).sessions || []; },
+    async killSession(id) { return call('/me/auth-sessions/' + id, { method: 'DELETE' }); },
+
+    // ---- progress ----
+    async progress() { return call('/me/progress'); },
+    async complete(lessonId, checksPassed, checksTotal) {
+      const r = await call('/me/progress', { method: 'POST', body: { lesson_id: lessonId, status: 'completed', checks_passed: checksPassed, checks_total: checksTotal } });
+      if (r.user) applyUser(r.user);
+      return r;
+    },
+    async startLesson(lessonId) { return call('/me/progress', { method: 'POST', body: { lesson_id: lessonId, status: 'started' } }).catch(() => null); },
+    async position(lessonId) { return call('/me/position', { method: 'POST', body: { lesson_id: lessonId } }).catch(() => null); },
+    async submitExam(score, passed) { const r = await call('/me/exam', { method: 'POST', body: { score, passed } }); if (r.user) applyUser(r.user); return r; },
+
+    // ---- certificates ----
+    async certificates() { return (await call('/me/certificates')).certificates || []; },
+    async issueCertificate(track_id) { return call('/me/certificates', { method: 'POST', body: { track_id } }); },
+    async verify(code) { return call('/verify/' + encodeURIComponent(code)); },
+
+    // ---- social ----
+    async leaderboard(scope) { return call('/leaderboard' + (scope ? '?scope=' + scope : '')); },
+    async stats() { return call('/stats'); },
+    async forum(category, q, page) {
+      const p = new URLSearchParams(); if (category) p.set('category', category); if (q) p.set('q', q); if (page) p.set('page', page);
+      return call('/forum/threads?' + p.toString());
+    },
+    async thread(id) { return call('/forum/threads/' + id); },
+    async newThread(title, body, category) { return call('/forum/threads', { method: 'POST', body: { title, body, category } }); },
+    async reply(id, body) { return call('/forum/threads/' + id + '/replies', { method: 'POST', body: { body } }); },
+    async gallery(sort) { return call('/gallery?sort=' + (sort || 'new')); },
+    async galleryItem(id) { return call('/gallery/' + id); },
+    async likeGallery(id) { return call('/gallery/' + id + '/like', { method: 'POST', body: {} }); },
+    async publishGallery(title, description, language, code) { return call('/gallery', { method: 'POST', body: { title, description, language, code } }); },
+    async challenges() { return call('/challenges'); },
+
+    // ---- mistakes / study / portfolio / referral / battles ----
+    async addMistake(lesson_id, error, code) { return call('/me/errors', { method: 'POST', body: { lesson_id, error, code } }).catch(() => null); },
+    async mistakes() { return (await call('/me/errors')).mistakes || []; },
+    async resolveMistake(id) { return call('/me/errors/' + id + '/resolve', { method: 'POST', body: {} }); },
+    async session(minutes, kind) { return call('/me/sessions', { method: 'POST', body: { minutes, kind: kind || 'focus' } }); },
+    async patchProfile(patch) { return call('/me/profile', { method: 'PATCH', body: patch }); },
+    async portfolio(username) { return call('/portfolio/' + encodeURIComponent(username)); },
+    async claimReferral(code) { return call('/me/referral/claim', { method: 'POST', body: { code } }); },
+    async battles() { return call('/battles'); },
+    async createBattle(challenge_id) { return call('/battles', { method: 'POST', body: { challenge_id } }); },
+    async joinBattle(id) { return call('/battles/' + id + '/join', { method: 'POST', body: {} }); },
+    async battleResult(id, passed, code) { try { return await call('/battles/' + id + '/result', { method: 'POST', body: { passed, code } }); } catch (e) { if (e.status === 409 && e.code === 'battle_waiting') return { ok: true, waiting: true, xp_awarded: 0 }; throw e; } },
+
+    // ---- admin ----
+    async adminOverview() { return call('/admin/overview'); },
+    async adminUsers(q) { return call('/admin/users?limit=50' + (q ? '&q=' + encodeURIComponent(q) : '')); },
+    async adminPatchUser(id, patch) { return call('/admin/users/' + id, { method: 'PATCH', body: patch }); },
+    async adminResetCode(id) { return call('/admin/users/' + id + '/reset-code', { method: 'POST', body: {} }); },
+    async adminRevokeCert(id, reason) { return call('/admin/certificates/' + id + '/revoke', { method: 'POST', body: { reason: reason || '' } }); },
+    async adminDeleteUser(id) { return call('/admin/users/' + id, { method: 'DELETE' }); },
+    async adminHideUser(id) { return call('/admin/users/' + id + '/hide', { method: 'POST', body: {} }); },
+    // ---- learning tools ----
+    async flashcards(due) { return call('/me/flashcards' + (due ? '?due=1&limit=500' : '?limit=500')); },
+    async flashReview(card_id, correct) { return call('/me/flashcards/review', { method: 'POST', body: { card_id: card_id, correct: !!correct } }); },
+    async flashBulk(reviews) { return call('/me/flashcards/bulk', { method: 'POST', body: { reviews: reviews.slice(0, 100) } }); },
+    async quizSave(lesson_id, score, total) { return call('/me/quiz', { method: 'POST', body: { lesson_id: lesson_id, score: score, total: total } }); },
+    async quizResults() { return call('/me/quiz'); },
+    async notes(lessonId) { return call('/me/notes' + (lessonId ? '?lesson_id=' + encodeURIComponent(lessonId) : '')); },
+    async noteSave(lessonId, text) { return call('/me/notes/' + encodeURIComponent(lessonId), { method: 'PUT', body: { text: text } }); },
+    async noteDelete(lessonId) { return call('/me/notes/' + encodeURIComponent(lessonId), { method: 'DELETE' }); },
+    async mentor(message, ctx) { return call('/mentor', { method: 'POST', body: { message: message, context: ctx || {} } }); },
+    async mentorUsage() { return call('/mentor/usage'); },
+    async adminErrors(hours) { return call('/admin/errors?hours=' + (hours || 24)); },
+    async adminBackup() { return call('/admin/backup/run', { method: 'POST', body: {} }); }
+  };
+})();
+
+
+/* ===== router.js?v=mc16r3 ===== */
+/* MAHMOUD CODE — unified route keeper for feature-chunk routes */
+(function () {
+  window.__mcRoutes = window.__mcRoutes || {};
+  window.mcRoute = function (page, fn) { window.__mcRoutes[page] = fn; };
+  window.mcRole = function () { try { var u = JSON.parse(localStorage.getItem('mcode.user') || 'null'); return (u && u.role) || ''; } catch (e) { return ''; } };
+  window.mcStaff = function () { var r = window.mcRole(); return r === 'admin' || r === 'teacher'; };
+  function curPage() { return (location.hash || '#/').slice(2).split('?')[0].split('/')[0]; }
+  function app() { return document.getElementById('app'); }
+  function looksHome() {
+    var a = app();
+    return !!a && (a.innerText || '').indexOf('ابدأ من الصفر') >= 0 && (a.innerText || '').indexOf('درس ومشروع') >= 0;
+  }
+  /* a fresh #app per navigation: any render still in flight keeps writing into the
+     detached node, so a slow page can never paint over the route you just opened */
+  function freshApp() {
+    var a = app();
+    if (!a || !a.parentNode) return a;
+    var n = document.createElement('main');
+    n.id = 'app';
+    n.className = a.className;
+    n.dataset.mcPage = '';
+    a.id = 'app-stale';
+    a.parentNode.replaceChild(n, a);
+    return n;
+  }
+  function keep() {
+    var p = curPage(), a = app();
+    if (!a) return;
+    if (window.__mcLazy && window.__mcLazy.needs(p)) { window.__mcLazy.load(p); return; }
+    var fn = window.__mcRoutes[p];
+    if (!fn) return;
+    if (a.dataset.mcPage === p && !looksHome()) return;
+    if (a.dataset.mcPage && a.dataset.mcPage !== p) a = freshApp();
+    a.dataset.mcPage = p;
+    try { fn(); } catch (e) { /* let the chunk's own handler surface errors */ }
+    a.dataset.mcPage = p;
+  }
+  window.addEventListener('hashchange', function () { freshApp(); setTimeout(keep, 60); });
+  setTimeout(keep, 300);
+  setInterval(keep, 700);
+})();
+
+
+/* ===== lazy.js?v=mc17a11 ===== */
+/* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
+(function () {
+  var V = '?v=mc17a7';
+  var MAP = {
+    codereview: ['reviewer.js'],
+    card: ['extras2.js'], 'vs-ai': ['extras2.js'],
+    daily: ['daily.js'],
+    smart: ['phase3.js'], 'track-quiz': ['phase3.js'],
+    center: ['control.js'],
+    skills: ['skills.js'],
+    pricing: ['pay.js', 'wallet.js'], pay: ['pay.js'], 'admin-pay': ['admin-pay.js'],
+    projects: ['reviewer.js', 'projects.js'],
+    achievements: ['phase4.js'],
+    profile: ['identity.js'], u: ['identity.js'],
+    followers: ['community.js'], following: ['community.js'], group: ['community.js'], groups: ['community.js'], room: ['community.js'],
+    career: ['career.js'], cv: ['career.js'], interview: ['career.js'],
+    'class': ['classroom.js'], classroom: ['classroom.js'],
+    wallet: ['wallet.js'], 'admin-wallet': ['wallet.js'],
+    insights: ['phase5.js'], 'admin-tools': ['phase5.js'], 'admin-content': ['admin-content.js'],
+    gigs: ['gigs.js'], gig: ['gigs.js'], 'my-applications': ['gigs.js'], 'my-reviews': ['gigs.js'], staff: ['gigs.js']
+  };
+  var state = {}; window.__mcWalletPrefetch = null; (function () { var t = ''; try { t = localStorage.getItem('mcode.token') || ''; } catch (e) { return; } if (!t) return; var url = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1/me/wallet'; var p = fetch(url, { headers: { authorization: 'Bearer ' + t } }).then(function (r) { return r.json().then(function (j) { if (!r.ok || (j && j.ok === false)) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return j; }); }); p.catch(function () { }); window.__mcWalletPrefetch = p; })();
+  function curPage() { return (location.hash || '#/').slice(2).split('?')[0].split('/')[0]; }
+  function inject(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src + V; s.async = false;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error(src)); };
+      document.body.appendChild(s);
+    });
+  }
+  function render(p) {
+    var a = document.getElementById('app'), fn = window.__mcRoutes && window.__mcRoutes[p];
+    if (!a || !fn) return false;
+    a.dataset.mcPage = '';
+    try { fn(); } catch (e) { console.warn('[lazy]', p, e); }
+    a.dataset.mcPage = p;
+    return true;
+  }
+  function fail(p) {
+    var a = document.getElementById('app');
+    if (!a || curPage() !== p) return;
+    a.innerHTML = '<div style="max-width:520px;margin:60px auto;padding:26px;text-align:center;border:1px solid #2a3350;border-radius:14px">' +
+      '<p style="margin:0 0 14px;font-size:15px">مش قادر أحمّل الصفحة دي. اتأكد من اتصال النت وجرب تاني.</p>' +
+      '<button id="lzRetry" style="padding:9px 18px;border-radius:9px;border:0;background:#3b82f6;color:#fff;font:inherit;cursor:pointer">حاول تاني</button></div>';
+    var b = document.getElementById('lzRetry');
+    if (b) b.onclick = function () { state[p] = ''; load(p); };
+  }
+  function load(p) {
+    if (!MAP[p] || state[p] === 'loading' || state[p] === 'done') return;
+    state[p] = 'loading';
+    var files = MAP[p].slice();
+    (function next() {
+      if (!files.length) {
+        state[p] = 'done';
+        if (curPage() === p) render(p);
+        return;
+      }
+      inject(files.shift()).then(next).catch(function () { state[p] = 'failed'; fail(p); });
+    })();
+  }
+
+  /* compact header on desktop + hide QA account name */
+  (function () {
+    var css = '@media(min-width:901px){header{flex-wrap:nowrap;max-width:100%;overflow:hidden}.mainnav{flex-wrap:nowrap;gap:2px;min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}.mainnav::-webkit-scrollbar{display:none}.mainnav a{padding:6px 9px;font-size:12.5px;white-space:nowrap}.topstats{gap:6px;flex:0 0 auto}.topstats .chip{padding:5px 9px;font-size:12.5px}.chip-user b{max-width:88px}}' +
+      'html,body{max-width:100%;overflow-x:hidden}' +
+      '@media(min-width:901px){.mainnav a[href="#/map"],.mainnav a[href="#/cards"],.mainnav a[href="#/glossary"],.mainnav a[href="#/algo"],.mainnav a[href="#/algorithms"],.mainnav a[data-nav="tools"],.mainnav a[data-tools]{display:none}}';
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+  })();
+
+  /* header: clear sign-in entry for guests */
+  function authToggle() {
+    var on = false;
+    try { on = !!localStorage.getItem('mcode.token'); } catch (e) {}
+    var lb = document.getElementById('loginBtn'), sb = document.getElementById('signupBtn'), cu = document.getElementById('chipUser');
+    if (lb) lb.style.display = on ? 'none' : '';
+    if (sb) sb.style.display = on ? 'none' : '';
+    if (cu) cu.style.display = on ? '' : 'none';
+    if (on && cu) {
+      var b = cu.querySelector('b');
+      var nm = (b && b.textContent) || '';
+      if (b && /اختبار|^qa[._]/i.test(nm)) b.textContent = 'حسابي';
+    }
+  }
+  window.__mcAuthToggle = authToggle;
+  setTimeout(authToggle, 300);
+  setTimeout(authToggle, 1200);
+  window.addEventListener('hashchange', function () { setTimeout(authToggle, 300); });
+  setInterval(authToggle, 2500);
+
+
+  /* CodeMirror loads only on the pages that need it, then mounts into the editor already on screen.
+     No route re-render: re-rendering #app once CM arrived is what caused the 0.6+ CLS on lesson pages. */
+  var CM_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/';
+  var CM_URLS = [CM_BASE + 'codemirror.min.css', CM_BASE + 'codemirror.min.js', CM_BASE + 'mode/xml/xml.min.js',
+    CM_BASE + 'mode/css/css.min.js', CM_BASE + 'mode/javascript/javascript.min.js', CM_BASE + 'mode/python/python.min.js',
+    CM_BASE + 'addon/edit/closebrackets.min.js', CM_BASE + 'addon/edit/matchbrackets.min.js'];
+  var cmP = null;
+  function addAsset(u) {
+    return new Promise(function (res) {
+      var el;
+      if (/\.css$/.test(u)) { el = document.createElement('link'); el.rel = 'stylesheet'; el.href = u; }
+      else { el = document.createElement('script'); el.src = u; el.async = false; }
+      el.onload = function () { res(); };
+      el.onerror = function () { res(); };
+      (el.tagName === 'LINK' ? document.head : document.body).appendChild(el);
+    });
+  }
+  function loadCM() {
+    if (window.CodeMirror) { try { window.__mcMountCM && window.__mcMountCM(); } catch (e) { } return Promise.resolve(); }
+    if (cmP) return cmP;
+    cmP = CM_URLS.reduce(function (chain, u) { return chain.then(function () { return addAsset(u); }); }, Promise.resolve())
+      .then(function () { try { window.__mcMountCM && window.__mcMountCM(); } catch (e) { } });
+    return cmP;
+  }
+  window.__mcLoadCM = loadCM;
+  function cmRoute() {
+    /* only the classic lesson editor uses CodeMirror: scenes pages and the playground do not */
+    if (document.getElementById('editor')) loadCM();
+  }
+  window.addEventListener('hashchange', cmRoute);
+  setTimeout(cmRoute, 300);
+
+  window.__mcLazy = {
+    needs: function (p) { return !!MAP[p] && state[p] !== 'done' && state[p] !== 'loading'; },
+    load: load,
+    render: render,
+    state: state
+  };
+})();
+
+
+/* ===== lesson-rich.js?v=mc23l6 ===== */
+/* MAHMOUD CODE — lesson page: read from the API, fall back to the bundled curriculum */
+(function () {
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+
+  /* ---------- reading comfort ---------- */
+  (function css() {
+    var st = document.createElement('style');
+    st.textContent = [
+      '.lesson-title{font-size:clamp(22px,3.2vw,32px);line-height:1.35;margin:6px 0 10px}',
+      '#lessonProse{max-width:720px;line-height:1.85;font-size:15.5px}',
+      '#lessonProse p{margin:0 0 14px}',
+      '#lessonProse h3{margin:26px 0 10px;font-size:17px;color:#c9b8ff;line-height:1.5}',
+      '#lessonProse h3:first-child{margin-top:0}',
+      '#lessonProse pre{background:#08080f;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;margin:14px 0;direction:ltr;text-align:left;font-size:13px;line-height:1.7}',
+      '#lessonProse code{background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px;font-size:.92em}',
+      '#lessonProse pre code{background:none;padding:0}',
+      '#lessonProse ul,#lessonProse ol{margin:0 0 14px;padding-inline-start:22px}',
+      '#lessonProse li{margin:0 0 6px}',
+      '#lessonProse details{background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.32);border-radius:12px;padding:10px 14px;margin:14px 0}',
+      '#lessonProse summary{cursor:pointer;font-weight:700;color:#c9b8ff;list-style:none}',
+      '#lessonProse summary::-webkit-details-marker{display:none}',
+      '#lessonProse summary::before{content:"▸ ";color:#a78bfa}',
+      '#lessonProse details[open] summary::before{content:"▾ "}',
+      '#lessonProse details[open] summary{margin-bottom:8px}',
+      '#lessonProse ul li,#lessonProse ol li{margin:0 0 6px}',
+      '#lessonProse .lead{background:rgba(124,92,255,.10);border:1px solid rgba(124,92,255,.35);border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:15px}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* العربي جوه الكود: الكود كله LTR، فأي مقطع عربي جواه لازم يبقى RTL run لوحده
+     وإلا الكلمات والرموز حواليه بتتقلب (cout << "أهلاً" كانت بتطلع مقلوبة) */
+  var AR_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[ \t]+[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
+  function codeHtml(txt) {
+    var s = String(txt == null ? '' : txt);
+    var out = '', last = 0, m;
+    AR_RUN.lastIndex = 0;
+    while ((m = AR_RUN.exec(s))) {
+      out += esc(s.slice(last, m.index));
+      out += '<bdi dir="rtl">' + esc(m[0]) + '</bdi>';
+      last = m.index + m[0].length;
+    }
+    out += esc(s.slice(last));
+    return out;
+  }
+
+
+  /* split a plain-text lesson body into readable blocks */
+  /* Latin words / code inside Arabic prose flip under RTL — isolate each run (LRI…PDI) */
+  function isolate(txt) {
+    var s = String(txt == null ? '' : txt).replace(/[#@]?[A-Za-z][A-Za-z0-9_.:#<>\/=+\-*(){}\[\];:'"]*/g, function (m) {
+      var tail = '';
+      var t = m.match(/[.,;:]+$/);
+      if (t) { tail = t[0]; m = m.slice(0, -tail.length); }   /* sentence punctuation stays outside the isolate */
+      return '\u2066' + m + '\u2069' + tail;
+    });
+    /* merge runs separated by spaces only: "return 0" / "using namespace std" stay one LTR block */
+    return s.replace(/\u2069([ \t]+)\u2066/g, '$1');
+  }
+
+  function toBlocks(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var out = [], buf = [], code = null;
+    function flushP() { if (buf.length) { out.push('<p>' + esc(isolate(buf.join(' '))) + '</p>'); buf = []; } }
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (/^\s*```/.test(ln)) {
+        flushP();
+        if (code === null) { code = []; } else { out.push('<pre><code>' + codeHtml(code.join('\n')) + '</code></pre>'); code = null; }
+        continue;
+      }
+      if (code !== null) { code.push(ln); continue; }
+      if (!ln.trim()) { flushP(); continue; }
+      if (/^\s*(▸|#{1,3}\s|—\s)/.test(ln)) { flushP(); out.push('<h3>' + esc(ln.replace(/^\s*(▸|#{1,3})\s*/, '')) + '</h3>'); continue; }
+      buf.push(ln.trim());
+    }
+    if (code !== null && code.length) out.push('<pre><code>' + codeHtml(code.join('\n')) + '</code></pre>');
+    flushP();
+    return out.join('');
+  }
+
+  function looksHtml(t) {
+    return /<\/?(h[1-6]|p|ul|ol|li|pre|code|details|summary|strong|em|b|i|blockquote|table|tr|td|th|br|hr|a)\b/i.test(String(t || ''));
+  }
+  function sanitize(html) {
+    return String(html || '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/javascript:/gi, '');
+  }
+
+  function enhanceProse() {
+    var prose = document.getElementById('lessonProse');
+    if (!prose || prose.dataset.mcEnhanced) return;
+    var raw = prose.innerText || '';
+    if (raw.length < 40) return;
+    if (prose.querySelector('h3, pre')) { prose.dataset.mcEnhanced = '1'; return; }
+    prose.dataset.mcEnhanced = '1';
+    prose.innerHTML = toBlocks(raw);
+  }
+
+  /* deleted lessons (404 unknown_lesson) are remembered for the session so no page keeps asking */
+  (function guardDeletedLessons() {
+    var BAD_KEY = 'mc.badLessons';
+    function badMap() { try { return JSON.parse(sessionStorage.getItem(BAD_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function markBad(id) { try { var m = badMap(); if (!m[id]) { m[id] = 1; sessionStorage.setItem(BAD_KEY, JSON.stringify(m)); } } catch (e) { } }
+    function idOf(url) {
+      var m = /\/v1\/lessons\/([^\/?]+)/.exec(url || '');
+      if (!m) return '';
+      try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    }
+    function gone() {
+      var body = JSON.stringify({ ok: false, error: { code: 'unknown_lesson', message: 'this lesson does not exist' } });
+      return new Response(body, { status: 404, headers: { 'content-type': 'application/json' } });
+    }
+    var orig = window.fetch;
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var id = idOf(url);
+      if (id && badMap()[id]) return Promise.resolve(gone());
+      return orig.apply(this, arguments).then(function (res) {
+        try { if (id && res && res.status === 404) markBad(id); } catch (e) { }
+        return res;
+      });
+    };
+  })();
+
+  function currentId() {
+    var h = location.hash || '';
+    if (h.indexOf('#/lesson/') !== 0) return '';
+    return decodeURIComponent(h.slice(9).split('?')[0]);
+  }
+
+  async function sync() {
+    var id = currentId();
+    if (!id) return;
+    var titleEl = document.querySelector('h1.lesson-title');
+    var prose = document.getElementById('lessonProse');
+    if (!titleEl || !prose) return;
+    try {
+      var r = await fetch(API + '/lessons/' + encodeURIComponent(id), { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
+      if (!r.ok) return;                       // 403 = locked lesson: keep the local copy
+      var j = await r.json();
+      var L = j.lesson || j;
+      if (!L || !L.title) return;
+      if (L.title && L.title !== titleEl.textContent.trim()) titleEl.textContent = L.title;
+      if (L.content && L.content.trim().length > 40) {
+        var fmt = j.content_format || L.content_format || '';
+        var html = looksHtml(L.content) ? sanitize(L.content) : toBlocks(L.content);
+        if (prose.innerHTML.trim() !== html.trim()) { prose.innerHTML = html; prose.dataset.mcEnhanced = '1'; }
+      }
+    } catch (e) { /* offline or blocked: the bundled lesson stays */ }
+  }
+
+  function run() {
+    var tries = 0;
+    (function tick() {
+      var prose = document.getElementById('lessonProse');
+      if (!prose && tries < 12) { tries++; return setTimeout(tick, 300); }
+      enhanceProse();
+      sync();
+    })();
+  }
+
+  window.addEventListener('hashchange', function () { setTimeout(run, 900); setTimeout(run, 2600); });
+  setTimeout(run, 1200);
+})();
+
+
+/* ===== lockdown.js?v=mc38k4 ===== */
+/* MAHMOUD CODE — paid-content lockdown: no local lesson content for tracks the student does not own */
+(function () {
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  var owned = null;          /* {all:bool, ids:{track:true}} */
+  var stripped = false;
+  var trackInfo = {};        /* trackId -> {owned, preview, price} — from /tracks, so a locked lesson is never requested */
+  var accessOk = false;      /* true only when the access map really loaded: never fake a paywall on a network failure */
+
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function isLockedPaywall() { try { return document.body.classList.contains('mc-locked-lesson'); } catch (e) { return false; } }
+
+  /* remove every field that could show paid content */
+  function scrubLesson(l) {
+    if (!l) return;
+    delete l.blocks; delete l.solution; delete l.checks; delete l.checks_js; delete l.code;
+    delete l.starter; delete l.answer; delete l.explain; delete l.explanation; delete l.tests;
+    delete l.content; delete l.body; delete l.html;
+  }
+
+  function lessonTrackId(id) {
+    var t = window.CURRICULUM || [];
+    for (var i = 0; i < t.length; i++) {
+      var ls = t[i].lessons || [];
+      for (var k = 0; k < ls.length; k++) { if (ls[k] && ls[k].id === id) return t[i].id; }
+    }
+    var sc = window.SRV_CURRICULUM || [];
+    for (var j = 0; j < sc.length; j++) {
+      var l2 = sc[j].lessons || [];
+      for (var m = 0; m < l2.length; m++) { if (l2[m] && l2[m].id === id) return sc[j].id; }
+    }
+    return '';
+  }
+
+  function jsonRes(status, body) {
+    try { return new Response(JSON.stringify(body), { status: status, headers: { 'content-type': 'application/json' } }); }
+    catch (e) { return null; }
+  }
+
+  function paywallFor(trackId) {
+    var info = trackInfo[trackId] || {};
+    return jsonRes(402, { ok: false, error: { code: 'payment_required', message: 'المحتوى ده جوه مسار مدفوع — فعّل المسار الأول وبعدها هيتفتح', message_en: 'this lesson is part of a paid track', track_id: trackId, preview_lesson_id: info.preview || '', price_egp: Number(info.price || 0) } });
+  }
+
+  function loadCurriculumOnce() {
+    if ((window.SRV_CURRICULUM || []).length) return Promise.resolve();
+    return (window.__mcOrigFetch || window.fetch)(API + '/curriculum').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.tracks && j.tracks.length) { try { window.SRV_CURRICULUM = j.tracks; } catch (e) { } }
+    }).catch(function () { });
+  }
+
+  function loadTrackInfo() {
+    if (!token()) return Promise.resolve();
+    return (window.__mcOrigFetch || window.fetch)(API + '/tracks', { headers: { authorization: 'Bearer ' + token() } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      (j.tracks || []).forEach(function (t) {
+        trackInfo[String(t.id)] = { owned: !!t.owned, preview: t.preview_lesson_id || '', price: t.price_egp || 0 };
+      });
+      try { window.__mcTrackInfo = trackInfo; } catch (e) {}
+    }).catch(function () { });
+  }
+
+  var accessP = null;
+  function accessReady() {
+    if (!accessP) accessP = Promise.all([loadCurriculumOnce(), loadTrackInfo()]).then(loadAccess, loadAccess);
+    return accessP;
+  }
+
+  function applyAccess(acc) {
+    if (!acc) return;
+    var all = !!acc.all;
+    var ids = {};
+    (acc.tracks || []).forEach(function (t) { ids[String(t)] = true; });
+    owned = { all: all, ids: ids };
+    var tracks = window.CURRICULUM || [];
+    tracks.forEach(function (t) {
+      var mine = all || ids[String(t.id)];
+      (t.lessons || []).forEach(function (l, k) {
+        var preview = k === 0;                 /* the first lesson of every track is the free preview */
+        if (!mine && !preview) scrubLesson(l);
+      });
+    });
+    stripped = true;
+    try { window.__mcContentLocked = !all; } catch (e) {}
+  }
+
+  async function loadAccess() {
+    if (!token()) { applyAccess({ all: false, tracks: [] }); return; }   /* guests: previews only */
+    try {
+      var r = await fetch(API + '/me/access', { headers: { authorization: 'Bearer ' + token() } });
+      if (r.ok) { applyAccess(await r.json()); accessOk = true; return; }
+    } catch (e) {}
+    try {
+      var r2 = await fetch(API + '/tracks', { headers: { authorization: 'Bearer ' + token() } });
+      if (r2.ok) {
+        var j = await r2.json();
+        var list = (j.tracks || []).filter(function (t) { return t.owned; }).map(function (t) { return t.id; });
+        applyAccess({ all: list.length === (j.tracks || []).length && list.length > 0, tracks: list });
+        accessOk = true;
+        return;
+      }
+    } catch (e) {}
+    applyAccess({ all: false, tracks: [] });
+  }
+
+  /* إعادة جلب الصلاحيات: بعد موافقة الأدمن على الدفع، الصفحة المفتوحة لازم تلاحظ من غير ريفريش */
+  var lastAccessAt = 0;
+  window.__mcRefreshAccess = function () {
+    accessP = null; accessOk = false;
+    return loadAccess().catch(function () { });
+  };
+  window.addEventListener('hashchange', function () {
+    var head = (location.hash || '').slice(2).split('/')[0];
+    if (['lesson', 'track', 'dashboard', 'exams', 'courses', 'wallet'].indexOf(head) < 0) return;
+    if (Date.now() - lastAccessAt < 4000) return;      /* مش هنضرب السيرفر مع كل تنقّل */
+    lastAccessAt = Date.now();
+    accessP = null;
+    loadAccess().catch(function () { });
+  });
+
+  /* any 402 from the lesson/scenes endpoints: wipe local content, never fall back */
+  var origFetch = window.fetch;
+  try { window.__mcOrigFetch = origFetch; } catch (e) { }
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    /* never ask the server for a lesson we already know is locked, and never call /lessons with no id */
+    var lm = url.match(/\/v1\/lessons(?:\/([^\/?]*))?(?:\/|\?|$)/);
+    if (lm) {
+      var lid = '';
+      try { lid = decodeURIComponent(lm[1] || ''); } catch (e) { lid = lm[1] || ''; }
+      if (!lid) return Promise.resolve(jsonRes(404, { ok: false, error: { code: 'unknown_lesson', message: 'الدرس مش موجود' } }));
+      /* wait for the access map once, then decide locally: a locked or unknown lesson is never requested */
+      return accessReady().then(function () {
+        var known = (window.CURRICULUM || []).length > 0 || (window.SRV_CURRICULUM || []).length > 0;
+        var tid = lessonTrackId(lid);
+        if (known && !tid) return jsonRes(404, { ok: false, error: { code: 'unknown_lesson', message: 'الدرس ده مش موجود في المنهج الحالي' } });
+        if (accessOk && owned && !owned.all && tid) {
+          var info = trackInfo[tid] || {};
+          if (!owned.ids[tid] && lid !== info.preview) return paywallFor(tid);
+        }
+        return origFetch.apply(window, [input, init]);
+      });
+    }
+    return origFetch.apply(this, arguments).then(function (res) {
+      try {
+        if (res && res.status === 402 && /\/lessons\//.test(url)) {
+          var prose = document.getElementById('lessonProse');
+          if (prose) prose.innerHTML = '';
+          var app = document.getElementById('app');
+          if (app) {
+            var keep = document.getElementById('mcLockScreen');
+            Array.prototype.slice.call(app.children).forEach(function (ch) { if (ch !== keep) ch.remove(); });
+          }
+          try { document.body.classList.add('mc-locked-lesson'); } catch (e) {}
+        }
+      } catch (e) {}
+      return res;
+    });
+  };
+
+  /* if the lesson page paints while the paywall is up, clear the prose again */
+  setInterval(function () {
+    if (!isLockedPaywall()) return;
+    var prose = document.getElementById('lessonProse');
+    if (prose && prose.innerHTML) prose.innerHTML = '';
+  }, 500);
+
+  accessReady();
+  window.addEventListener('hashchange', function () { if (!stripped) loadAccess(); });
+  window.__mcLockdown = { reload: loadAccess, owned: function () { return owned; } };
+})();
+
+
+/* ===== auth-v2.js?v=mc16b18 ===== */
+function refCode() { try { var m = (location.search || "").match(/[?&]ref=([A-Za-z0-9]+)/) || (location.hash || "").match(/[?&]ref=([A-Za-z0-9]+)/); return m ? m[1] : ""; } catch (e) { return ""; } }
+/* referral code from ?ref= or #/account?ref= */
+window.mcRefCode = window.mcRefCode || function () { try { var m = (location.search || "").match(/[?&]ref=([A-Za-z0-9]+)/) || (location.hash || "").match(/[?&]ref=([A-Za-z0-9]+)/); return m ? m[1] : ""; } catch (e) { return ""; } };
+function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
+/* MAHMOUD CODE — auth screen: minimal, phone + password.
+   Guests see the logo and the card only; the rest of the platform stays behind the gate. */
+(function () {
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  var mode = 'login';
+
+  function app() { return document.getElementById('app'); }
+  function tok() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var useEmail = false;
+  function legacy() { return false; }
+
+  /* ---------- styles ---------- */
+  (function css() {
+    var st = document.createElement('style');
+    st.textContent = [
+      'body.mc-locked header{display:none}',
+      'body.mc-locked .app{padding:0}',
+      '.mcauth{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;box-sizing:border-box}',
+      '.mcauth-logo{font-weight:900;font-size:17px;letter-spacing:.5px;color:#fff;display:flex;align-items:center;gap:8px;margin-bottom:22px;direction:ltr}',
+      '.mcauth-logo i{font-style:normal;color:var(--cyan)}',
+      '.mcauth-card{width:100%;max-width:380px;background:rgba(16,18,32,.92);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}',
+      '.mcauth-tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border-radius:11px;padding:4px;margin-bottom:18px}',
+      '.mcauth-tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:9px 0;border-radius:8px;cursor:pointer}',
+      '.mcauth-tabs button.on{background:rgba(124,92,255,.9);color:#fff}',
+      '.mcauth-f{display:block;margin-bottom:12px}',
+      '.mcauth-f span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}',
+      '.mcauth-f input{width:100%;box-sizing:border-box;background:#0a0b14;border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:12px 13px;color:#fff;font:inherit;font-size:14px}',
+      '.mcauth-f input:focus{outline:none;border-color:rgba(124,92,255,.8)}',
+      '.mcauth-e{color:#f87171;font-size:12px;margin-top:5px;min-height:0}',
+      '.mcauth-go{width:100%;border:0;border-radius:11px;padding:13px 0;font:inherit;font-size:14.5px;font-weight:700;color:#fff;background:linear-gradient(120deg,#7c5cff,#4f7bff);cursor:pointer;margin-top:4px}',
+      '.mcauth-go:disabled{opacity:.6}',
+      '.mcauth-note{color:rgba(255,255,255,.34);font-size:12px;margin:18px 0 0;text-align:center}',
+      '.mcauth-alt{display:block;text-align:center;margin-top:12px;color:rgba(255,255,255,.45);font-size:12px;text-decoration:none}',
+      '.mcauth.kb{justify-content:flex-start;padding-top:12px}',
+      '.mcauth.kb .mcauth-logo{margin-bottom:12px}',
+      '@media(max-height:640px){.mcauth{padding:14px 16px}.mcauth-logo{margin-bottom:12px}.mcauth-card{padding:16px}}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
+  function field(id, label, type, placeholder, extra) {
+    return '<label class="mcauth-f"><span>' + label + '</span>' +
+      '<input id="' + id + '" type="' + type + '"' + (extra || '') + ' placeholder="' + esc(placeholder) + '">' +
+      '<div class="mcauth-e" id="' + id + 'E"></div></label>';
+  }
+
+  function render() {
+    var isSignup = mode === 'signup';
+    document.body.classList.add('mc-locked');
+    app().innerHTML =
+      '<div class="mcauth">' +
+        '<div class="mcauth-logo"><i>&lt;/&gt;</i> MAHMOUD CODE</div>' +
+        '<div class="mcauth-card">' +
+          '<div class="mcauth-tabs"><button id="auTabLogin" class="' + (isSignup ? '' : 'on') + '">دخول</button>' +
+          '<button id="auTabSignup" class="' + (isSignup ? 'on' : '') + '">حساب جديد</button></div>' +
+          (isSignup ? field('auName', 'الاسم', 'text', 'اسمك') : '') +
+          (isSignup || !useEmail
+            ? field('auPhone', 'رقم التليفون', 'tel', '01xxxxxxxxx', ' dir="ltr" inputmode="tel" autocomplete="tel"')
+            : field('auEmail', 'البريد الإلكتروني', 'email', 'you@example.com', ' dir="ltr" inputmode="email" autocomplete="email"')) +
+          field('auPass', 'كلمة السر', 'password', '••••••••', ' autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '"') +
+          (isSignup ? field('auPass2', 'تأكيد كلمة السر', 'password', '••••••••', ' autocomplete="new-password"') : '') +
+          '<button class="mcauth-go" id="auGo">' + (isSignup ? 'إنشاء الحساب' : 'دخول') + '</button>' +
+          (isSignup ? '' : '<a href="#/account" class="mcauth-alt" id="auMail">' + (useEmail ? 'الدخول بالرقم' : 'دخول بالبريد') + '</a>' +
+            '<a href="#/account/reset" class="mcauth-alt" id="mcForgot" data-mc-rp-link="1">نسيت كلمة السر؟</a>') +
+        '</div>' +
+        '<p class="mcauth-note">' + (isSignup ? 'ابدأ من هنا.' : 'كمّل من حيث وقفت.') + '</p>' +
+      '</div>';
+
+    document.getElementById('auTabLogin').onclick = function () { mode = 'login'; render(); };
+    document.getElementById('auTabSignup').onclick = function () { mode = 'signup'; render(); };
+    var mailLink = document.getElementById('auMail');
+    if (mailLink) mailLink.onclick = function (e) {
+      e.preventDefault();
+      useEmail = !useEmail;
+      render();
+    };
+    document.getElementById('auGo').onclick = submit;
+    document.querySelectorAll('.mcauth-f input').forEach(function (inp) {
+      inp.onkeydown = function (ev) { if (ev.key === 'Enter') submit(); };
+      inp.oninput = function () { var e = document.getElementById(inp.id + 'E'); if (e) e.textContent = ''; };
+      inp.onfocus = function () {
+        if (window.__mcAutoFocus) return;
+        var w = document.querySelector('.mcauth');
+        if (w) w.classList.add('kb');
+        setTimeout(function () { try { inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 220);
+      };
+      inp.onblur = function () {
+        setTimeout(function () {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+          var w = document.querySelector('.mcauth');
+          if (w) w.classList.remove('kb');
+        }, 120);
+      };
+    });
+    refCode();   /* نمسك كود الإحالة بدري، وبنستخدمه وقت التسجيل بس */
+    var first = document.querySelector('.mcauth-f input');
+    if (first && window.innerWidth > 700) setTimeout(function () {
+      window.__mcAutoFocus = true;
+      try { first.focus({ preventScroll: true }); } catch (e) {}
+      setTimeout(function () { window.__mcAutoFocus = false; }, 400);
+    }, 250);
+  }
+
+  function setErr(id, text) {
+    var e = document.getElementById(id + 'E');
+    if (e) e.textContent = text || '';
+  }
+
+  function normPhone(v) { return String(v || '').replace(/[^\d+]/g, ''); }
+
+  /* كود الإحالة: بنمسكه من اللينك وقت الزيارة ونحتفظ بيه لحد التسجيل نفسه بس.
+     مفيش أي أثر ليه لو الشخص دخل بس أو عمل دخول بحساب موجود. */
+  function refCode() {
+    try {
+      var m = (location.search || '').match(/[?&]ref=([A-Za-z0-9]{4,24})/) || (location.hash || '').match(/[?&]ref=([A-Za-z0-9]{4,24})/);
+      if (m) { sessionStorage.setItem('mc.ref', m[1]); return m[1]; }
+      return sessionStorage.getItem('mc.ref') || '';
+    } catch (e) { return ''; }
+  }
+
+  async function phoneAuth(path, body) {
+    var r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    var j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok) {
+      var err = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
+      err.status = r.status;
+      err.code = j && j.error && j.error.code;
+      throw err;
+    }
+    return j;
+  }
+
+  function saveSession(j) {
+    var t = j.token || (j.data && j.data.token) || '';
+    if (!t) return false;
+    try {
+      localStorage.setItem('mcode.token', t);
+      localStorage.setItem('mcode.user', JSON.stringify(j.user || (j.data && j.data.user) || {}));
+    } catch (e) {}
+    return true;
+  }
+
+  async function submit() {
+    var isSignup = mode === 'signup';
+    var go = document.getElementById('auGo');
+    if (!go || go.disabled) return;                 /* دبل-كليك مبيبيعش تسجيل دخولين */
+    var phoneEl = document.getElementById('auPhone');
+    var emailEl = document.getElementById('auEmail');
+    var phone = phoneEl ? normPhone(phoneEl.value) : '';
+    var email = emailEl ? String(emailEl.value || '').trim() : '';
+    var useMail = !isSignup && !!emailEl;           /* وضع «دخول بالبريد» */
+    var pass = (document.getElementById('auPass') || {}).value || '';
+    var name = document.getElementById('auName') ? document.getElementById('auName').value.trim() : '';
+    var p2 = document.getElementById('auPass2') ? document.getElementById('auPass2').value : null;
+    ['auPhone', 'auEmail', 'auPass', 'auPass2', 'auName'].forEach(function (id) { setErr(id, ''); });
+    if (isSignup && !name) return setErr('auName', 'اكتب اسمك.');
+    if (useMail) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return setErr('auEmail', 'اكتب بريد إلكتروني صح، زي you@example.com.');
+    } else if (phone.length < 10) {
+      return setErr('auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.');
+    }
+    if (pass.length < 8) return setErr('auPass', 'كلمة السر ضعيفة — ٨ حروف على الأقل وفيها أرقام.');
+    if (isSignup && p2 !== pass) return setErr('auPass2', 'كلمتا السر مش متطابقتين.');
+    go.disabled = true;
+    var label = go.textContent;
+    go.textContent = '…';
+    try {
+      var creds = useMail ? { email: email, password: pass } : { phone: phone, password: pass };
+      var j = await phoneAuth(isSignup ? '/auth/register' : '/auth/login',
+        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, (refCode() ? { ref: refCode() } : {})) : creds);
+      if (saveSession(j)) {
+        try {
+          if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); sessionStorage.removeItem('mc.ref'); }
+        } catch (e) {}
+        document.body.classList.remove('mc-locked');
+        location.hash = isSignup ? '#/dashboard' : '#/';
+        setTimeout(function () { location.reload(); }, 200);
+        return;
+      }
+      setErr('auPhone', 'السيرفر رجّع رد غير متوقع.');
+    } catch (e) {
+      var map = {
+        invalid_phone: ['auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.'],
+        phone_taken: ['auPhone', 'الرقم ده متسجل عليه حساب بالفعل، جرّب تسجّل دخول'],
+        password_mismatch: ['auPass2', 'كلمتا السر مش متطابقتين'],
+        weak_password: ['auPass', 'كلمة السر ضعيفة — ٨ حروف على الأقل وفيها أرقام'],
+        invalid_name: ['auName', 'اكتب اسمك صح']
+      };
+      if (e.status === 404 || e.status === 405 || e.status === 501) {
+        if (useMail) setErr('auEmail', 'الدخول بالبريد مش متاح للحساب ده — جرّب الدخول بالرقم.');
+        else setErr('auPhone', 'الدخول بالرقم لسه مش متاح — استخدم «دخول بالبريد».');
+      } else if (e.code === 'invalid_email' || e.code === 'user_not_found') {
+        setErr('auEmail', 'مفيش حساب بالبريد ده — اتأكد منه أو سجّل حساب جديد.');
+      } else if (map[e.code] && !useMail) {
+        setErr(map[e.code][0], map[e.code][1]);
+      } else if (e.status === 401) {
+        setErr(useMail ? 'auEmail' : 'auPass', useMail ? 'البريد أو كلمة السر غلط.' : 'الرقم أو كلمة السر غلط.');
+      } else if (e.status === 429 || e.code === 'rate_limited') {
+        setErr('auPass', 'محاولات كتير في وقت قصير — استنى شوية وجرّب تاني.');
+      } else if (!e.status || /failed to fetch|networkerror|load failed/i.test(e.message || '')) {
+        setErr('auPass', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.');
+      } else {
+        setErr('auPass', 'مش قادر أدخّلك دلوقتي — جرّب تاني.');
+      }
+    }
+    go.disabled = false;
+    go.textContent = label;
+  }
+
+  /* ---------- routing + gate ---------- */
+  function onAccount() { return (location.hash || '').indexOf('#/account') === 0; }
+
+  /* nothing is public: a visitor sees the sign-in / sign-up screen only */
+  /* مفيش محتوى للزوار: أي راوت محمي بيروح لتسجيل الدخول، ما عدا استرجاع كلمة السر والتحقق من شهادة */
+  function publicRoute() {
+    var h = (location.hash || '#/');
+    return /^#\/(account\/reset|reset\b|verify\/)/.test(h);
+  }
+
+  function gate() {
+    if (tok() || publicRoute()) { document.body.classList.remove('mc-locked'); return; }
+    document.body.classList.add('mc-locked');
+    if (!onAccount()) location.replace('#/account');
+  }
+
+  window.__mcAuthMount = maybeMount; function maybeMount() {
+    try { sessionStorage.removeItem('mc.authLegacy'); } catch (e) { }
+    gate(); if (tok()) return;
+    if (!onAccount()) return;
+    if (document.getElementById('auGo') && document.getElementById('auTabLogin')) return;
+    render();
+  }
+
+  window.addEventListener('hashchange', function () { setTimeout(maybeMount, 260); setTimeout(maybeMount, 900); });
+  window.addEventListener('load', function () { setTimeout(gate, 40); });
+  [80, 300, 700, 1300, 2100, 3200, 4600].forEach(function (t) { setTimeout(maybeMount, t); });
+})();
+
+
+/* ===== onboarding.js?v=mc16o3 ===== */
+/* MAHMOUD CODE — first-run preview: welcome → free lesson → 5-question quiz */
+(function () {
+  var KEY = 'mc.onboard';
+  var PKEY = 'mc.onboardAt';
+  function app() { return document.getElementById('app'); }
+  function tok() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function name() { try { return (JSON.parse(localStorage.getItem('mcode.user') || '{}').name) || ''; } catch (e) { return ''; } }
+  function state() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function setState(v) { try { localStorage.setItem(KEY, v); localStorage.setItem(PKEY, String(Date.now())); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  var QS = [
+    { q: 'إيه اللي بيحدد للمتصفح إن ده عنوان كبير في الصفحة؟', o: ['<h1>', '<p>', '<img>', '<a>'], a: 0 },
+    { q: 'الوسم اللي بيقفل صح هو:', o: ['</h1>', '<h1/>', '<\\h1>', '<!--h1-->'], a: 0 },
+    { q: 'عايز تحط رابط يودّي على صفحة تانية. تستخدم:', o: ['<a href="…">', '<link>', '<url>', '<nav>'], a: 0 },
+    { q: 'الصورة في HTML بتتكتب بالوسم:', o: ['<img src="…">', '<image>', '<pic>', '<src>'], a: 0 },
+    { q: 'الوسم <p> بيعني:', o: ['فقرة نص', 'صورة', 'زر', 'جدول'], a: 0 }
+  ];
+
+  function welcome() {
+    app().innerHTML = '<section class="sec" style="padding-top:30px"><div style="max-width:520px;margin:0 auto">' +
+      '<div class="card" style="text-align:center;padding:30px 22px">' +
+      '<div style="font-size:34px">🎉</div>' +
+      '<h2 style="margin:10px 0 6px">أهلاً ' + esc(name() || 'بيك') + '</h2>' +
+      '<p style="color:var(--muted);font-size:14px;margin:0 0 20px">حسابك جاهز. يلا نبدأ بدرس صغير — ٥ دقايق وهتلاقي نفسك كتبت أول صفحة.</p>' +
+      '<button class="btn btn-primary" id="obStart" style="width:100%;justify-content:center">ابدأ</button>' +
+      '<p style="margin:12px 0 0"><a href="#/roadmap" id="obSkip" style="color:var(--muted);font-size:12.5px">تخطي</a></p>' +
+      '</div></div></section>';
+    document.getElementById('obStart').onclick = function () {
+      setState('lesson');
+      try { sessionStorage.setItem('mc.preview', '1'); } catch (e) {}
+      location.hash = '#/lesson/html-01';
+    };
+    document.getElementById('obSkip').onclick = function (e) { e.preventDefault(); finish(); };
+  }
+
+  function finish() {
+    setState('done');
+    try { sessionStorage.removeItem('mc.preview'); } catch (e) {}
+    location.hash = '#/roadmap';
+  }
+
+  function quiz() {
+    var answers = {};
+    function paint(done) {
+      var score = 0;
+      QS.forEach(function (q, i) { if (answers[i] === q.a) score++; });
+      app().innerHTML = '<section class="sec" style="padding-top:20px"><div style="max-width:640px;margin:0 auto">' +
+        '<div class="card" style="padding:22px">' +
+        '<div class="crumb">اختبار المعاينة · ٥ أسئلة</div>' +
+        '<h2 style="margin:6px 0 14px;font-size:20px">' + (done ? 'نتيجتك: ' + score + ' من ٥' : 'جاوب الأسئلة دي عن درس «أول صفحة HTML»') + '</h2>' +
+        QS.map(function (q, i) {
+          var picked = answers[i];
+          var answered = picked != null;
+          return '<div style="padding:12px 0;border-top:1px solid var(--line)">' +
+            '<div style="font-size:14px;margin-bottom:8px">' + (i + 1) + '. ' + esc(q.q) + '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">' + q.o.map(function (o, k) {
+              var col = answered ? (k === q.a ? '#4ade80' : (k === picked ? '#f87171' : 'var(--muted)')) : 'var(--muted)';
+              return '<button class="btn btn-ghost btn-sm" data-q="' + i + '" data-k="' + k + '" style="color:' + col + ';direction:ltr">' + esc(o) + '</button>';
+            }).join('') + '</div>' +
+            (answered ? '<div class="crumb" style="margin-top:6px;color:' + (picked === q.a ? '#4ade80' : '#f87171') + '">' + (picked === q.a ? 'صح ✓' : 'مش صح — الصح: ' + esc(q.o[q.a])) + '</div>' : '') +
+            '</div>';
+        }).join('') +
+        (done
+          ? '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="obGo">كمّل من هنا</button>' +
+            '<button class="btn btn-ghost btn-sm" id="obAgain">جرّب تاني</button></div>'
+          : '<p class="crumb" style="margin-top:14px">جاوب كل الأسئلة عشان تظهر النتيجة.</p>') +
+        '</div></div></section>';
+      app().querySelectorAll('[data-q]').forEach(function (b) {
+        b.onclick = function () {
+          var i = Number(b.dataset.q);
+          if (answers[i] != null) return;
+          answers[i] = Number(b.dataset.k);
+          var all = Object.keys(answers).length === QS.length;
+          paint(all);
+        };
+      });
+      var go = document.getElementById('obGo');
+      if (go) go.onclick = finish;
+      var ag = document.getElementById('obAgain');
+      if (ag) ag.onclick = function () { answers = {}; paint(false); };
+    }
+    paint(false);
+  }
+
+  /* banner on the preview lesson + a way into the quiz once the lesson is done */
+  function previewBanner() {
+    var h = location.hash || '';
+    var isPreview = false;
+    try { isPreview = sessionStorage.getItem('mc.preview') === '1'; } catch (e) {}
+    if (!isPreview || h.indexOf('#/lesson/') !== 0) return;
+    var a = app();
+    if (!a || document.getElementById('obBanner')) return;
+    var bar = document.createElement('div');
+    bar.id = 'obBanner';
+    bar.style.cssText = 'max-width:720px;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(34,225,255,.10);border:1px solid rgba(34,225,255,.35);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+    bar.innerHTML = '<span style="flex:1">دي معاينة — الدرس ده مجاني. خلّصه وبعدها اختبار قصير.</span>' +
+      '<button class="btn btn-primary btn-sm" id="obQuiz">خد اختبار المعاينة</button>';
+    a.insertBefore(bar, a.firstChild);
+    document.getElementById('obQuiz').onclick = function () { location.hash = '#/preview-quiz'; };
+  }
+
+  function paintWelcome() {
+    if (!tok()) return;
+    if (state() === 'done') { location.hash = '#/roadmap'; return; }
+    if (document.getElementById('obStart')) return;
+    welcome();
+  }
+  function paintQuiz() {
+    if (!tok()) return;
+    if (document.querySelector('[data-q]')) return;
+    quiz();
+  }
+  function route() {
+    var h = location.hash || '#/';
+    if (h.indexOf('#/welcome') === 0) {
+      paintWelcome();
+      [500, 1400, 2600, 4000].forEach(function (t) { setTimeout(paintWelcome, t); });
+      return;
+    }
+    if (h.indexOf('#/preview-quiz') === 0) {
+      paintQuiz();
+      [500, 1400, 2600, 4000].forEach(function (t) { setTimeout(paintQuiz, t); });
+      return;
+    }
+    [600, 1500, 2600, 4000].forEach(function (t) { setTimeout(previewBanner, t); });
+  }
+
+  window.__mcOnboardPaint = paintQuiz;   /* الراوتر بيناديها لما حد يفتح #/preview-quiz */
+  window.addEventListener('hashchange', function () { setTimeout(route, 300); });
+  setTimeout(route, 900);
+})();
+
+
+/* ===== guest.js?v=mc16g1 ===== */
+/* MAHMOUD CODE — guest gate: pages that need an account say so instead of loading forever */
+(function () {
+  var NEED = {
+    wallet: 1, profile: 1, cv: 1, career: 1, center: 1, insights: 1, achievements: 1,
+    notifications: 1, groups: 1, group: 1, class: 1, classroom: 1, gigs: 1, gig: 1,
+    smart: 1, card: 1, 'my-applications': 1, 'my-reviews': 1, followers: 1, following: 1,
+    room: 1, staff: 1, 'admin-pay': 1, 'admin-tools': 1, 'admin-wallet': 1, 'track-quiz': 1
+  };
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function gate(app) {
+    app.innerHTML = '<section class="sec" style="padding-top:28px"><div class="card" style="text-align:center;padding:34px">' +
+      '<div class="crumb">محتاج حساب</div>' +
+      '<h3 style="margin:10px 0">الصفحة دي بتفتح بعد ما تسجّل دخول</h3>' +
+      '<p style="color:var(--muted);font-size:13px">تقدّمك ومحفظتك وإشعاراتك محفوظة على حسابك — دخول أو حساب جديد في ٣٠ ثانية.</p>' +
+      '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">' +
+      '<a class="btn btn-primary btn-sm" href="#/account">دخول / حساب جديد</a>' +
+      '<a class="btn btn-ghost btn-sm" href="#/">الرئيسية</a></div></div></section>';
+  }
+  var orig = window.mcRoute;
+  if (!orig) return;
+  window.mcRoute = function (page, fn) {
+    if (!NEED[page]) return orig(page, fn);
+    return orig(page, function () {
+      if (!token()) { var app = document.getElementById('app'); if (app) gate(app); return; }
+      return fn.apply(this, arguments);
+    });
+  };
+})();
+
+
+/* ===== l1.js?v=mc16x5 ===== */
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.CURRICULUM.push({"id":"basics","title":"أساسيات البرمجة","subtitle":"التفكير المنطقي قبل اللغة","ico":"🧠","color":"#6C2BD9","desc":"قبل أي لغة: إزاي تحوّل مشكلة لخطوات، وتخزن بيانات، وتاخد قرارات، وتكرر شغل. دي المهارة اللي بتفضل معاك بعد ما تنسى أي لغة.","lessons":[{"id":"fun-01","title":"الخوارزمية: من المشكلة للخطوات","minutes":6,"mode":"js","goal":"تحوّل مشكلة مكتوبة لكلام عادي لخطوات ينفذها الكمبيوتر.","blocks":[],"task":"اكتب دالة <code>average3(a, b, c)</code> بترجع متوسط 3 درجات.","starter":"function average3(a, b, c) {\n\n}\n","solution":"function average3(a, b, c) {\n  const sum = a + b + c;\n  return sum / 3;\n}\nconsole.log(average3(60, 70, 80));","hints":["اجمع التلاتة الأول في متغير، وبعدين اقسم على 3."],"checks":[{"label":"average3(60,70,80) = 70","expr":"average3(60,70,80)","expect":70},{"label":"بتشتغل مع أرقام عشرية","expr":"average3(1,2,2)","expect":1.6666666666666667}]},{"id":"fun-02","title":"المتغيرات: ذاكرة البرنامج","minutes":6,"mode":"js","goal":"تعرف إمتى تحتاج متغير وإزاي تسميه."},{"id":"fun-03","title":"القرارات: if بالتفكير","minutes":7,"mode":"js","goal":"تكتب كل الاحتمالات قبل ما تكتب كود."},{"id":"fun-04","title":"التكرار: أتمتة الشغل المتكرر","minutes":7,"mode":"js","goal":"تلاقي النمط المتكرر وتحوّله حلقة."},{"id":"fun-05","title":"تفكيك المشكلة","minutes":8,"mode":"js","goal":"تقسم مشكلة كبيرة لدوال صغيرة."},{"id":"fun-06","title":"تصحيح الأخطاء","minutes":8,"mode":"js","goal":"تلاقي الغلطة في كود مكتوب وتصلّحها."}]});
+window.CURRICULUM.push({"id":"git","title":"Git و GitHub","subtitle":"حفظ شغلك ومشاركته","ico":"🌿","color":"#2ee6a8","desc":"Git بيسجّل تاريخ شغلك، وGitHub بيخليك تشاركه وتشتغل مع فريق. المحرر هنا محاكي طرفية حقيقي للأوامر الأساسية.","lessons":[{"id":"git-01","title":"git init و status","minutes":6,"mode":"shell","goal":"تنشئ مستودع وتعرف حالة الملفات.","blocks":[],"task":"نشّئ مستودع جديد وشوف حالته.","starter":"# اكتب الأوامر هنا\n","solution":"git init\ngit status","hints":["أمرين كل واحد في سطر: git init ثم git status."],"checks":[{"label":"استخدمت git init","any":["^git init$"]},{"label":"شفت Status","any":["^git status$"]}]},{"id":"git-02","title":"add و commit","minutes":8,"mode":"shell","goal":"تحفظ تغييراتك في كوميت."},{"id":"git-03","title":"الفروع (branches)","minutes":8,"mode":"shell","goal":"تشتغل على نسخة تجريبية من غير ما تلمس الأصل."},{"id":"git-04","title":"remote و push","minutes":7,"mode":"shell","goal":"ترفع شغلك على GitHub."}]});
+window.CURRICULUM.push({"id":"html","title":"HTML","subtitle":"هيكل أي صفحة ويب","ico":"</>","color":"#ff7a59","desc":"من أول وسم لحد صفحة كاملة بعناصرها الدلالية والفورم. HTML هو الهيكل اللي كل حاجة بتتبني عليه.","lessons":[{"id":"html-01","title":"أول صفحة HTML","minutes":5,"mode":"html","goal":"تعرف شكل أي صفحة ويب وتكتب أول عنوان فيها.","blocks":[{"p":"أي صفحة ويب بتفتحها في المتصفح هي ملف <b>HTML</b> — اختصار <b>HyperText Markup Language</b>. مش لغة برمجة، دي لغة <b>وسوم (tags)</b> بتقول للمتصفح: ده عنوان، ده نص، دي صورة."},{"p":"كل وسم ليه فتح وقفل. الفتح كده <code>&lt;h1&gt;</code> والقفل كده <code>&lt;/h1&gt;</code>، واللي بينهم هو المحتوى:"},{"code":"<h1>Hello</h1>"},{"p":"الهيكل الثابت لأي صفحة بيبقى كده:"},{"code":"<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>"},{"list":["<code>&lt;!DOCTYPE html&gt;</code> بيقول للمتصفح: دي صفحة HTML حديثة.","<code>&lt;head&gt;</code> معلومات مش ظاهرة للزائر (زي عنوان التاب).","<code>&lt;body&gt;</code> كل اللي الزائر بيشوفه.","<code>dir=\"rtl\"</code> بتخلي اتجاه الصفحة من اليمين للشمال (مهم للعربي)."]},{"note":"العناوين بتتدرج من <code>&lt;h1&gt;</code> (أكبر وأهم) لحد <code>&lt;h6&gt;</code>. استخدم <code>h1</code> واحد بس في الصفحة."}],"task":"اكتب صفحة فيها <code>h1</code> مكتوب فيه <b>Hello World</b>، وجواها <code>title</code> اسمه <b>My First Page</b>.","starter":"<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <!-- اكتب The Title هنا -->\n</head>\n<body>\n  <!-- اكتب أول عنوان هنا -->\n</body>\n</html>","solution":"<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n  <title>My First Page</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>","hints":["العنوان اللي في التاب بيتكتب جوه <code>&lt;title&gt;</code> في الـ head.","العنوان الكبير في الصفحة هو <code>&lt;h1&gt;</code>، ومحتواه بين الفتح والقفل."],"checks":[{"label":"في عنوان h1 واحد"},{"label":"نص الـ h1 هو «Hello World»"},{"label":"عنوان الصفحة (title) هو «My First Page»"}]},{"id":"html-02","title":"النصوص والتأكيد","minutes":6,"mode":"html","goal":"تفرّق بين الفقرة والنص العريض والمائل، وتستخدمهم صح."},{"id":"html-03","title":"القوائم","minutes":6,"mode":"html","goal":"تبني قائمة نقط وقائمة مرقّمة."},{"id":"html-04","title":"الروابط والصور","minutes":7,"mode":"html","goal":"تضيف لينك وصورة، وتفهم الخصائص (attributes)."},{"id":"html-05","title":"الجداول","minutes":7,"mode":"html","goal":"تعرض بيانات في جدول منظم."},{"id":"html-06","title":"الفورم والمدخلات","minutes":8,"mode":"html","goal":"تبني فورم تسجيل بسيط بمدخلات وزر."},{"id":"html-07","title":"العناصر الدلالية","minutes":7,"mode":"html","goal":"تقسم الصفحة بأسماء معناها واضح، مش div وخلاص."},{"id":"html-08","title":"مشروع: صفحة تعريفك","minutes":12,"mode":"html","goal":"تجمع كل اللي اتعلمته في صفحة واحدة كاملة."}]});
+window.CURRICULUM.push({"id":"css","title":"CSS","subtitle":"الشكل والتصميم","ico":"🎨","color":"#22e1ff","desc":"من أول لون لحد تصميم متجاوب بـ Flexbox و Grid. هنا الصفحة بتتحول من نص عادي لحاجة شكلها احترافي.","lessons":[{"id":"css-01","title":"أول ستايل","minutes":6,"mode":"html","goal":"تغير لون النص والخلفية بأول قاعدة CSS.","blocks":[{"p":"<b>CSS</b> اختصار <b>Cascading Style Sheets</b> — ورقات الأنماط. بتكتب جوه <code>&lt;style&gt;</code> في الـ head."},{"code":"<style>\n  body {\n    background: #07070d;\n    color: #ffffff;\n  }\n</style>"},{"p":"شكل القاعدة: <code>selector { property: value; }</code>"},{"list":["<code>body</code> هو الـ selector (العنصر اللي بنستهدفه).","<code>background</code> و<code>color</code> خصائص.","كل خاصية بتنتهي بـ <code>;</code> — من غيرها القاعدة ممكن تتكسر."]},{"note":"ألوان ممكن تكتبها باسم (<code>red</code>) أو هيكس (<code>#ff0000</code>) أو <code>rgb(255,0,0)</code>."}],"task":"خلي خلفية الصفحة سودا (<code>#0a0a14</code>) والنص أبيض، وخلي لون الـ h1 أزرق فاتح (<code>#22e1ff</code>).","starter":"<style>\n  /* write your rules here */\n</style>\n<h1>My First Style</h1>","solution":"<style>\n  body { background: #0a0a14; color: #ffffff; }\n  h1 { color: #22e1ff; }\n</style>\n<h1>My First Style</h1>","hints":["القاعدة بتتكتب: selector { property: value; }","الـ body للخلفية والنص، والـ h1 للون العنوان."],"checks":[{"label":"خلفية الصفحة غامقة"},{"label":"لون نص الصفحة أبيض"},{"label":"لون الـ h1 أزرق فاتح"}]},{"id":"css-02","title":"الخطوط والنصوص","minutes":7,"mode":"html","goal":"تظبط حجم الخط وسمكه ومحاذاته."},{"id":"css-03","title":"الصندوق: الحشو والحدود","minutes":8,"mode":"html","goal":"تفهم إن كل عنصر صندوق، وتتحكم في حشوه وإطاره."},{"id":"css-04","title":"التدرجات والظلال","minutes":7,"mode":"html","goal":"تضيف تدرج لوني وظل يخلي التصميم نيون."},{"id":"css-05","title":"Flexbox: صف واحد","minutes":9,"mode":"html","goal":"ترتب عناصر جنب بعضها وتوزعهم صح."},{"id":"css-06","title":"Flexbox: كروت متساوية","minutes":8,"mode":"html","goal":"تخلي الكروت تتوزع بالتساوي وتنزل سطر جديد على الموبايل."},{"id":"css-07","title":"Grid: شبكة حقيقية","minutes":9,"mode":"html","goal":"تعمل شبكة أعمدة بأقل كود."},{"id":"css-08","title":"التجاوب (Responsive)","minutes":9,"mode":"html","goal":"تخلي التصميم يتظبط على الموبايل لوحده."},{"id":"css-09","title":"مشروع: كارت نيون","minutes":14,"mode":"html","goal":"تصمم كارت بروفايل كامل بتدرج وظل وتجاوب."}]});
+
+
+/* ===== l2.js?v=mc16x5 ===== */
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.CURRICULUM.push({"id":"js","title":"JavaScript","subtitle":"المنطق والتفاعل","ico":"⚙️","color":"#ffc94d","desc":"اللغة اللي بتخلي الصفحة تتفاعل: متغيرات، شروط، حلقات، دوال، DOM، وأحداث. هنا بتبدأ تفكر كمبرمج.","lessons":[{"id":"js-01","title":"أول كود JavaScript","minutes":5,"mode":"js","goal":"تطبع أول رسالة في الكونسول.","blocks":[],"task":"اطبع في الكونسول: <b>I am learning JavaScript</b>","starter":"// اكتب الكود هنا\n","solution":"console.log(\"I am learning JavaScript\");","hints":["console.log(\"النص\") — النص بين علامات تنصيص."],"checks":[{"label":"الرسالة ظهرت في الكونسول","stdout":"I am learning JavaScript","mode":"contains"}]},{"id":"js-02","title":"المتغيرات","minutes":7,"mode":"js","goal":"تخزن قيم في متغيرات وتستخدمها."},{"id":"js-03","title":"الأنواع والنصوص","minutes":8,"mode":"js","goal":"تتعامل مع النصوص والأرقام ودمجهم."},{"id":"js-04","title":"الحساب والمقارنة","minutes":7,"mode":"js","goal":"تعمل عمليات حسابية ومقارنات."},{"id":"js-05","title":"الشروط if / else","minutes":8,"mode":"js","goal":"تخلي الكود ياخد قرار."},{"id":"js-06","title":"الحلقات for","minutes":8,"mode":"js","goal":"تكرر كود على مجموعة أرقام."},{"id":"js-07","title":"الدوال","minutes":9,"mode":"js","goal":"تكتب دالة بتاخد مدخلات وترجع نتيجة."},{"id":"js-08","title":"المصفوفات","minutes":9,"mode":"js","goal":"تخزن مجموعة قيم وتلف عليها."},{"id":"js-09","title":"الكائنات (Objects)","minutes":8,"mode":"js","goal":"تمثل بيانات حقيقية بمفتاح وقيمة."},{"id":"js-10","title":"التعامل مع DOM","minutes":10,"mode":"js","goal":"تغيّر محتوى الصفحة بالكود."},{"id":"js-11","title":"الأحداث (Events)","minutes":9,"mode":"js","goal":"تخلي زر يعمل حاجة لما تدوس عليه."},{"id":"js-12","title":"الأخطاء والتصحيح","minutes":8,"mode":"js","goal":"تقرا رسالة الخطأ وتتعامل معاه."},{"id":"js-13","title":"غير المتزامن (async)","minutes":10,"mode":"js","goal":"تفهم ليه الكود بيستنى البيانات من النت."},{"id":"js-14","title":"مشروع: قائمة مهام","minutes":16,"mode":"js","goal":"تبني منطق تطبيق مهام كامل."}]});
+
+
+/* ===== l3.js?v=mc16x5 ===== */
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.CURRICULUM.push({"id":"react","title":"React","subtitle":"بناء واجهات حديثة","ico":"⚛️","color":"#22e1ff","desc":"أشهر مكتبة واجهات في العالم. هتفهم المكوّنات والخصائص والحالة — بنفس المنطق اللي React بيشتغل بيه جوه.","lessons":[{"id":"react-01","title":"المكوّن (Component)","minutes":7,"mode":"js","goal":"تفهم إن المكوّن دالة بترجع واجهة.","blocks":[],"task":"اكتب <code>Welcome()</code> بترجع عنصر <code>{ type: \"h1\", props: { children: \"Hello World\" } }</code>.","starter":"function Welcome() {\n\n}\n","solution":"function Welcome() {\n  return { type: \"h1\", props: { children: \"Hello World\" } };\n}","hints":["الدالة بترجع كائن فيه type و props، وجوه props فيه children."],"checks":[{"label":"النوع h1","expr":"Welcome().type","expect":"h1"},{"label":"النص صح","expr":"Welcome().props.children","expect":"Hello World"}]},{"id":"react-02","title":"الخصائص (Props)","minutes":8,"mode":"js","goal":"تمرر بيانات لمكوّن."},{"id":"react-03","title":"الحالة (State)","minutes":9,"mode":"js","goal":"تغيّر الحالة من غير ما تعدّل الأصل."},{"id":"react-04","title":"القوائم والمفاتيح","minutes":8,"mode":"js","goal":"ترسم مصفوفة عناصر بمفاتيح صح."},{"id":"react-05","title":"الأحداث","minutes":7,"mode":"js","goal":"تربط دالة بزر."},{"id":"react-06","title":"مشروع: منطق تطبيق React","minutes":15,"mode":"js","goal":"تبني reducer كامل لتطبيق مهام."}]});
+window.CURRICULUM.push({"id":"python","title":"Python","subtitle":"لغة الباك اند والذكاء الاصطناعي","ico":"🐍","color":"#b6ff3c","desc":"لغة بسيطة وقوية، بتشتغل في السيرفرات وتحليل البيانات والذكاء الاصطناعي. هتكتبها وتشغّلها جوه الصفحة فعليًا.","lessons":[{"id":"py-01","title":"أول كود Python","minutes":5,"mode":"python","goal":"تطبع أول سطر بلغة Python.","blocks":[],"task":"اطبع: <b>I am learning Python</b>","starter":"# اكتب الكود هنا\n","solution":"print(\"I am learning Python\")","hints":["print(\"النص\")"],"checks":[{"label":"الرسالة ظهرت","stdout":"I am learning Python","mode":"contains"}]},{"id":"py-02","title":"المتغيرات والأنواع","minutes":7,"mode":"python","goal":"تخزن قيم وتعرف نوعها."},{"id":"py-03","title":"الشروط","minutes":8,"mode":"python","goal":"تكتب if / elif / else بمسافات صح."},{"id":"py-04","title":"الحلقات","minutes":8,"mode":"python","goal":"تلف على الأرقام والعناصر."},{"id":"py-05","title":"الدوال","minutes":9,"mode":"python","goal":"تكتب دالة بمعاملات وقيمة راجعة."},{"id":"py-06","title":"القوائم والقواميس","minutes":9,"mode":"python","goal":"تخزن مجموعات بيانات منظمة."},{"id":"py-07","title":"النصوص والملفات","minutes":9,"mode":"python","goal":"تقسّم نص وتعالجه — ده اللي هتعمله مع أي بيانات."},{"id":"py-08","title":"مشروع: مدير مهام","minutes":16,"mode":"python","goal":"تبني برنامج مهام كامل بلغة Python."}]});
+window.CURRICULUM.push({"id":"backend","title":"الباك اند وقواعد البيانات","subtitle":"السيرفر والـ API","ico":"🗄️","color":"#a78bfa","desc":"الجزء اللي المستخدم مش بيشوفه: السيرفر، الـ API، قاعدة البيانات، والأمان. هنا التطبيق بيبقى حقيقي.","lessons":[{"id":"be-01","title":"العميل والسيرفر","minutes":7,"mode":"js","goal":"تفهم رحلة الطلب من المتصفح للسيرفر ورجوعه.","blocks":[],"task":"اعمل كائن <code>req</code> يمثل طلب: method = \"GET\"، path = \"/students\"، headers فيه Accept = \"application/json\".","starter":"const req = {\n\n};\n","solution":"const req = {\n  method: \"GET\",\n  path: \"/students\",\n  headers: { Accept: \"application/json\" }\n};\nconsole.log(req);","hints":["الكائن فيه 3 خصائص: method و path و headers.","headers نفسه كائن جواه Accept."],"checks":[{"label":"method = GET","expr":"req.method","expect":"GET"},{"label":"path = /students","expr":"req.path","expect":"/students"},{"label":"في هيدر Accept","expr":"req.headers.Accept","expect":"application/json"}]},{"id":"be-02","title":"JSON و API","minutes":8,"mode":"js","goal":"تقرا رد API وتستخرج منه اللي محتاجه."},{"id":"be-03","title":"SQL: أول استعلام","minutes":9,"mode":"sql","goal":"تقرا بيانات من جدول بقاعدة بيانات."},{"id":"be-04","title":"SQL: فلترة وترتيب","minutes":10,"mode":"sql","goal":"تختار صفوف بشروط وترتبها."},{"id":"be-05","title":"أول سيرفر: دالة المعالج","minutes":10,"mode":"js","goal":"تكتب أول معالج طلب (request handler)."},{"id":"be-06","title":"الأمان والتحقق من المدخلات","minutes":10,"mode":"js","goal":"ترفض البيانات الغلط قبل ما تدخل قاعدة البيانات."},{"id":"be-07","title":"مشروع: API كامل","minutes":18,"mode":"js","goal":"تبني API صغير فيه قراءة وإضافة وحذف."}]});
+window.CURRICULUM.push({"id":"databases","title":"قواعد البيانات","subtitle":"SQL من الصفر","ico":"🧮","color":"#FACC15","desc":"تخزين البيانات واسترجاعها. هتكتب SQL حقيقي على قاعدة بيانات شغالة جوه الصفحة.","lessons":[{"id":"db-01","title":"العدّ والملخص","minutes":7,"mode":"sql","goal":"تعدّ الصفوف وتطلع ملخص من البيانات.","blocks":[],"task":"اعرف عدد الطلاب في جدول <code>students</code>.","starter":"SELECT ","solution":"SELECT COUNT(*) FROM students;","hints":["SELECT COUNT(*) FROM students;"],"checks":[{"label":"العدد = 6","expect":[[6]]}]},{"id":"db-02","title":"البحث النصي (LIKE)","minutes":8,"mode":"sql","goal":"تبحث جوه النصوص."},{"id":"db-03","title":"الترتيب والحد","minutes":8,"mode":"sql","goal":"ترتب النتايج وتاخد أعلى عدد."},{"id":"db-04","title":"تصميم جدول","minutes":9,"mode":"sql","goal":"تفكر في الأعمدة والعلاقات قبل ما تكتب كود."}]});
+
+
+/* ===== l7.js?v=mc16x5 ===== */
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.CURRICULUM.push({"id":"algorithms","title":"الخوارزميات","subtitle":"التفكير اللي بيسألوا عليه في المقابلات","ico":"🧩","color":"#a78bfa","desc":"إزاي تحل مسألة بكفاءة: قياس التكلفة، البحث، الترتيب، والتكرار. ده الفرق بين كود بيشتغل وكود بيشتغل صح.","lessons":[{"id":"alg-01","title":"تكلفة الكود (Big O)","minutes":8,"mode":"js","goal":"تعرف إمتى الكود بيبقى بطيء مع البيانات الكبيرة.","blocks":[],"task":"اكتب <code>hasDuplicate(arr)</code> بترجع true لو فيه تكرار. لازم تكون <code>O(n)</code> — يعني من غير حلقتين متداخلتين.","starter":"function hasDuplicate(arr) {\n\n}\n","solution":"function hasDuplicate(arr) {\n  const seen = new Set();\n  for (const x of arr) {\n    if (seen.has(x)) return true;\n    seen.add(x);\n  }\n  return false;\n}","hints":["استخدم Set لللي شفته قبل كده.","مرة واحدة على المصفوفة بس."],"checks":[{"label":"بيكتشف التكرار","expr":"hasDuplicate([1,2,3,2])","expect":true},{"label":"nothing تكرار","expr":"hasDuplicate([1,2,3])","expect":false}]},{"id":"alg-02","title":"البحث الثنائي","minutes":9,"mode":"js","goal":"تبحث في مصفوفة مرتبة بسرعة لوغاريتمية."},{"id":"alg-03","title":"الترتيب","minutes":9,"mode":"js","goal":"تفهم إزاي الترتيب بيشتغل من جوه."},{"id":"alg-04","title":"التكرار (Recursion)","minutes":9,"mode":"js","goal":"تكتب دالة بتنادي نفسها."},{"id":"alg-05","title":"مشكلة حقيقية: تكرار الحروف","minutes":10,"mode":"js","goal":"تحل مسألة مقابلة كاملة بخطوات."}]});
+window.CURRICULUM.push({"id":"security","title":"الأمان","subtitle":"احمي تطبيقك ومستخدميك","ico":"🛡️","color":"#ff5470","desc":"أشهر 5 ثغرات بتضرب أي تطبيق، وإزاي تسدها في الكود — مش نظري، بتمارين.","lessons":[{"id":"sec-01","title":"الباسوردات والهاش","minutes":8,"mode":"js","goal":"تعرف ليه ما تخزنش الباسورد كنص.","blocks":[],"task":"اكتب <code>passwordOk(p)</code> بترجع true لو الباسورد 8+ حروف وفيه حرف ورقم.","starter":"function passwordOk(p) {\n\n}\n","solution":"function passwordOk(p) {\n  return p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p);\n}","hints":["اختبر الطول بـ length، والحرف بـ /[A-Za-z]/، والرقم بـ /[0-9]/."],"checks":[{"label":"باسورد كويس مقبول","expr":"passwordOk(\"abc12345\")","expect":true},{"label":"قصير مرفوض","expr":"passwordOk(\"abc12\")","expect":false},{"label":"من غير رقم مرفوض","expr":"passwordOk(\"abcdefgh\")","expect":false}]},{"id":"sec-02","title":"XSS: حقن السكربت","minutes":9,"mode":"js","goal":"تمنع كود غريب إنه يتنفذ في صفحتك."},{"id":"sec-03","title":"SQL Injection","minutes":9,"mode":"js","goal":"تفهم أخطر ثغرة في الباك اند."},{"id":"sec-04","title":"الصلاحيات","minutes":9,"mode":"js","goal":"تتأكد إن كل واحد يشوف اللي ليه بس."},{"id":"sec-05","title":"مشروع: تحقق كامل","minutes":12,"mode":"js","goal":"تبني دالة تحقق واحدة لكل مدخلات التسجيل."}]});
+window.CURRICULUM.push({"id":"apis","title":"APIs","subtitle":"كلّم أي خدمة في العالم","ico":"🔌","color":"#2563EB","desc":"تجيب بيانات من خدمات خارجية، تتعامل مع الأخطاء والبطء، وتصمم endpoint نظيف.","lessons":[{"id":"api-01","title":"fetch و async","minutes":9,"mode":"js","goal":"تجيب بيانات من API.","blocks":[],"task":"اكتب <code>getNames(fetchFn)</code> بتجيب من \"https://x/users\" وبترجع مصفوفة الأسماء.","starter":"async function getNames(fetchFn) {\n\n}\n","solution":"async function getNames(fetchFn) {\n  const res = await fetchFn(\"https://x/users\");\n  if (!res.ok) throw new Error(\"request failed\");\n  const data = await res.json();\n  return data.users.map((u) => u.name);\n}","hints":["fetchFn بترجع { ok, json() } — زي fetch بالظبط."],"checks":[{"label":"بترجع Promise","expr":"getNames(async () => ({ ok: true, json: async () => ({ users: [{name:\"أ\"}] }) })) instanceof Promise","expect":true}]},{"id":"api-02","title":"الأخطاء وإعادة المحاولة","minutes":9,"mode":"js","goal":"تخلي التطبيق يصبر على الشبكة."},{"id":"api-03","title":"تصميم endpoint","minutes":8,"mode":"js","goal":"ترجّع رد متوقع الشكل."},{"id":"api-04","title":"الترقيم والتخزين المؤقت","minutes":8,"mode":"js","goal":"تتعامل مع بيانات كبيرة من غير ما تبطّئ الصفحة."}]});
+window.CURRICULUM.push({"id":"fullstack","title":"فول ستاك","subtitle":"اربط الواجهة بالباك اند","ico":"🧩","color":"#2ee6a8","desc":"الجزء اللي بيخلي المشروع «تطبيق»: الواجهة بتكلم الـ API، وبتتعامل مع التحميل والأخطاء والحالة.","lessons":[{"id":"fs-01","title":"دورة البيانات","minutes":10,"mode":"js","goal":"تربط زر في الواجهة بطلب للسيرفر.","blocks":[],"task":"اكتب <code>addTask(api, state, title)</code> بترجع { tasks, error } بعد ما تنادي api.post.","starter":"async function addTask(api, state, title) {\n\n}\n","solution":"async function addTask(api, state, title) {\n  try {\n    const created = await api.post(\"/tasks\", { title });\n    return { tasks: [...state, created], error: null };\n  } catch (e) {\n    return { tasks: state, error: \"could not add task\" };\n  }\n}","hints":["try/catch، وفي النجاح رجّع مصفوفة جديدة."],"checks":[{"label":"بيضيف في النجاح","expr":"addTask({post: async () => ({id:1})}, [], \"أ\") instanceof Promise","expect":true}]},{"id":"fs-02","title":"حالات الواجهة","minutes":8,"mode":"js","goal":"تتعامل مع التحميل والفراغ والخطأ."},{"id":"fs-03","title":"مشروع: طبقة API","minutes":18,"mode":"js","goal":"تبني الطبقة اللي بتكلم السيرفر في تطبيق كامل."}]});
+window.CURRICULUM.push({"id":"projects","title":"مشاريع عملية","subtitle":"مختبر المشاريع","ico":"🛠️","color":"#ff3ea5","desc":"مشاريع حقيقية بتبنيها بنفسك من غير كوبي، وكل مشروع بيتقيّم على الناتج. دي الحاجة اللي بتحطها في الـ CV.","lessons":[{"id":"prj-01","title":"صفحة هبوط كاملة","minutes":20,"mode":"html","kind":"project","xp":80,"goal":"تبني صفحة هبوط متجاوبة بمحتوى حقيقي.","blocks":[],"task":"ابني صفحة هبوط فيها header و main فيه 3 كروت ميزات وزر، و footer، بخلفية غامقة وشبكة متجاوبة.","starter":"<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  /* كمّل الستايل */\n</style>\n<header>\n  <h1>Your Product</h1>\n  <a class=\"btn\" href=\"#\">Start</a>\n</header>\n<main>\n  <section class=\"features\">\n    <!-- 3 كروت -->\n  </section>\n</main>\n<footer>All rights reserved</footer>","solution":"<style>\n  body { background:#0b0b16; color:#fff; font-family:sans-serif; margin:0; }\n  header { display:flex; justify-content:space-between; align-items:center; padding:20px; }\n  .btn { background:#6C2BD9; color:#fff; padding:10px 18px; border-radius:10px; }\n  .features { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; padding:20px; }\n  .card { background:#12121f; border:1px solid #2a2a45; border-radius:14px; padding:18px; }\n  @media (max-width:600px){ .features { grid-template-columns:1fr; } }\n</style>\n<header><h1>Your Product</h1><a class=\"btn\" href=\"#\">Start</a></header>\n<main><section class=\"features\">\n  <div class=\"card\"><h3>Fast</h3><p>works in a second.</p></div>\n  <div class=\"card\"><h3>Secure</h3><p>your data is protected.</p></div>\n  <div class=\"card\"><h3>Free</h3><p>no fees.</p></div>\n</section></main>\n<footer>All rights reserved</footer>","hints":["الـ grid بـ repeat(3,1fr) والـ media query بتخليه عمود واحد."],"checks":[{"label":"في header و main و footer"},{"label":"3 كروت ميزات"},{"label":"الشبكة 3 أعمدة"},{"label":"في زر"},{"label":"في media query للتجاوب"}]},{"id":"prj-02","title":"آلة حاسبة","minutes":18,"mode":"js","goal":"تبني منطق آلة حاسبة بأربع عمليات."},{"id":"prj-03","title":"لعبة تخمين الرقم","minutes":16,"mode":"js","goal":"تبني منطق لعبة كاملة."},{"id":"prj-04","title":"تطبيق مهام كامل","minutes":25,"mode":"js","goal":"تبني منطق تطبيق إنتاجي بكل عملياته."}]});
+window.CURRICULUM.push({"id":"challenges","title":"تحديات","subtitle":"Challenges","ico":"🎯","color":"#FACC15","hidden":true,"desc":"تحديات قصيرة بتيست كيسز حقيقية. كل تحدي بيقيس مهارة واحدة.","lessons":[{"id":"ch-01","title":"اعكس النص","minutes":6,"mode":"js","goal":"تشتغل على النصوص والمصفوفات."},{"id":"ch-02","title":"أكبر رقم","minutes":6,"mode":"js","goal":"تلف على مصفوفة وتقارن."},{"id":"ch-03","title":"عدّ الحروف","minutes":7,"mode":"js","goal":"تستخدم كائن كعدّاد."},{"id":"ch-04","title":"FizzBuzz","minutes":8,"mode":"js","goal":"أشهر سؤال مقابلات في العالم."},{"id":"ch-05","title":"زر العدّاد","minutes":8,"mode":"js","goal":"تدمج DOM مع حدث."},{"id":"ch-06","title":"متوسط الزوجي","minutes":8,"mode":"python","goal":"تلف وتفلتر في Python."},{"id":"ch-07","title":"بطاقة شخصية","minutes":8,"mode":"html","goal":"HTML + CSS في تمرين واحد."},{"id":"ch-08","title":"تنظيف البيانات","minutes":9,"mode":"js","goal":"تتعامل مع بيانات API حقيقية."}]});
+window.CURRICULUM.push({"id":"debuglab","title":"معمل تصحيح الأخطاء","subtitle":"Debug Lab","ico":"🐞","color":"#ff5470","desc":"كود مكسور — مهمتك تلاقي الغلط وتصلّحه. كل تمرين بيشرح نوع الخطأ اللي هتتعلمه.","lessons":[{"id":"dbg-01","title":"خطأ في الحلقة","minutes":6,"mode":"js","goal":"تصلّح شرط حلقة."},{"id":"dbg-02","title":"دالة بترجع غلط","minutes":6,"mode":"js","goal":"تفرّق بين الطباعة والإرجاع."},{"id":"dbg-03","title":"المقارنة الغلط","minutes":7,"mode":"js","goal":"تفهم == مقابل ===."},{"id":"dbg-04","title":"العنصر مش موجود","minutes":7,"mode":"js","goal":"تتعامل مع null من DOM."},{"id":"dbg-05","title":"نسخ المصفوفة","minutes":8,"mode":"js","goal":"تفهم إن المصفوفة مرجع."}]});
+
+
+/* ===== l5.js?v=mc16x5 ===== */
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.CURRICULUM.push({"id":"cpp","title":"C++","subtitle":"الأداء والأنظمة من تحت","ico":"➕","color":"#5b8cff","desc":"اللغة اللي الأنظمة ومحركات الألعاب مبنية بيها. هتتعلم الشكل الصحيح للكود، إدارة الذاكرة، وإزاي تكتب برنامج سريع من غير ما يقع.","lessons":[{"id":"cpp-01","title":"أول برنامج C++","minutes":7,"mode":"cpp","goal":"تعرف هيكل أي برنامج C++ وتكتب أول واحد.","blocks":[],"task":"اكتب برنامج كامل يطبع <b>Hello Mahmoud</b> باستخدام <code>std::cout</code>، وجوّه <code>main</code>، وبيرجع 0.","starter":"// اكتب البرنامج كامل\n","solution":"#include <iostream>\n\nint main() {\n    std::cout << \"Hello Mahmoud\" << std::endl;\n    return 0;\n}","hints":["ابدأ بـ #include <iostream>","الدالة int main() { } وبعدين cout."],"checks":[{"label":"جبت مكتبة الإدخال والإخراج","must":["#include\\s*<iostream>"]},{"label":"في دالة main","must":["int\\s+main\\s*\\("]},{"label":"بتطبع بـ std::cout","must":["std::cout|using\\s+namespace\\s+std"]},{"label":"البرنامج بيرجع 0","must":["return\\s+0\\s*;"]}]},{"id":"cpp-02","title":"المتغيرات والأنواع","minutes":8,"mode":"cpp","goal":"تخزن قيم بأنواعها الصح في C++."},{"id":"cpp-03","title":"الشروط والحلقات","minutes":9,"mode":"cpp","goal":"تتحكم في مسار البرنامج وتلف على القيم."},{"id":"cpp-04","title":"الدوال","minutes":9,"mode":"cpp","goal":"تقسّم البرنامج لدوال بنوع رجوع واضح."},{"id":"cpp-05","title":"المصفوفات و vector","minutes":9,"mode":"cpp","goal":"تحفظ مجموعة قيم وتلف عليها بأمان."},{"id":"cpp-06","title":"المؤشرات والمراجع","minutes":10,"mode":"cpp","goal":"تفهم مكان القيمة في الذاكرة، وتعدّل متغير من جوه دالة."}]});
+window.CURRICULUM.push({"id":"ai","title":"الذكاء الاصطناعي","subtitle":"ابنِ موديل من الصفر بالكود","ico":"🤖","color":"#22e1ff","desc":"مش هتستخدم مكتبة جاهزة وتقول أنا بعرف AI. هنا هتبني الموديل بنفسك: بيانات، خطأ، تدريب، تقييم — بكود Python حقيقي بيشتغل جوه الصفحة.","lessons":[{"id":"ai-01","title":"إيه اللي بيعمله الموديل فعلًا","minutes":8,"mode":"python","goal":"تفهم إن الموديل دالة بتتعلم من أمثلة، مش سحر.","blocks":[],"task":"اكتب دالة <code>predict_price(sizes)</code> بترجع متوسط الأسعار في القائمة.","starter":"def predict_price(sizes):\n    # اكتب الحساب\n    pass\n","solution":"def predict_price(sizes):\n    return sum(sizes) / len(sizes)\n\nprint(predict_price([100, 120, 130]))","hints":["sum(sizes) / len(sizes)"],"checks":[{"label":"المتوسط صح","expr":"round(predict_price([100,120,130]), 2)","expect":116.67},{"label":"بيشتغل مع قائمة تانية","expr":"predict_price([10, 20])","expect":15}]},{"id":"ai-02","title":"البيانات والأخطاء","minutes":9,"mode":"python","goal":"تقيس خطأ التوقع برقم واحد."},{"id":"ai-03","title":"الانحدار الخطي","minutes":10,"mode":"python","goal":"تبني أول موديل بيتعلم علاقة بين مدخل ومخرج."},{"id":"ai-04","title":"التدريب: نزول التدرج","minutes":11,"mode":"python","goal":"تخلي الموديل يحسّن نفسه بنفسه."},{"id":"ai-05","title":"التصنيف","minutes":10,"mode":"python","goal":"تصنّف بيانات لفئتين بقاعدة اتعلمتها من الأمثلة."},{"id":"ai-06","title":"التقييم: متثقش في نفسك","minutes":10,"mode":"python","goal":"تقسّم بياناتك تدريب/اختبار وتقيس أداء حقيقي."}]});
+window.CURRICULUM.push({"id":"gamedev","title":"تطوير الألعاب","subtitle":"من الفكرة للعبة بتشتغل","ico":"🎮","color":"#ff3ea5","desc":"اللعبة مش سحر: حلقة بتشتغل 60 مرة في الثانية، فيزياء بسيطة، تصادم، ونقاط. هتكتب كل جزء بكود JavaScript حقيقي.","lessons":[{"id":"gd-01","title":"حلقة اللعبة","minutes":8,"mode":"js","goal":"تفهم إن أي لعبة هي دالة بتتكرر كل إطار.","blocks":[],"task":"اكتب <code>step(x, speed, dt)</code> بترجع الموضع الجديد بعد إطار واحد.","starter":"function step(x, speed, dt) {\n\n}\n","solution":"function step(x, speed, dt) {\n  return x + speed * dt;\n}","hints":["الموضع الجديد = القديم + السرعة × الزمن"],"checks":[{"label":"بيتحرك 60 بكسل في ثانية بسرعة 60","expr":"step(0, 60, 1)","expect":60},{"label":"نص ثانية = نص المسافة","expr":"step(0, 60, 0.5)","expect":30},{"label":"بيبدأ من مكانه الحالي","expr":"step(100, 10, 1)","expect":110}]},{"id":"gd-02","title":"الجاذبية والقفز","minutes":9,"mode":"js","goal":"تحاكي سقوط وقفز بشكل واقعي بأرقام بسيطة."},{"id":"gd-03","title":"التصادم","minutes":9,"mode":"js","goal":"تعرف إمتى جسمين لمسوا بعض."},{"id":"gd-04","title":"النقاط والمستويات","minutes":8,"mode":"js","goal":"تخلّي اللعبة تزيد صعوبة كل ما اللاعب يتقدم."},{"id":"gd-05","title":"حالة اللعبة","minutes":9,"mode":"js","goal":"تدير بداية اللعبة ونهايتها وإعادة التشغيل."},{"id":"gd-06","title":"الأداء","minutes":9,"mode":"js","goal":"تعرف إمتى اللعبة هتبقى بطيئة وإزاي تمنعها."}]});
+window.CURRICULUM.push({"id":"data","title":"علم البيانات","subtitle":"حوّل أرقام لفهم وقرار","ico":"📊","color":"#b6ff3c","desc":"البيانات مش جداول بس: تنظيف، تلخيص، اكتشاف شذوذ، وعلاقة بين متغيرين. كله بكود Python حقيقي بيشتغل قدامك.","lessons":[{"id":"ds-01","title":"تنظيف البيانات","minutes":8,"mode":"python","goal":"تشيل القيم الناقصة والغلط قبل أي تحليل.","blocks":[],"task":"اكتب <code>clean(values)</code> بترجع الأرقام الcorrectة الموجبة بس (تشيل None والنصوص والسالب).","starter":"def clean(values):\n    # اكتب التنظيف\n    pass\n","solution":"def clean(values):\n    out = []\n    for v in values:\n        if isinstance(v, bool):\n            continue\n        if not isinstance(v, (int, float)):\n            continue\n        if v < 0:\n            continue\n        out.append(v)\n    return out\n\nprint(clean([120, None, 300, \"\", 150, -1]))","hints":["isinstance(v, (int, float))","شيل السالب بـ if v < 0: continue"],"checks":[{"label":"شالت الفراغات والسالب","expr":"clean([120, None, 300, \"\", 150, -1])","expect":[120,300,150]},{"label":"قائمة فاضية بترجع فاضية","expr":"clean([])","expect":[]},{"label":"طبعت النتيجة","stdout":"[120, 300, 150]","mode":"contains"}]},{"id":"ds-02","title":"المتوسط والوسيط","minutes":9,"mode":"python","goal":"تلخّص مجموعة أرقام برقم واحد صح."},{"id":"ds-03","title":"التشتت","minutes":9,"mode":"python","goal":"تعرف إذا كانت الأرقام قريبة من بعضها ولا متفرقة."},{"id":"ds-04","title":"الشذوذ","minutes":9,"mode":"python","goal":"تكتشف القيم الشاذة أوتوماتيك."},{"id":"ds-05","title":"التجميع","minutes":9,"mode":"python","goal":"تلخّص بيانات مفصّلة حسب فئة."},{"id":"ds-06","title":"العلاقة بين متغيرين","minutes":10,"mode":"python","goal":"تعرف إذا كان في علاقة بين رقمين ولا لأ."}]});
+
+
+/* ===== l8.js?v=mc16x5 ===== */
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.CURRICULUM.push({"id":"mobile","title":"تطوير الموبايل","subtitle":"تطبيق واحد لآيفون وأندرويد","ico":"📱","color":"#22e1ff","desc":"React Native بيكتب تطبيقات موبايل بجافاسكريبت. هنا هتفهم الفرق عن الويب، الشاشات والتنقل، التخزين، والاتصال بالـ API — بكود حقيقي ومتحقق.","lessons":[{"id":"mb-01","title":"إزاي تطبيق الموبايل شغال","minutes":8,"mode":"js","goal":"تفهم الفرق بين تطبيق ويب وتطبيق موبايل أصلي.","blocks":[],"task":"اكتب <code>layoutFor(width)</code> بترجع <code>\"mobile\"</code> لو العرض أقل من 600، و<code>\"tablet\"</code> لو أقل من 1024، و<code>\"desktop\"</code> غير كده.","starter":"function layoutFor(width) {\n\n}\n","solution":"function layoutFor(width) {\n  if (width < 600) return \"mobile\";\n  if (width < 1024) return \"tablet\";\n  return \"desktop\";\n}","hints":["قارن بالترتيب من الأصغر للأكبر."],"checks":[{"label":"موبايل 390","expr":"layoutFor(390)","expect":"mobile"},{"label":"تابلت 820","expr":"layoutFor(820)","expect":"tablet"},{"label":"لابتوب 1280","expr":"layoutFor(1280)","expect":"desktop"}]},{"id":"mb-02","title":"الشاشات والتنقل","minutes":9,"mode":"js","goal":"تنظّم التطبيق كشاشات وتمرّر بيانات بينها."},{"id":"mb-03","title":"الحالة في الموبايل","minutes":9,"mode":"js","goal":"تحدّث الشاشة لما البيانات تتغير من غير ما تعيد تحميل."},{"id":"mb-04","title":"التخزين على الجهاز","minutes":9,"mode":"js","goal":"تحفظ بيانات المستخدم تفضل بعد ما يقفل التطبيق."},{"id":"mb-05","title":"الاتصال بالـ API","minutes":10,"mode":"js","goal":"تجيب بيانات من السيرفر وتتعامل مع الأخطاء."},{"id":"mb-06","title":"الأداء والبناء","minutes":9,"mode":"js","goal":"تعرف إيه اللي بيبطّأ التطبيق وإزاي تنشره."}]});
+window.CURRICULUM.push({"id":"career","title":"المسار الوظيفي","subtitle":"من أول CV لأول عرض عمل","ico":"💼","color":"#ffb020","desc":"الشغل مش كود بس: CV بيعدّي الفلتر، لينكدإن بيجيب فرص، مقابلة بتتحضّر، وعرض بتتفاوض عليه. كل درس فيه تمرين عملي بكود أو نص بتتأكد منه.","lessons":[{"id":"car-01","title":"السيرة الذاتية اللي بتعدّي","minutes":9,"mode":"js","goal":"تكتب CV بصيغة ATS بيقراها النظام والفلتر.","blocks":[],"task":"اكتب <code>bullet(project)</code> بترجع سطر إنجاز بالشكل: <code>\"Built MAHMOUD CODE — منصة تعليمية بـ 124 درس\"</code>. لو nothing impact، اكتب <code>\"Built \" + title</code> بس.","starter":"function bullet(project) {\n\n}\n","solution":"function bullet(project) {\n  if (!project.impact) return \"Built \" + project.title;\n  return \"Built \" + project.title + \" — \" + project.impact;\n}","hints":["شوف project.impact موجود ولا لأ."],"checks":[{"label":"سطر كامل بالإنجاز","expr":"bullet({title:\"MAHMOUD CODE\", impact:\"منصة تعليمية بـ 124 درس\"})","expect":"Built MAHMOUD CODE — منصة تعليمية بـ 124 درس"},{"label":"من غير إنجاز بيكتب العنوان بس","expr":"bullet({title:\"متجر\"})","expect":"Built متجر"}]},{"id":"car-02","title":"لينكدإن والبحث عن شغل","minutes":8,"mode":"js","goal":"تفلتر الفرص وتلاقي اللي يناسبك فعلًا."},{"id":"car-03","title":"إجابة STAR في المقابلة","minutes":10,"mode":"js","goal":"تجاوب على أسئلة «احكيلي عن موقف» بإجابة منظمة."},{"id":"car-04","title":"أسئلة الكود في المقابلة","minutes":10,"mode":"js","goal":"تحل مسألة قدام المقابل بصوت عالي ومنظم."},{"id":"car-05","title":"التفاوض على العرض","minutes":9,"mode":"js","goal":"تحسب صافي العرض وتتفاوض بأرقام مش إحساس."},{"id":"car-06","title":"أول 90 يوم في الشغل","minutes":9,"mode":"js","goal":"تخطط لأول 3 شهور بحيث يبقى شغلك ظاهر ومقيس."}]});
+
+
+/* ===== l9.js?v=mc16x5 ===== */
+/* MAHMOUD CODE — track + lesson index only.
+   Lesson bodies, exercises and solutions are served by the API after an access check. */
+window.CURRICULUM = window.CURRICULUM || [];
+window.CURRICULUM.push({"id":"uiux","title":"UI/UX","subtitle":"تصميم بيخلي المستخدم يوصل لحاجته","ico":"✏️","color":"#ff7ac6","desc":"الفرق بين شاشة حلوة وشاشة بتشتغل: تباين مقروء، مسافات منطقية، رحلة واضحة، ونماذج بتقول للمستخدم إيه الغلط. هتكتب القواعد كود وتقيسها.","lessons":[{"id":"ux-01","title":"إيه اللي يخلي الشاشة مفهومة","minutes":8,"mode":"js","goal":"تفحص أي شاشة بالعناصر اللي لازم تكون موجودة.","blocks":[],"task":"اكتب <code>audit(screen)</code> بترجع مصفوفة المشاكل: <code>\"missing title\"</code> لو nothing title، <code>\"primary button missing\"</code> لو nothing primaryAction، <code>\"no way out\"</code> لو nothing errorHelp ولا back.","starter":"function audit(screen) {\n\n}\n","solution":"function audit(screen) {\n  const out = [];\n  if (!screen.title) out.push(\"missing title\");\n  if (!screen.primaryAction) out.push(\"primary button missing\");\n  if (!screen.errorHelp && !screen.back) out.push(\"no way out\");\n  return out;\n}","hints":["اجمع المشاكل في مصفوفة.","اختبر كل شرط لوحده."],"checks":[{"label":"شاشة كاملة = nothing مشاكل","expr":"JSON.stringify(audit({title:\"دخول\",primaryAction:\"دخول\",errorHelp:\"مساعدة\"}))","expect":"[]"},{"label":"بيكتشف العنوان الناقص","expr":"audit({primaryAction:\"دخول\",errorHelp:\"مساعدة\"})[0]","expect":"missing title"},{"label":"بيكتشف إن no way out","expr":"audit({title:\"x\",primaryAction:\"y\"}).length","expect":1}]},{"id":"ux-02","title":"التباين والقراءة","minutes":9,"mode":"js","goal":"تحسب تباين لونين وتعرف مقروء ولا لأ."},{"id":"ux-03","title":"المسافات والخطوط","minutes":8,"mode":"js","goal":"تبني مقياس مسافات ومقياس خطوط ثابتين."},{"id":"ux-04","title":"رحلة المستخدم","minutes":9,"mode":"js","goal":"تتأكد إن كل خطوة في الرحلة ليها رجوع ومخرج."},{"id":"ux-05","title":"النماذج والأخطاء","minutes":9,"mode":"js","goal":"تكتب رسائل خطأ بتقول للمستخدم يعمل إيه."},{"id":"ux-06","title":"اختبار قابلية الاستخدام","minutes":9,"mode":"js","goal":"تقيس إذا كان التصميم شغال ولا لأ بأرقام."}]});
+
+
+/* ===== app2.js?v=my5apdv4 ===== */
+/* MAHMOUD CODE — extra pages: playground, challenges, debug lab, review, interview, mentor, verify */
+window.TRACK_CATALOG = [
+  { id: 'basics', n: 1, level: 'مبتدئ', title: 'أساسيات البرمجة', ico: '🧠', desc: 'التفكير المنطقي والخوارزميات قبل أي لغة.' },
+  { id: 'html', n: 2, level: 'مبتدئ', title: 'HTML', ico: '🧱', desc: 'هيكل صفحات الويب.' },
+  { id: 'css', n: 3, level: 'مبتدئ', title: 'CSS', ico: '🎨', desc: 'التصميم والتجاوب.' },
+  { id: 'js', n: 4, level: 'متوسط', title: 'JavaScript', ico: '⚙️', desc: 'المنطق والتفاعل.' },
+  { id: 'react', n: 5, level: 'متوسط', title: 'React', ico: '⚛️', desc: 'واجهات حديثة بمكوّنات.' },
+  { id: 'python', n: 6, level: 'متوسط', title: 'Python', ico: '🐍', desc: 'الباك اند والبيانات والذكاء الاصطناعي.' },
+  { id: 'backend', n: 7, level: 'متقدم', title: 'تطوير الباك اند', ico: '🖥️', desc: 'سيرفرات و APIs وأمان.' },
+  { id: 'databases', n: 8, level: 'متقدم', title: 'قواعد البيانات', ico: '🧮', desc: 'SQL وتصميم الجداول.' },
+  { id: 'git', n: 9, level: 'مبتدئ', title: 'Git و GitHub', ico: '🌿', desc: 'حفظ الشغل والعمل الجماعي.' },
+  { id: 'projects', n: 10, level: 'احترافي', title: 'مختبر المشاريع', ico: '🛠️', desc: 'مشاريع حقيقية بتقييم.' },
+  { id: 'cpp', n: 11, level: 'متقدم', title: 'C++', ico: '➕', desc: 'الأداء والأنظمة: المتغيرات، الدوال، vector، والمؤشرات.' },
+  { id: 'fullstack', n: 12, level: 'احترافي', title: 'فول ستاك', ico: '🧩', desc: 'دورة البيانات وحالات الواجهة.' },
+  { id: 'apis', n: 13, level: 'متقدم', title: 'APIs والتكامل', ico: '🔌', desc: 'fetch وأخطاء وتصميم endpoints.' },
+  { id: 'security', n: 14, level: 'احترافي', title: 'الأمان السيبراني', ico: '🛡️', desc: 'الثغرات الأشهر وإزاي تسدها.' },
+  { id: 'ai', n: 15, level: 'احترافي', title: 'الذكاء الاصطناعي', ico: '🤖', desc: 'ابنِ موديل من الصفر: خطأ، تدريب، تصنيف، وتقييم.' },
+  { id: 'algorithms', n: 16, level: 'متقدم', title: 'الخوارزميات وهياكل البيانات', ico: '🧩', desc: 'التفكير الخوارزمي للمقابلات: تكلفة، بحث، وترتيب.' },
+  { id: 'uiux', n: 17, level: 'متوسط', title: 'UI/UX', ico: '✏️', desc: 'تباين، مسافات، رحلة المستخدم، واختبار قابلية الاستخدام.' }
+];
+
+window.INTERVIEW = [
+  { q: 'عرّف نفسك في 30 ثانية كمطوّر.', a: 'اسمك + آخر مشروع عملته + التقنيات اللي استخدمتها + إيه اللي بتتعلمه دلوقتي. مفيش حياة شخصية، ومفيش مبالغة.', tag: 'عام' },
+  { q: 'إيه الفرق بين let و const و var؟', a: 'let متغير بيتغير في نطاق البلوك، const ثابت الإسناد (بس محتوى الكائن ممكن يتغير)، var قديمة ونطاقها الدالة وبترفع للأعلى (hoisting).', tag: 'JavaScript' },
+  { q: 'إيه الفرق بين == و ===؟', a: '== بتقارن بعد تحويل النوع، === بتقارن النوع والقيمة. استخدم === دايمًا.', tag: 'JavaScript' },
+  { q: 'إيه الـ DOM؟', a: 'تمثيل الصفحة كشجرة عناصر في الذاكرة، وJS بتقرا وتعدّل فيها.', tag: 'JavaScript' },
+  { q: 'إيه الفرق بين margin و padding؟', a: 'padding مسافة جوه العنصر بين المحتوى والإطار، margin مسافة بره العنصر.', tag: 'CSS' },
+  { q: 'إزاي تعمل تصميم متجاوب؟', a: 'viewport meta + وحدات مرنة + flexbox/grid + media queries، وابدأ من الموبايل.', tag: 'CSS' },
+  { q: 'إيه اللي بيحصل لما تكتب URL وتدوس Enter؟', a: 'DNS بيحوّل الدومين لـ IP، اتصال TCP/TLS، request HTTP، السيرفر بيرد، المتصفح بيرسم. (بالترتيب ده).', tag: 'عام' },
+  { q: 'إيه كود الحالة 200 و 404 و 500؟', a: '200 نجاح، 404 المورد مش موجود، 500 خطأ في السيرفر.', tag: 'Backend' },
+  { q: 'إيه الفرق بين GET و POST؟', a: 'GET بيقرا بيانات ومفيش body، POST بيبعت بيانات في الـ body وبيعمل تغيير.', tag: 'Backend' },
+  { q: 'إيه وظيفة git branch؟', a: 'بتعمل خط تطوير مستقل عشان تجرب من غير ما تأثر على الفرع الأساسي.', tag: 'Git' },
+  { q: 'إيه هو الـ closure في JS؟', a: 'دالة بتتذكر المتغيرات اللي في النطاق اللي اتولدت فيه حتى بعد ما الدالة الأم تخلص.', tag: 'JavaScript' },
+  { q: 'لو عندك مشروع كبير، إزاي تبدأ فيه؟', a: 'تفكيك لمهام صغيرة، تصميم البيانات، بناء أصغر نسخة شغالة (MVP)، اختبار، بعدين توسيع.', tag: 'عام' }
+];
+
+window.REVIEW = [
+  { code: 'for (let i = 0; i <= arr.length; i++) {\n  sum += arr[i];\n}', q: 'إيه المشكلة في الكود ده؟', opts: ['مفيش مشكلة', 'الشرط <= بيعدي حدود المصفوفة فبيجمع undefined', 'لازم var بدل let', 'sum لازم تكون const'], a: 1, why: 'آخر فهرس هو length-1، فـ <= بيوصل لعنصر مش موجود.' },
+  { code: 'const user = null;\nconsole.log(user.name);', q: 'إيه اللي هيحصل؟', opts: ['هيطبع null', 'هيطبع undefined', 'TypeError: cannot read property of null', 'هيشتغل عادي'], a: 2, why: 'قراءة خاصية من null بترمي TypeError.' },
+  { code: 'function add(a, b) {\n  a + b;\n}', q: 'إيه الغلط؟', opts: ['المعاملات غلط', 'نسينا return فالدالة بترجع undefined', 'لازم console.log', 'مفيش غلط'], a: 1, why: 'بدون return الدالة بترجع undefined.' },
+  { code: 'document.querySelector(".btn").addEventListener("click", doThing());', q: 'إيه المشكلة؟', opts: ['مفيش مشكلة', 'بنستدعي doThing فورًا بدل ما نمررها', 'addEventListener غلط', 'لازم onclick'], a: 1, why: 'الأقواس بتنفّذ الدالة وقت التعريف — المطلوب تمرير الدالة نفسها.' },
+  { code: 'const arr = [1,2,3];\nconst copy = arr;\ncopy.push(4);', q: 'إيه النتيجة على arr؟', opts: ['arr فضلت [1,2,3]', 'arr بقت [1,2,3,4] لأن copy مرجع لنفس المصفوفة', 'خطأ', 'arr بقت [4]'], a: 1, why: 'الإسناد بينسخ المرجع مش القيمة.' },
+  { code: 'if (score = 90) {\n  pass();\n}', q: 'إيه الغلط؟', opts: ['مفيش غلط', 'استخدمنا = بدل === فده إسناد مش مقارنة', 'لازم else', 'score لازم تكون let'], a: 1, why: '= إسناد، والمقارنة ===.' },
+  { code: 'body { color: #fff }\n/* الخلفية بيضاء والنص مش ظاهر */', q: 'إيه الحل الصح؟', opts: ['نكبر الخط', 'نحدد خلفية غامقة أو نص غامق — لازم تباين كافي', 'نشيل color', 'مفيش مشكلة'], a: 1, why: 'نص أبيض على خلفية بيضاء = تباين صفر، لازم تباين كافي للقراءة.' },
+  { code: 'for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}', q: 'إيه اللي هيطبع؟', opts: ['0 1 2', '3 3 3', '0 0 0', 'خطأ'], a: 1, why: 'var مش بلوكية، فكل الدوال بتشوف نفس i بعد ما الحلقة خلصت.' }
+];
