@@ -1,7 +1,7 @@
 /* MAHMOUD CODE — student dashboard (#/dashboard): stats, skills, badges, shortcuts */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
-  var me = null, prog = null, busy = false;
+  var me = null, prog = null, busy = false, meErr = false, progErr = false;
 
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function app() { return document.getElementById('app'); }
@@ -23,11 +23,13 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
+  var retrying = false;
   async function load() {
     if ((me && prog) || busy || !token()) return;
+    if ((meErr || progErr) && !retrying) return;   /* فشل قبل كده: نستنى المستخدم يدوس «جرّب تاني» */
     busy = true;
-    try { me = await get('/me'); } catch (e) { me = null; }
-    try { prog = (await get('/me/progress')).lessons || {}; } catch (e) { prog = {}; }
+    try { me = await get('/me'); meErr = false; } catch (e) { me = null; meErr = true; }
+    try { prog = (await get('/me/progress')).lessons || {}; progErr = false; } catch (e) { prog = {}; progErr = true; }
     busy = false;
   }
 
@@ -50,16 +52,20 @@
       '<div class="sec-head"><div><h1 style="margin:0;font-size:clamp(20px,5vw,26px)">لوحة الطالب</h1>' +
       '<p class="crumb" style="margin:6px 0 0">' + esc(u.name || '') + (lvlName ? ' · ' + esc(lvlName) : '') + '</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/courses">الكورسات</a></div>' +
+      ((meErr || progErr) ? '<div class="card" style="border-color:rgba(248,113,113,.45)"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+        '<div style="flex:1;min-width:180px"><b style="font-size:15px">مش قادر أجيب بياناتك دلوقتي</b>' +
+        '<div class="crumb" style="margin:4px 0 0">يمكن النت قطع. الأرقام تحت مش ظاهرة لحد ما الاتصال يرجع.</div></div>' +
+        '<button class="btn btn-primary btn-sm" data-dretry="1">جرّب تاني</button></div></div>' : '') +
       '<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
-      '<div style="flex:1;min-width:150px"><div class="crumb">المستوى ' + lvl + '</div>' +
-      '<div style="font-weight:800;font-size:16px">' + xp + ' XP' + (nextXp ? ' <span style="font-weight:400;color:var(--muted);font-size:12.5px">من ' + nextXp + '</span>' : '') + '</div>' +
+      '<div style="flex:1;min-width:150px"><div class="crumb">المستوى ' + (meErr ? '—' : lvl) + '</div>' +
+      '<div style="font-weight:800;font-size:16px">' + (meErr ? '—' : xp + ' XP' + (nextXp ? ' <span style="font-weight:400;color:var(--muted);font-size:12.5px">من ' + nextXp + '</span>' : '')) + '</div>' +
       '<div class="d-bar">' + (pct > 0 ? '<i style="width:' + pct + '%"></i>' : '') + '</div></div>' +
-      '<div class="stat" style="min-width:96px"><b>' + done + '</b><span>درس مكتمل</span></div>' +
-      '<div class="stat" style="min-width:96px"><b>' + (u.streak && u.streak.count != null ? u.streak.count : 0) + '</b><span>يوم ستريك</span></div>' +
+      '<div class="stat" style="min-width:96px"><b>' + (progErr ? '—' : done) + '</b><span>درس مكتمل</span></div>' +
+      '<div class="stat" style="min-width:96px"><b>' + (meErr ? '—' : (u.streak && u.streak.count != null ? u.streak.count : 0)) + '</b><span>يوم ستريك</span></div>' +
       '</div></div>' +
       '<div class="sec-head" style="margin-top:18px"><div><h3 style="margin:0">مهاراتك</h3><p class="crumb" style="margin:4px 0 0">أعلى 5 مسارات في التقدم</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/roadmap">كل المسارات</a></div>' +
-      '<div class="card">' + (tracks.slice(0, 5).map(function (t) {
+      '<div class="card">' + (progErr ? '<div class="crumb">مش قادر أجيب تقدمك دلوقتي — جرّب تاني بعد شوية.</div>' : tracks.slice(0, 5).map(function (t) {
         return '<div style="border-top:1px solid var(--line);padding:9px 0">' +
           '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><b>' + esc(t.title) + '</b><span class="crumb">' + t.d + '/' + t.n + '</span></div>' +
           '<div class="d-bar">' + (t.pct > 0 ? '<i style="width:' + t.pct + '%"></i>' : '') + '</div></div>';
@@ -77,6 +83,14 @@
         var p = s.split('|');
         return '<a class="btn btn-ghost btn-sm" href="' + p[0] + '">' + p[1] + '</a>';
       }).join('') + '</div></section>';
+
+    var rb = a.querySelector('[data-dretry]');
+    if (rb) rb.addEventListener('click', function () {
+      meErr = false; progErr = false; me = null; prog = null; retrying = true;
+      rb.disabled = true; rb.textContent = 'بجيب…';
+      draw();
+      load().then(function () { retrying = false; if (isDash()) draw(); });
+    });
   }
 
   async function render() {

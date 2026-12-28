@@ -425,6 +425,15 @@
     var host = window.modal('<div id="mcXtraHost"></div>');
     host = document.getElementById('mcXtraHost') || host;
     if (!host) return;
+    /* محرر صغير جوه النافذة: الأدوات بتشتغل على كود المشهد، وتقدر تعدّله قبل ما تجرّب */
+    var startCode = currentCode();   /* قبل ما المحرر يتضاف للصفحة، وإلا هيقرا نفسه وهو فاضي */
+    var edWrap = document.createElement('div');
+    edWrap.style.cssText = 'margin-bottom:12px';
+    edWrap.innerHTML = '<div class="crumb" style="margin-bottom:6px">الكود اللي هتشتغل عليه — تقدر تعدّله</div>' +
+      '<textarea id="mcXtraEd" spellcheck="false" dir="ltr" placeholder="اكتب كود هنا…" style="width:100%;min-height:120px;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:#08080f;color:#e5e7eb;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;direction:ltr;text-align:left"></textarea>';
+    host.appendChild(edWrap);
+    var edTa = edWrap.querySelector('#mcXtraEd');
+    if (edTa) edTa.value = startCode;
     try {
       if (kind === 'predict') predictPanel(host);
       else if (kind === 'trace') tracePanel(host);
@@ -470,15 +479,47 @@
   }
 
   /* ---------- zero confusion: step execution + predict ---------- */
+  (function xtraCss() {
+    /* نافذة الأدوات على الموبايل: الكود الطويل بيمدّد النافذة برّه الشاشة — نمنعه */
+    var st = document.createElement('style');
+    st.textContent = '#mcXtraHost,#mcXtraHost .card{max-width:100%;min-width:0}' +
+      '#mcXtraHost{overflow-x:hidden}' +
+      '#mcXtraHost pre{max-width:100%;overflow-x:auto;white-space:pre}' +
+      '#mcXtraHost code{word-break:normal}' +
+      '#mcXtraHost textarea{box-sizing:border-box;max-width:100%;width:100%}' +
+      /* النافذة نفسها كانت بتتوسّع برّه الشاشة لما جواها كود طويل */
+      '.modal{min-width:0;max-width:100%}' +
+      '#modalBody{min-width:0;max-width:100%;overflow-x:hidden}' +
+      '#modalBody pre{max-width:100%;overflow-x:auto}';
+    document.head.appendChild(st);
+  })();
+
   function currentCode() {
+    const mine = document.getElementById('mcXtraEd');       /* المحرر اللي جوه نافذة الأداة نفسها */
+    if (mine) return mine.value;
     const wrap = document.querySelector('.CodeMirror');
     if (wrap && wrap.CodeMirror && typeof wrap.CodeMirror.getValue === 'function') {
       try { return wrap.CodeMirror.getValue(); } catch (e) { }
     }
     const ta = document.querySelector('#editor');
-    return ta ? ta.value : '';
+    if (ta) return ta.value;
+    if (typeof window.__mcCurrentCode === 'function') {     /* كود المشهد الحالي في مشغّل الدروس */
+      try { const c = window.__mcCurrentCode(); if (c) return c; } catch (e) { }
+    }
+    const pre = document.querySelector('#scCodeCard pre code, #scRunCard pre code');
+    return pre ? pre.textContent : '';
   }
   function norm(s) { return String(s || '').replace(/\r/g, '').split('\n').map((x) => x.trim()).filter(Boolean).join('\n'); }
+
+  /* المفسّر اللي بنستخدمه بيفهم JavaScript بس — لازم نقول ده للطالب بدل ما نطلّع خطأ غريب */
+  function langOf(code) {
+    const c = String(code || '');
+    if (/#include|std::|cout\s*<<|cin\s*>>/.test(c)) return 'cpp';
+    if (/^\s*(def\s+\w+\s*\(|import\s+\w+|from\s+\w+\s+import|print\s*\()/m.test(c)) return 'python';
+    if (/System\.out\.println|public\s+static\s+void\s+main/.test(c)) return 'java';
+    return 'js';
+  }
+  const LANG_NAME = { js: 'JavaScript', cpp: 'C++', python: 'Python', java: 'Java' };
 
   function renderTrace(host, code, line) {
     const r = window.MCTrace.run(code);
@@ -528,12 +569,17 @@
     box.innerHTML = '<div class="crumb">تنفيذ خطوة بخطوة + الذاكرة</div>' +
       '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 12px">شوف الكود وهو بيشتغل: السطر اللي بيتنفذ دلوقتي، وقيم المتغيرات بعد كل خطوة.</p>' +
       '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="trRun">شغّل خطوة بخطوة</button>' +
-      '<span class="crumb" id="trHint">بيشتغل على الكود اللي في المحرر فوق</span></div>' +
+      '<span class="crumb" id="trHint">بيشتغل على الكود اللي فوق</span></div>' +
       '<div id="trHost"></div>';
     (host || xtraSlot() || app).appendChild(box);
     box.querySelector('#trRun').onclick = () => {
       const code = currentCode();
-      if (!code.trim()) { box.querySelector('#trHost').innerHTML = '<div class="callout warn">المحرر فاضي.</div>'; return; }
+      if (!code.trim()) { box.querySelector('#trHost').innerHTML = '<div class="callout warn">مفيش كود في المستطيل اللي فوق — اكتب سطرين وجرّب تاني.</div>'; return; }
+      const lg = langOf(code);
+      if (lg !== 'js') {
+        box.querySelector('#trHost').innerHTML = '<div class="callout warn">التتبع خطوة بخطوة شغال على دروس JavaScript. الكود ده ' + LANG_NAME[lg] + ' — شوف «الناتج» في المشهد، أو استخدم «شرح إضافي» لشرح السطر بسطر.</div>';
+        return;
+      }
       renderTrace(box.querySelector('#trHost'), code);
     };
   }
@@ -559,10 +605,17 @@
     box.querySelector('#predGo').onclick = () => {
       const guess = box.querySelector('#predIn').value;
       const code = currentCode();
-      if (!code.trim()) { box.querySelector('#predMsg').textContent = 'المحرر فاضي — اكتب كود الأول.'; return; }
-      const r = window.MCTrace.run(code);
-      if (!r.ok) { box.querySelector('#predMsg').textContent = 'الكود فيه مشكلة: ' + r.error; return; }
-      const actual = r.logs.join('\n');
+      if (!code.trim()) { box.querySelector('#predMsg').textContent = 'مفيش كود في المستطيل اللي فوق — اكتب كود الأول.'; return; }
+      let actual;
+      if (langOf(code) === 'js') {
+        const r = window.MCTrace.run(code);
+        if (!r.ok) { box.querySelector('#predMsg').textContent = 'مش قادر أشغّل الكود: ' + r.error; return; }
+        actual = r.logs.join('\n');
+      } else {
+        const exp = (typeof window.__mcExpectedOutput === 'function') ? String(window.__mcExpectedOutput() || '') : '';
+        if (!exp.trim()) { box.querySelector('#predMsg').textContent = 'المشهد ده مفيهوش ناتج متوقع، فمفيش حاجة أقارن بيها. جرّب مشهد فيه ناتج.'; return; }
+        actual = exp;
+      }
       const ok = norm(guess) === norm(actual);
       const msg = box.querySelector('#predMsg');
       msg.innerHTML = ok

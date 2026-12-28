@@ -51,7 +51,9 @@
     if (hit) { setErr(hit[0], hit[1]); return; }
     if (e.status === 404) { setErr('rpId', 'مفيش حساب بالبريد الإلكتروني أو الرقم ده.'); return; }
     if (e.status === 400) { setErr('rpAll', e.server || 'البيانات مش مظبوطة — راجع اللي كتبته.'); return; }
-    setErr('rpAll', e.server || e.message || 'حصلت مشكلة — جرّب تاني.');
+    if (!e.status || /failed to fetch|networkerror|load failed/i.test(e.message || '')) { setErr('rpAll', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.'); return; }
+    if (e.status >= 500) { setErr('rpAll', 'السيرفر مش متاح دلوقتي — جرّب تاني بعد لحظة.'); return; }
+    setErr('rpAll', e.server || 'حصلت مشكلة — جرّب تاني.');
   }
 
   function setErr(id, text) {
@@ -92,13 +94,17 @@
     w.setAttribute('data-mc-rp', '1');
     w.id = 'rpForm';
     w.innerHTML = '<h3 style="margin:0 0 4px;font-size:18px">استرجاع كلمة السر</h3>' +
-      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 14px">اكتب البريد الإلكتروني أو رقم الموبايل، والكود اللي وصلك، وكلمة السر الجديد.</p>' +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 12px">الخطوة الواحدة: رقمك أو بريدك + كود الاسترجاع + كلمة السر الجديدة. الكود مش بيوصلك في رسالة — هو اللي ظهرلك وقت التسجيل، شكله <b dir="ltr">RC-XXXX-XXXX-XXXX</b>.</p>' +
       field('rpId', 'البريد الإلكتروني أو رقم الموبايل', 'text', ' dir="ltr" autocomplete="username" placeholder="you@example.com أو 01xxxxxxxxx"') +
-      field('rpCode', 'الكود', 'text', ' dir="ltr" autocomplete="one-time-code" placeholder="الكود اللي في الرسالة"') +
+      field('rpCode', 'كود الاسترجاع', 'text', ' dir="ltr" autocomplete="one-time-code" placeholder="RC-XXXX-XXXX-XXXX"') +
       field('rpPass', 'كلمة السر الجديد', 'password', ' autocomplete="new-password" placeholder="٨ حروف على الأقل"') +
       field('rpPass2', 'تأكيد كلمة السر', 'password', ' autocomplete="new-password" placeholder="نفس كلمة السر"') +
       '<div class="mcauth-e" id="rpAllE" style="margin-bottom:6px"></div>' +
       '<button class="mcauth-go" id="rpGo" data-mc-rp="1">غيّر كلمة السر</button>' +
+      '<div data-mc-rp="1" style="margin:12px 0 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)">' +
+        '<div style="font-size:12.5px;color:var(--muted);line-height:1.75"><b style="color:var(--fg)">مش معاك الكود؟</b> لو دخلت حسابك قبل كده: إعدادات الحساب ← «كود استرجاع جديد». ولو الكود ضاع خالص، كلّمنا على واتساب ونبعتلك واحد جديد بعد ما نتأكد من حسابك.</div>' +
+        '<a class="btn btn-ghost btn-sm" data-mc-rp="1" style="margin-top:8px" href="https://wa.me/201558288143?text=' + encodeURIComponent('عايز أستعيد كلمة السر في MAHMOUD CODE — محتاج كود استرجاع') + '" target="_blank" rel="noopener">اطلب كود من واتساب</a>' +
+      '</div>' +
       '<a href="#/account" class="mcauth-alt" id="rpBack" data-mc-rp="1">رجوع للدخول</a>';
     c.appendChild(w);
     var go = document.getElementById('rpGo');
@@ -125,7 +131,7 @@
     var isPhone = digits.length >= 8 && /^[+0-9 ]+$/.test(id);
     if (!id) { setErr('rpId', 'اكتب البريد الإلكتروني أو رقم الموبايل.'); return; }
     if (!isMail && !isPhone) { setErr('rpId', 'اكتب إيميل أو رقم موبايل صح.'); return; }
-    if (code.length < 4) { setErr('rpCode', 'اكتب الكود اللي وصلك.'); return; }
+    if (code.length < 4) { setErr('rpCode', 'اكتب كود الاسترجاع (RC-XXXX-XXXX-XXXX).'); return; }
     if (pass.length < 8) { setErr('rpPass', 'كلمة السر ضعيف — ٨ حروف على الأقل ومعاه أرقام.'); return; }
     if (pass !== pass2) { setErr('rpPass2', 'كلمتا السر مش متطابقتين.'); return; }
     var btn = document.getElementById('rpGo');

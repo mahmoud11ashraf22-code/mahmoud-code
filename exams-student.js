@@ -11,7 +11,28 @@
   function arg() { return hash().split('/')[1] || ''; }
   function toast(m, k) { if (window.toast) window.toast(m, k); }
 
+  /* أي فشل شبكة أو سيرفر يتحوّل لرسالة عربي مفهومة — ممنوع "Failed to fetch" توصل للطالب */
+  function friendly(e) {
+    var m = (e && e.message) || '';
+    if (!e || e.status === 0 || /failed to fetch|networkerror|load failed|network request failed/i.test(m)) return 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.';
+    if (e.status === 401 || e.code === 'unauthorized') return 'جلستك انتهت — سجّل دخول تاني.';
+    if (e.status === 429 || e.code === 'rate_limited') return 'وصلت لحد المحاولات — جرّب تاني بعد شوية.';
+    if (e.status >= 500) return 'السيرفر مش متاح دلوقتي — جرّب تاني بعد لحظة.';
+    if (/^HTTP \d+$/.test(m)) return 'حصلت مشكلة في السيرفر — جرّب تاني.';
+    return m || 'حصلت مشكلة — جرّب تاني.';
+  }
+
+  /* حماية من الدبل-كليك: نفس طلب الـPOST مبيتبعتش مرتين وهو في الطريق */
+  var __inflight = {};
   async function api(path, opts) {
+    opts = opts || {};
+    var post = String(opts.method || 'GET').toUpperCase() === 'POST';
+    var k = post ? (path + '|' + (opts.body ? JSON.stringify(opts.body) : '')) : '';
+    if (post && __inflight[k]) { var de = new Error('الطلب ده اتبعت خلاص — استنى رد السيرفر لحظة.'); de.code = 'duplicate_inflight'; throw de; }
+    if (post) __inflight[k] = 1;
+    try { return await apiRaw(path, opts); } finally { if (post) delete __inflight[k]; }
+  }
+  async function apiRaw(path, opts) {
     opts = opts || {};
     var r = await fetch(API + path, {
       method: opts.method || 'GET',
@@ -49,8 +70,14 @@
     var j;
     try { j = await api('/exams?limit=50&offset=0' + (st.track ? '&track=' + encodeURIComponent(st.track) : '')); }
     catch (e) {
-      var box = a.querySelector('#acBox') || a.querySelector('.card');
-      a.innerHTML = '<section class="sec" style="padding-top:10px"><div class="card" style="color:#f87171">' + esc(e.code === 'unauthorized' ? 'جلستك انتهت — سجّل دخول تاني.' : e.message) + '</div></section>';
+      a.innerHTML = '<section class="sec" style="padding-top:10px"><div class="card" style="text-align:center;padding:30px">' +
+        '<h3 style="margin:0">' + esc(friendly(e)) + '</h3>' +
+        '<p style="color:var(--muted);margin:8px 0 16px">الاختبارات محتاجة اتصال بالسيرفر عشان نعرف المتاح والنتايج.</p>' +
+        '<button class="btn btn-primary btn-sm" data-ere="1">جرّب تاني</button>' +
+        (e.code === 'unauthorized' ? ' <a class="btn btn-ghost btn-sm" href="#/account">تسجيل الدخول</a>' : '') +
+        '</div></section>';
+      var rb = a.querySelector('[data-ere]');
+      if (rb) rb.addEventListener('click', function () { rb.disabled = true; rb.textContent = 'بجيب…'; renderList(); });
       return;
     }
     var rows = j.exams || [];
@@ -109,8 +136,12 @@
       opening = '';
       if (e.code === 'exam_not_found') { badIds[id] = 1; notFoundCard(); return; }
       if (e.status === 429 || e.code === 'rate_limited') { shell('<div class="card" style="text-align:center;padding:30px"><h3>وصلت لحد ٥ محاولات النهاردة</h3><p style="color:var(--muted);margin:6px 0 14px">جرّب تاني بكرة، أو راجع دروس المسار الأول.</p><a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', ''); return; }
-      var msg = e.code === 'exam_empty' ? 'الاختبار ده لسه من غير أسئلة.' : (e.message || 'مش قادر أفتح الاختبار.');
-      shell('<div class="card" style="text-align:center;padding:30px"><h3>' + esc(msg) + '</h3><a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', '');
+      var msg = e.code === 'exam_empty' ? 'الاختبار ده لسه من غير أسئلة.' : friendly(e);
+      var ca = shell('<div class="card" style="text-align:center;padding:30px"><h3 style="margin:0">' + esc(msg) + '</h3>' +
+        '<p style="color:var(--muted);margin:8px 0 16px">الاختبار مش هيتفتح غير لما الاتصال يرجع.</p>' +
+        '<button class="btn btn-primary btn-sm" data-ore="1">جرّب تاني</button> <a class="btn btn-ghost btn-sm" href="#/exams">رجوع للاختبارات</a></div>', 'الاختبار', '');
+      var orb = ca && ca.querySelector('[data-ore]');
+      if (orb) orb.addEventListener('click', function () { orb.disabled = true; orb.textContent = 'بفتح…'; st.id = ''; openExam(id); });
       return;
     }
     var x = j.exam || {};
@@ -235,7 +266,7 @@
       r = await api('/me/exams/' + encodeURIComponent(st.exam.id) + '/submit', { method: 'POST', body: { answers: st.answers } });
     } catch (e) {
       st.submitted = false;
-      var m = e.code === 'exam_empty' ? 'الاختبار ده من غير أسئلة.' : e.code === 'invalid_answers' ? 'الإجابات مش مظبوطة — جرّب حدّث الصفحة.' : (e.status === 429 || e.code === 'rate_limited') ? 'وصلت لحد ٥ محاولات النهاردة للاختبار ده — جرّب تاني بكرة.' : (e.message || 'مش قادر أسلّم.');
+      var m = e.code === 'exam_empty' ? 'الاختبار ده من غير أسئلة.' : e.code === 'invalid_answers' ? 'الإجابات مش مظبوطة — جرّب حدّث الصفحة.' : (e.status === 429 || e.code === 'rate_limited') ? 'وصلت لحد ٥ محاولات النهاردة للاختبار ده — جرّب تاني بكرة.' : friendly(e);
       if (msg) { msg.textContent = m; msg.style.color = '#f87171'; }
       if (btn) btn.disabled = false;
       return;

@@ -43,7 +43,17 @@
   function isRefs() { var p = parts(); return p[0] === 'courses' && p[1] === 'referrals'; }
   function mine() { return isStore() || isPay() || isOrders() || isRefs(); }
 
+  /* حماية من الدبل-كليك: نفس طلب الـPOST مبيتبعتش مرتين وهو في الطريق */
+  var __inflight = {};
   async function call(path, opts) {
+    opts = opts || {};
+    var post = String(opts.method || 'GET').toUpperCase() === 'POST';
+    var k = post ? (path + '|' + (opts.body ? JSON.stringify(opts.body) : '')) : '';
+    if (post && __inflight[k]) { var de = new Error('الطلب ده اتبعت خلاص — استنى رد السيرفر لحظة.'); de.code = 'duplicate_inflight'; throw de; }
+    if (post) __inflight[k] = 1;
+    try { return await callRaw(path, opts); } finally { if (post) delete __inflight[k]; }
+  }
+  async function callRaw(path, opts) {
     opts = opts || {};
     var auth = (token() && !opts.anon) ? { authorization: 'Bearer ' + token() } : {};
     var r = await fetch(API + path, {

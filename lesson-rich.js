@@ -30,6 +30,22 @@
 
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* العربي جوه الكود: الكود كله LTR، فأي مقطع عربي جواه لازم يبقى RTL run لوحده
+     وإلا الكلمات والرموز حواليه بتتقلب (cout << "أهلاً" كانت بتطلع مقلوبة) */
+  var AR_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[ \t]+[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
+  function codeHtml(txt) {
+    var s = String(txt == null ? '' : txt);
+    var out = '', last = 0, m;
+    AR_RUN.lastIndex = 0;
+    while ((m = AR_RUN.exec(s))) {
+      out += esc(s.slice(last, m.index));
+      out += '<bdi dir="rtl">' + esc(m[0]) + '</bdi>';
+      last = m.index + m[0].length;
+    }
+    out += esc(s.slice(last));
+    return out;
+  }
+
 
   /* split a plain-text lesson body into readable blocks */
   /* Latin words / code inside Arabic prose flip under RTL — isolate each run (LRI…PDI) */
@@ -52,7 +68,7 @@
       var ln = lines[i];
       if (/^\s*```/.test(ln)) {
         flushP();
-        if (code === null) { code = []; } else { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = null; }
+        if (code === null) { code = []; } else { out.push('<pre><code>' + codeHtml(code.join('\n')) + '</code></pre>'); code = null; }
         continue;
       }
       if (code !== null) { code.push(ln); continue; }
@@ -60,7 +76,7 @@
       if (/^\s*(▸|#{1,3}\s|—\s)/.test(ln)) { flushP(); out.push('<h3>' + esc(ln.replace(/^\s*(▸|#{1,3})\s*/, '')) + '</h3>'); continue; }
       buf.push(ln.trim());
     }
-    if (code !== null && code.length) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+    if (code !== null && code.length) out.push('<pre><code>' + codeHtml(code.join('\n')) + '</code></pre>');
     flushP();
     return out.join('');
   }

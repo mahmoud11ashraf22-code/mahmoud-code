@@ -36,6 +36,28 @@
     st.textContent = 'body.mc-scenes-mode #app > *:not(#mcScenes){display:none!important}';
     document.head.appendChild(st);
   })();
+  /* مش كل مشهد عنده صورة حقيقية: بعض المشاهد فيها placeholder زي "file-to-browser" — منعرضهوش */
+  function imgOk(u) {
+    var v = String(u == null ? '' : u).trim();
+    if (!v || v === 'file-to-browser' || v === 'null' || v === 'undefined') return false;
+    return /^(https?:\/\/|data:image\/|\/|\.\/)/i.test(v);
+  }
+  /* العربي جوه الكود: الكود كله LTR، فأي مقطع عربي جواه لازم يبقى RTL run لوحده
+     وإلا الكلمات والرموز حواليه بتتقلب (cout << "أهلاً" كانت بتطلع مقلوبة) */
+  var AR_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[ \t]+[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
+  function codeHtml(txt) {
+    var s = String(txt == null ? '' : txt);
+    var out = '', last = 0, m;
+    AR_RUN.lastIndex = 0;
+    while ((m = AR_RUN.exec(s))) {
+      out += esc(s.slice(last, m.index));
+      out += '<bdi dir="rtl">' + esc(m[0]) + '</bdi>';
+      last = m.index + m[0].length;
+    }
+    out += esc(s.slice(last));
+    return out;
+  }
+
   function minutes(m) { return (!m || Number(m) < 1) ? 'دقايق قليلة' : Math.round(Number(m)) + ' دقيقة'; }
 
   async function load(id) {
@@ -60,6 +82,9 @@
   }
 
   function scene() { return (st.data.scenes || [])[st.i] || {}; }
+  /* أدوات الدرس (توقّع الناتج / التتبع / شرح إضافي) بتشتغل على كود المشهد الحالي */
+  window.__mcCurrentCode = function () { try { return String(scene().code || ''); } catch (e) { return ''; } };
+  window.__mcExpectedOutput = function () { try { var s = scene(); return String((s && (s.expected_output != null ? s.expected_output : s.expected)) || ''); } catch (e) { return ''; } };
 
   /* Latin words and code inside Arabic text get flipped by RTL. Wrap each run in LRI…PDI isolates. */
   function isolate(txt) {
@@ -84,14 +109,42 @@
     }).join('');
   }
 
+  /* ترتيب خيارات الكويز: بنخلطها وقت العرض بس، والترتيب ثابت لنفس المشهد
+     (مفتاحه lesson + رقم المشهد) عشان ميتغيرش لو الطالب رجع للمشهد تاني. */
+  var shuffleCache = {};
+  function quizOrder(lessonId, idx, n) {
+    var key = String(lessonId) + '#' + idx + '#' + n;
+    if (shuffleCache[key]) return shuffleCache[key];
+    var order = [];
+    for (var i = 0; i < n; i++) order.push(i);
+    var seed = 0;
+    for (var c = 0; c < key.length; c++) seed = (seed * 31 + key.charCodeAt(c)) % 2147483647;
+    var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    for (var j = n - 1; j > 0; j--) { var k = Math.floor(rnd() * (j + 1)); var t = order[j]; order[j] = order[k]; order[k] = t; }
+    shuffleCache[key] = order;
+    return order;
+  }
+  /* الإجابة الصح مش هتقع في أول خيار — بنبدّلها بمكان تاني لو الخلط حطها في الأول */
+  function quizOrderFixed(lessonId, idx, n, correct) {
+    var order = quizOrder(lessonId, idx, n);
+    if (n > 1 && correct >= 0 && order[0] === correct) {
+      var swapWith = 1 + (Math.abs(Number(correct) * 7 + idx * 13 + n * 3) % (n - 1));
+      var t = order[0]; order[0] = order[swapWith]; order[swapWith] = t;
+    }
+    return order;
+  }
+
   function quizHtml(s) {
     var q = s.quiz;
     if (!q || !q.question) return '';
     var opts = q.options || [];
-    return '<div class="card" style="margin-top:14px" id="scQuiz"><div class="crumb">سؤال سريع</div>' +
+    var correct = Number(q.correct_index);
+    var order = quizOrderFixed(st.id || st.id === 0 ? st.id : '', st.i, opts.length, correct);
+    return '<div class="card" style="margin-top:14px" id="scQuiz">' +
+      '<div class="crumb">سؤال سريع' + (opts.length > 1 ? ' · الخيارات مخلوطة' : '') + '</div>' +
       '<div style="font-weight:700;margin:6px 0 10px">' + esc(isolate(q.question)) + '</div>' +
-      opts.map(function (o, k) {
-        return '<button class="btn btn-ghost btn-sm" data-opt="' + k + '" style="display:block;width:100%;text-align:right;margin-bottom:6px">' + esc(isolate(o)) + '</button>';
+      order.map(function (orig, k) {
+        return '<button class="btn btn-ghost btn-sm" data-opt="' + k + '" data-orig="' + orig + '" style="display:block;width:100%;text-align:right;margin-bottom:6px">' + esc(isolate(opts[orig])) + '</button>';
       }).join('') +
       '<div id="scQuizOut" style="margin-top:8px;font-size:13.5px"></div></div>';
   }
@@ -144,7 +197,7 @@
     var head = '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">' +
       '<span class="crumb"' + (file ? ' dir="ltr"' : '') + ' style="margin:0">' + esc(file || 'الكود') + '</span>' +
       (sql ? '' : '<button class="btn btn-ghost btn-sm" id="scReRun">شغّل تاني</button>') + '</div>';
-    var code = '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre>';
+    var code = '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + codeHtml(s.code) + '</code></pre>';
     if (sql) {
       var out = s.expected_output != null ? s.expected_output : (s.expected || '');
       return '<div class="card" style="margin-top:12px" id="scCodeCard">' + head + code +
@@ -209,7 +262,7 @@
     var exp = s.expected_output != null ? s.expected_output : (s.expected || '');
     return '<div class="card" style="margin-top:12px" id="scRunCard">' +
       '<div class="crumb">الكود</div>' +
-      '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre>' +
+      '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + codeHtml(s.code) + '</code></pre>' +
       '<div class="crumb" style="margin-top:12px">الناتج</div>' +
       '<pre id="scOut" dir="ltr" style="text-align:left;min-height:56px;overflow:auto;background:#05050a;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;margin:6px 0 0;white-space:pre-wrap"><span class="crumb">بيشتغل…</span></pre>' +
       (exp ? '<div class="crumb" style="margin-top:10px">المفروض يطلع</div>' +
@@ -328,10 +381,10 @@
       (s.code ? (isConsole(s) ? (needsStaticRun(s) ? codeCard(s, true) : consoleCard(s))
         : isCodePreview(s) ? codeCard(s)
         : '<div class="card" style="margin-top:12px"><div class="crumb">الكود</div>' +
-        '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + esc(s.code) + '</code></pre></div>') : '') +
+        '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + codeHtml(s.code) + '</code></pre></div>') : '') +
       (s.result_html ? '<div class="card" style="margin-top:12px" dir="rtl"><div class="crumb">النتيجة</div>' +
         '<iframe sandbox="allow-scripts" title="النتيجة" dir="rtl" style="width:100%;height:280px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px;direction:rtl" srcdoc="' + esc(resultDoc(s.result_html)) + '"></iframe></div>' : '') +
-      (s.illustration ? '<div class="card" style="margin-top:12px"><img src="' + esc(s.illustration) + '" alt="" style="width:100%;border-radius:12px"></div>' : '') +
+      (imgOk(s.illustration) ? '<div class="card" style="margin-top:12px"><img src="' + esc(s.illustration) + '" alt="" loading="lazy" style="width:100%;border-radius:12px" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
       quizHtml(s) +
       '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap">' +
       '<button class="btn btn-ghost btn-sm" id="scPrev"' + (st.i === 0 ? ' disabled' : '') + '>المشهد السابق</button>' +
@@ -393,7 +446,7 @@
       var correct = (scene().quiz || {}).correct_index;
       q.querySelectorAll('[data-opt]').forEach(function (b) {
         b.onclick = function () {
-          var k = Number(b.dataset.opt);
+          var k = b.dataset.orig != null ? Number(b.dataset.orig) : Number(b.dataset.opt);   /* نقارن بالـindex الأصلي مش المعروض */
           out.innerHTML = k === correct
             ? '<span style="color:#4ade80">صح ✓</span>' + ((scene().quiz || {}).explain ? ' <span style="color:var(--muted)">' + esc(scene().quiz.explain) + '</span>' : '')
             : '<span style="color:#f87171">مش صح</span>' + ((scene().quiz || {}).explain ? ' <span style="color:var(--muted)">' + esc(scene().quiz.explain) + '</span>' : '');

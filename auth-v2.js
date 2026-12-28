@@ -138,21 +138,29 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   async function submit() {
     var isSignup = mode === 'signup';
     var go = document.getElementById('auGo');
-    var phone = normPhone(document.getElementById('auPhone').value);
-    var pass = document.getElementById('auPass').value;
+    if (!go || go.disabled) return;                 /* دبل-كليك مبيبيعش تسجيل دخولين */
+    var phoneEl = document.getElementById('auPhone');
+    var emailEl = document.getElementById('auEmail');
+    var phone = phoneEl ? normPhone(phoneEl.value) : '';
+    var email = emailEl ? String(emailEl.value || '').trim() : '';
+    var useMail = !isSignup && !!emailEl;           /* وضع «دخول بالبريد» */
+    var pass = (document.getElementById('auPass') || {}).value || '';
     var name = document.getElementById('auName') ? document.getElementById('auName').value.trim() : '';
     var p2 = document.getElementById('auPass2') ? document.getElementById('auPass2').value : null;
-    ['auPhone', 'auPass', 'auPass2', 'auName'].forEach(function (id) { setErr(id, ''); });
+    ['auPhone', 'auEmail', 'auPass', 'auPass2', 'auName'].forEach(function (id) { setErr(id, ''); });
     if (isSignup && !name) return setErr('auName', 'اكتب اسمك.');
-    if (phone.length < 10) return setErr('auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.');
+    if (useMail) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return setErr('auEmail', 'اكتب بريد إلكتروني صح، زي you@example.com.');
+    } else if (phone.length < 10) {
+      return setErr('auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.');
+    }
     if (pass.length < 8) return setErr('auPass', 'كلمة السر ضعيفة — ٨ حروف على الأقل وفيها أرقام.');
     if (isSignup && p2 !== pass) return setErr('auPass2', 'كلمتا السر مش متطابقتين.');
     go.disabled = true;
     var label = go.textContent;
     go.textContent = '…';
     try {
-      var email = (document.getElementById('auEmail') || {}).value || '';
-      var creds = (useEmail && !isSignup) ? { email: email.trim(), password: pass } : { phone: phone, password: pass };
+      var creds = useMail ? { email: email, password: pass } : { phone: phone, password: pass };
       var j = await phoneAuth(isSignup ? '/auth/register' : '/auth/login',
         isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, (function(){try{var m=(location.search||"").match(/[?&]ref=([A-Za-z0-9]+)/)||(location.hash||"").match(/[?&]ref=([A-Za-z0-9]+)/);return m?{ref:m[1]}:{};}catch(e){return {};}})()) : creds);
       if (saveSession(j)) {
@@ -172,13 +180,20 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
         invalid_name: ['auName', 'اكتب اسمك صح']
       };
       if (e.status === 404 || e.status === 405 || e.status === 501) {
-        setErr('auPhone', 'الدخول بالرقم لسه مش متاح — استخدم «دخول بالبريد».');
-      } else if (map[e.code]) {
+        if (useMail) setErr('auEmail', 'الدخول بالبريد مش متاح للحساب ده — جرّب الدخول بالرقم.');
+        else setErr('auPhone', 'الدخول بالرقم لسه مش متاح — استخدم «دخول بالبريد».');
+      } else if (e.code === 'invalid_email' || e.code === 'user_not_found') {
+        setErr('auEmail', 'مفيش حساب بالبريد ده — اتأكد منه أو سجّل حساب جديد.');
+      } else if (map[e.code] && !useMail) {
         setErr(map[e.code][0], map[e.code][1]);
       } else if (e.status === 401) {
-        setErr('auPass', 'الرقم أو كلمة السر غلط.');
+        setErr(useMail ? 'auEmail' : 'auPass', useMail ? 'البريد أو كلمة السر غلط.' : 'الرقم أو كلمة السر غلط.');
+      } else if (e.status === 429 || e.code === 'rate_limited') {
+        setErr('auPass', 'محاولات كتير في وقت قصير — استنى شوية وجرّب تاني.');
+      } else if (!e.status || /failed to fetch|networkerror|load failed/i.test(e.message || '')) {
+        setErr('auPass', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.');
       } else {
-        setErr('auPass', e.message || 'مش قادر أدخّلك دلوقتي.');
+        setErr('auPass', 'مش قادر أدخّلك دلوقتي — جرّب تاني.');
       }
     }
     go.disabled = false;
