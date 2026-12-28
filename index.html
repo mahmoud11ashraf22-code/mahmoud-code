@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=optional">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
-<script src="bundle-core.js?v=bn8" defer></script>
+<script src="bundle-core.js?v=b10" defer></script>
 <script src="bundle-app.js?v=bn9" defer></script>
 <script src="bundle-x.js?v=bn8" defer></script>
 <script src="audio.js?v=2" defer></script>
@@ -77,7 +77,7 @@
         {
           "@type": "Question",
           "name": "هل الشهادات معتمدة؟",
-          "acceptedAnswer": { "@type": "Answer", "text": "بعد إتمام مسار كامل واجتياز اختباره بتحصل على شهادة إتمام من المنصة تقدر تشاركها." }
+          "acceptedAnswer": { "@type": "Answer", "text": "بعد إتمام مسار كامل واجتياز اختباره بتحصل على شهادة إتمام من المنصة تقدر تشاركها بلينك تحقق. المنصة مش جهة اعتماد رسمية، فالشهادة مش معتمدة من جهة خارجية." }
         },
         {
           "@type": "Question",
@@ -173,11 +173,94 @@ html.mc-guest #loginBtn,html.mc-guest #signupBtn{display:inline-flex}html.mc-aut
 .boot-skeleton .bs-bar.b1{width:70%}.boot-skeleton .bs-bar.b2{width:50%}.boot-skeleton .bs-bar.b3{width:86%}
 @keyframes bsPulse2{50%{opacity:.45}}
 .boot-skeleton small{color:var(--muted)}
+
+/* ================= الصفحة التعريفية للزائر غير المسجل ================= */
+/* بتظهر للزائر على الرئيسية بس. المسجل بيشوف التطبيق زي ما هو، والـCSS ده كله محصور في #mcLanding. */
+#mcLanding{
+  --L-txt:#eceaf6;--L-ink:#ffffff;--L-muted:#9a97b8;--L-line:rgba(255,255,255,.09);
+  --L-card:rgba(18,18,32,.72);--L-card-2:rgba(255,255,255,.04);
+  --L-acc:#a78bfa;--L-acc2:#22e1ff;
+  display:block;max-width:100%;overflow-x:clip;
+}
+html.mc-auth #mcLanding{display:none!important}
+html[data-mc-landing="0"] #mcLanding{display:none!important}
+html[data-mc-landing="1"] #app{display:none!important}
+@media (prefers-color-scheme:light){
+  html:not([data-theme="dark"]) #mcLanding{
+    --L-txt:#2a2c40;--L-ink:#14162a;--L-muted:#5b5f78;--L-line:rgba(22,24,48,.10);
+    --L-card:#ffffff;--L-card-2:rgba(22,24,48,.035);
+    --L-acc:#5b3fd6;--L-acc2:#0b7f9e;
+  }
+}
+html[data-theme="dark"] #mcLanding{--L-txt:#eceaf6;--L-ink:#fff;--L-muted:#9a97b8;--L-line:rgba(255,255,255,.09);--L-card:rgba(18,18,32,.72);--L-card-2:rgba(255,255,255,.04);--L-acc:#a78bfa;--L-acc2:#22e1ff}
+.mcL-wrap{max-width:1080px;margin:0 auto;padding:0 clamp(14px,4vw,28px) 44px;color:var(--L-txt)}
+
+.mcL-hero{text-align:center;padding:clamp(24px,6vw,52px) 0 clamp(8px,2vw,16px)}
+.mcL-eyebrow{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;border:1px solid var(--L-line);
+  background:var(--L-card-2);color:var(--L-acc);font-size:12.5px;font-weight:800}
+#mcLanding h1{margin:0 0 12px;font-size:clamp(24px,7vw,42px);font-weight:900;line-height:1.45;color:var(--L-ink)}
+.mcL-grad{background:linear-gradient(90deg,var(--L-acc),var(--L-acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mcL-lead{margin:0 auto;max-width:680px;font-size:clamp(14px,3.7vw,16.5px);line-height:2;color:var(--L-muted)}
+.mcL-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 0}
+.mcL-cta .btn{flex:1 1 150px;max-width:250px;justify-content:center}
+.mcL-free{margin:14px 0 0;font-size:13.5px;font-weight:800;color:var(--L-muted)}
+.mcL-credit{margin:10px 0 0;font-size:12.5px;color:var(--L-muted)}
+.mcL-credit b{color:var(--L-acc);font-weight:900}
+
+.mcL-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:clamp(20px,4vw,32px) 0 0}
+@media (min-width:720px){.mcL-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mcL-stat{background:var(--L-card);border:1px solid var(--L-line);border-radius:16px;padding:14px 10px;text-align:center;min-width:0}
+.mcL-stat b{display:block;font-size:clamp(20px,5vw,26px);font-weight:900;color:var(--L-ink);line-height:1.3}
+.mcL-stat span{font-size:12.5px;color:var(--L-muted)}
+
+.mcL-sec{margin-top:clamp(28px,6vw,50px)}
+#mcLanding h2{margin:0 0 6px;font-size:clamp(19px,4.6vw,26px);font-weight:900;color:var(--L-ink)}
+.mcL-sub{margin:0 0 14px;font-size:14px;line-height:1.9;color:var(--L-muted)}
+.mcL-grid4{display:grid;gap:12px;grid-template-columns:1fr;margin-top:14px}
+@media (min-width:640px){.mcL-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.mcL-grid4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mcL-card{background:var(--L-card);border:1px solid var(--L-line);border-radius:18px;padding:18px;min-width:0}
+.mcL-card h3{margin:12px 0 6px;font-size:15.5px;color:var(--L-ink)}
+.mcL-card p{margin:0;font-size:13.5px;line-height:1.9;color:var(--L-muted)}
+.mcL-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--L-acc);
+  background:linear-gradient(135deg,rgba(124,92,255,.25),rgba(34,225,255,.16));border:1px solid var(--L-line)}
+
+.mcL-skills{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px;grid-template-columns:1fr}
+@media (min-width:720px){.mcL-skills{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 22px}}
+.mcL-skills li{position:relative;padding-inline-start:24px;font-size:14px;line-height:1.85;color:var(--L-muted)}
+.mcL-skills li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;color:#2ee6a8;font-weight:900}
+
+.mcL-tracks{list-style:none;display:grid;gap:8px;grid-template-columns:1fr;margin:14px 0 0;padding:0}
+@media (min-width:430px){.mcL-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:760px){.mcL-tracks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mcL-track{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+  background:var(--L-card-2);border:1px solid var(--L-line);border-radius:12px;padding:11px 13px}
+.mcL-track span{font-size:13.5px;font-weight:700;color:var(--L-txt);min-width:0;overflow-wrap:anywhere}
+.mcL-track i{font-style:normal;font-size:11.5px;font-weight:800;color:var(--L-muted);white-space:nowrap}
+
+.mcL-steps{list-style:none;counter-reset:s;margin:14px 0 0;padding:0;display:grid;gap:10px}
+@media (min-width:760px){.mcL-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mcL-steps li{counter-increment:s;position:relative;background:var(--L-card);border:1px solid var(--L-line);
+  border-radius:16px;padding:14px 16px;padding-inline-start:58px;min-width:0}
+.mcL-steps li::before{content:counter(s);position:absolute;inset-inline-start:14px;top:14px;width:30px;height:30px;
+  border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:900;
+  background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.35);color:var(--L-acc)}
+.mcL-steps b{display:block;font-size:14.5px;color:var(--L-ink);margin-bottom:2px}
+.mcL-steps span{font-size:13px;line-height:1.85;color:var(--L-muted)}
+
+.mcL-faq{background:var(--L-card);border:1px solid var(--L-line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.mcL-faq h3{margin:0;font-size:14px;font-weight:800;color:var(--L-ink)}
+.mcL-faq p{margin:7px 0 0;font-size:13.5px;line-height:1.95;color:var(--L-muted)}
+
+.mcL-final{margin-top:clamp(28px,6vw,50px);text-align:center;border:1px solid var(--L-line);border-radius:20px;
+  padding:clamp(22px,5vw,34px) 18px;background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(34,225,255,.06))}
+.mcL-noscript{text-align:center;color:var(--L-muted);font-size:12.5px;margin:26px 0 0}
+
 </style>
 </head>
 <body>
 <a class="skip-link" href="#app">تخطَّ إلى المحتوى</a>
-<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");try{document.documentElement.className=t?"mc-auth":"mc-guest";}catch(e0){}var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}if(!t){if(h.indexOf("#/reset")!==0&&h.indexOf("#/verify/")!==0&&h.indexOf("#/account")!==0){location.replace("#/account");return;}}var stf=false;try{var u=JSON.parse(localStorage.getItem("mcode.user")||"{}")||{};stf=(u.role==="admin"||u.role==="teacher");}catch(e2){}if(t&&(h==="#/"||h==="")&&stf){location.replace("#/admin-hub");}}catch(e){}})();</script>
+<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");try{document.documentElement.className=t?"mc-auth":"mc-guest";}catch(e0){}var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}if(!t){var mRoot=(h===""||h==="#"||h==="#/"||h==="#/home");if(!mRoot&&h.indexOf("#/reset")!==0&&h.indexOf("#/verify/")!==0&&h.indexOf("#/account")!==0){location.replace("#/account");return;}}var stf=false;try{var u=JSON.parse(localStorage.getItem("mcode.user")||"{}")||{};stf=(u.role==="admin"||u.role==="teacher");}catch(e2){}if(t&&(h==="#/"||h==="")&&stf){location.replace("#/admin-hub");}}catch(e){}})();</script>
 <div class="bg-layer" aria-hidden="true">
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
@@ -212,6 +295,131 @@ html.mc-guest #loginBtn,html.mc-guest #signupBtn{display:inline-flex}html.mc-aut
   </div>
   <button class="menu-btn" id="menuBtn" aria-label="القائمة" aria-expanded="false">☰</button>
 </header>
+
+<section id="mcLanding" aria-labelledby="mcLandingTitle">
+  <div class="mcL-wrap">
+
+    <div class="mcL-hero">
+      <p class="mcL-eyebrow">✦ منصة عربية لتعلّم البرمجة</p>
+      <h1 id="mcLandingTitle">ابدأ من الصفر.. <span class="mcL-grad">واصنع مستقبلك بالكود</span></h1>
+      <p class="mcL-lead">MAHMOUD CODE منصة عربية بتعلّمك البرمجة خطوة بخطوة: دروس قصيرة بالعربي، ومحرر كود جوه الصفحة بيشغّل كودك ويقولك غلط فين على طول، وامتحانات عملية على كل مسار.</p>
+      <div class="mcL-cta">
+        <a class="btn btn-primary" href="#/account">سجّل دخول</a>
+        <a class="btn btn-ghost" href="#/account" data-mc-signup="1">اعمل حساب</a>
+      </div>
+      <p class="mcL-free">مجاني بالكامل: مفيش كارت ولا اشتراك ولا حاجة بتتدفع.</p>
+      <p class="mcL-credit">من تطوير <b>محمود أشرف</b></p>
+    </div>
+
+    <div class="mcL-stats">
+      <div class="mcL-stat"><b>24</b><span>مسار</span></div>
+      <div class="mcL-stat"><b>180</b><span>درس</span></div>
+      <div class="mcL-stat"><b>54</b><span>امتحان</span></div>
+      <div class="mcL-stat"><b>مجاني</b><span>من غير كارت</span></div>
+    </div>
+
+    <section class="mcL-sec" aria-labelledby="mcLWhatTitle">
+      <h2 id="mcLWhatTitle">المنصة دي إيه؟</h2>
+      <p class="mcL-sub">منصة واحدة فيها كل اللي محتاجه عشان تتعلم برمجة من الصفر: شرح بالعربي، تدريب بإيدك، وتصحيح فوري.</p>
+      <div class="mcL-grid4">
+        <div class="mcL-card">
+          <div class="mcL-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></svg></div>
+          <h3>محرر كود جوه الصفحة</h3>
+          <p>بتكتب الكود في المتصفح وتشغّله على طول، والتحقق بيقولك إيه اللي ناقص — من غير ما تنزّل أي برنامج.</p>
+        </div>
+        <div class="mcL-card">
+          <div class="mcL-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg></div>
+          <h3>دروس قصيرة بالعربي</h3>
+          <p>كل درس فكرة واحدة بمثال ومهمة عملية. بتخلص الدرس وتنتقل للي بعده من غير ما تتوه.</p>
+        </div>
+        <div class="mcL-card">
+          <div class="mcL-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/></svg></div>
+          <h3>مسارات متتابعة</h3>
+          <p>من أساسيات البرمجة لحد النشر، وكل مسار مبني على اللي قبله. والمسار اللي لسه مش منشور بيظهر «قيد الإنشاء».</p>
+        </div>
+        <div class="mcL-card">
+          <div class="mcL-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg></div>
+          <h3>امتحانات وشهادة إتمام</h3>
+          <p>امتحانات عملية بتتصحح على السيرفر، ولما تخلّص مسار وامتحانه بتاخد شهادة إتمام من المنصة برقم تحقق تقدر تشاركه.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mcL-sec" aria-labelledby="mcLSkillsTitle">
+      <h2 id="mcLSkillsTitle">هتتعلم إيه؟</h2>
+      <p class="mcL-sub">ده اللي بتقدر تعمله بعد ما تخلص المسارات:</p>
+      <ul class="mcL-skills">
+        <li>تبني صفحة ويب كاملة متجاوبة من الصفر بدون أطر جاهزة.</li>
+        <li>تكتب JavaScript وتتعامل مع DOM والأحداث وطلبات الشبكة.</li>
+        <li>تكتب Python وتفهم المتغيرات والدوال والملفات والأخطاء.</li>
+        <li>تبني API وتصمّم قاعدة بيانات وتوصلها بالواجهة.</li>
+        <li>تستخدم Git وترفع مشروعك على GitHub وتنشره بلينك شغال.</li>
+        <li>تشتغل على مشاريع عملية وتتعلم مهارات الشغل والسيرة الذاتية.</li>
+      </ul>
+    </section>
+
+    <section class="mcL-sec" aria-labelledby="mcLTracksTitle">
+      <h2 id="mcLTracksTitle">المسارات المتاحة — 24 مسار</h2>
+      <p class="mcL-sub">كل مسار فيه دروس مرتبة من الصفر. المسارات بتفتح بعد ما تعمل حساب مجاني.</p>
+      <ul class="mcL-tracks">
+        <li class="mcL-track"><span dir="auto">أساسيات البرمجة</span><i>7 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">HTML</span><i>9 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">CSS</span><i>10 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">JavaScript</span><i>15 درس</i></li>
+        <li class="mcL-track"><span dir="auto">React</span><i>7 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">الباك اند وقواعد البيانات</span><i>8 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">Fullstack — من الصفر للنشر</span><i>4 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">APIs وخدمات الويب</span><i>5 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">Python</span><i>9 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">C++</span><i>8 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">Git و GitHub</span><i>5 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">قواعد البيانات</span><i>5 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">الذكاء الاصطناعي</span><i>8 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">أمن المعلومات</span><i>6 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">تحليل البيانات</span><i>8 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">الخوارزميات وهياكل البيانات</span><i>6 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">تطوير الألعاب</span><i>8 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">تطبيقات الموبايل</span><i>8 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">تصميم واجهات المستخدم</span><i>7 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">مشاريع عملية</span><i>5 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">مهارات العمل والسيرة الذاتية</span><i>7 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">معمل تصحيح الأخطاء</span><i>5 دروس</i></li>
+        <li class="mcL-track"><span dir="auto">تصميم المواقع وقواعد البيانات</span><i>12 درس</i></li>
+        <li class="mcL-track"><span dir="auto">تمارين ومسائل</span><i>8 دروس</i></li>
+      </ul>
+    </section>
+
+    <section class="mcL-sec" aria-labelledby="mcLHowTitle">
+      <h2 id="mcLHowTitle">إزاي تبدأ؟</h2>
+      <ol class="mcL-steps">
+        <li><b>اعمل حساب مجاني</b><span>بالموبايل أو بالإيميل، في أقل من دقيقة. تقدّمك بيتحفظ على حسابك وتقدر تكمّل من أي جهاز.</span></li>
+        <li><b>اختار مسارك</b><span>لو جديد خالص ابدأ من «أساسيات البرمجة»، وبعدها امشي بالترتيب.</span></li>
+        <li><b>اتعلم واتمرن</b><span>درس ورا درس، والتحقق بيصحّح إجابتك في نفس الصفحة وبيقولك الناقص.</span></li>
+        <li><b>امتحن وخد شهادتك</b><span>امتحان المسار بيتصحح على السيرفر، وشهادة الإتمام بتطلع برقم تحقق.</span></li>
+      </ol>
+    </section>
+
+    <section class="mcL-sec" aria-labelledby="mcLFaqTitle">
+      <h2 id="mcLFaqTitle">أسئلة شائعة</h2>
+      <div class="mcL-faq"><h3>هل المنصة مناسبة للمبتدئين تمامًا؟</h3><p>أيوه، كل المسارات بتبدأ من الصفر بدون أي خلفية برمجة، والدروس قصيرة ومترتبة خطوة بخطوة مع محرر كود بيصحح إجابتك فورًا.</p></div>
+      <div class="mcL-faq"><h3>هل المحتوى مجاني؟</h3><p>كل الدروس والمسارات والامتحانات مجانية بالكامل. مفيش اشتراك ولا كارت، وكل اللي محتاجه حساب مجاني عشان تقدّمك يتحفظ وتقدر تكمّل من أي جهاز.</p></div>
+      <div class="mcL-faq"><h3>هل الشهادات معتمدة؟</h3><p>شهادة إتمام من المنصة، بتاخدها بعد ما تخلّص المسار وتنجح في امتحانه، وبتقدر تشاركها بلينك تحقق. المنصة مش جهة اعتماد رسمية، فالشهادة مش شهادة معتمدة من جهة خارجية.</p></div>
+    </section>
+
+    <div class="mcL-final">
+      <h2>جاهز تبدأ أول درس؟</h2>
+      <p class="mcL-sub" style="margin-bottom:0">الحساب مجاني، وتقدّمك بيتحفظ على حسابك في أي جهاز.</p>
+      <div class="mcL-cta">
+        <a class="btn btn-primary" href="#/account">سجّل دخول</a>
+        <a class="btn btn-ghost" href="#/account" data-mc-signup="1">اعمل حساب</a>
+      </div>
+      <p class="mcL-credit">من تطوير <b>محمود أشرف</b></p>
+    </div>
+
+    <p class="mcL-noscript"><noscript>دروس المنصة نفسها محتاجة تشغيل JavaScript في المتصفح.</noscript></p>
+  </div>
+</section>
+
 
 <main id="app" class="app" tabindex="-1">
   <!-- أول رسمة على الشاشة قبل ما الجافاسكريبت يجهز — بتتستبدل أوتوماتيك -->
@@ -263,6 +471,44 @@ html.mc-guest #loginBtn,html.mc-guest #signupBtn{display:inline-flex}html.mc-aut
     if (nv.contains(e.target) && e.target.tagName === 'A') { nv.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }
   });
 })();
+</script>
+<script>
+/* ===== الزائر غير المسجل: صفحة التعريف على الرئيسية ===== */
+/* الزائر بيشوف #mcLanding على #/ بس. المسجل (أو أي راوت تاني) الصفحة بتختفي والتطبيق زي ما هو. */
+(function () {
+  var root = document.documentElement;
+  function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function isRoot() {
+    var h = location.hash || '#/';
+    return h === '' || h === '#' || h === '#/' || h === '#/home';
+  }
+  function sync() {
+    var want = (!token() && isRoot()) ? '1' : '0';
+    if (root.getAttribute('data-mc-landing') !== want) root.setAttribute('data-mc-landing', want);
+  }
+  sync();
+  window.addEventListener('hashchange', sync);
+  window.addEventListener('storage', sync);
+  window.addEventListener('pageshow', sync);
+  setInterval(sync, 900);
+
+  /* زرار «اعمل حساب» بيفتح تاب إنشاء الحساب في صفحة الدخول */
+  function openSignup() {
+    var tab = document.getElementById('auTabSignup') || document.getElementById('tabSignup');
+    if (!tab) return false;
+    try { sessionStorage.removeItem('mcode.wantSignup'); } catch (e) { }
+    try { tab.click(); } catch (e) { }
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-mc-signup]') : null;
+    if (!a) return;
+    try { sessionStorage.setItem('mcode.wantSignup', '1'); } catch (x) { }
+    var tries = 0;
+    var t = setInterval(function () { if (openSignup() || ++tries > 40) clearInterval(t); }, 250);
+  }, true);
+})();
+
 </script>
 </body>
 </html>

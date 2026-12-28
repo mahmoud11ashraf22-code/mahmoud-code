@@ -1031,6 +1031,8 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   /* مفيش محتوى للزوار: أي راوت محمي بيروح لتسجيل الدخول، ما عدا استرجاع كلمة السر والتحقق من شهادة */
   function publicRoute() {
     var h = (location.hash || '#/');
+    /* الرئيسية راوت عام: الزائر بيشوف صفحة التعريف (#mcLanding) بدل ما يتحوّل لتسجيل الدخول */
+    if (h === '' || h === '#' || h === '#/' || h === '#/home') return true;
     return /^#\/(account\/reset|reset\b|verify\/)/.test(h);
   }
 
