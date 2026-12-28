@@ -1,4 +1,25 @@
-/* MAHMOUD CODE bundle — bundle-core.js — 16 ملفات */
+/* MAHMOUD CODE bundle — bundle-core.js — 17 ملفات */
+
+/* ===== payments.js ===== */
+/* MAHMOUD CODE — مفتاح واحد للدفع: /v1/pricing → payments_enabled
+   لو false (أو الشبكة فشلت) كل حاجة ليها علاقة بالسعر/الاشتراك بتختفي من الواجهة. */
+(function () {
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  var S = window.MC_PAY = window.MC_PAY || { enabled: null, loaded: false, promise: null, data: null };
+  window.mcPaymentsEnabled = function () { return S.enabled === true; };
+  window.mcPayReady = function () {
+    if (S.loaded) return Promise.resolve(S.enabled);
+    if (S.promise) return S.promise;
+    S.promise = fetch(API + '/pricing', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { S.data = j || null; S.enabled = !!(j && j.payments_enabled === true); })
+      .catch(function () { S.enabled = false; })
+      .then(function () { S.loaded = true; try { document.documentElement.setAttribute('data-pay', S.enabled ? 'on' : 'off'); } catch (e) { } return S.enabled; });
+    return S.promise;
+  };
+  window.mcPayReady();
+})();
+
 
 /* ===== data.js?v=my5apdvb ===== */
 /* MAHMOUD CODE — data layer (API-first, localStorage fallback for guests).
@@ -238,7 +259,7 @@ window.Data = (function () {
 })();
 
 
-/* ===== router.js (معدّل) ===== */
+/* ===== router.js ===== */
 /* MAHMOUD CODE — unified route keeper for feature-chunk routes */
 (function () {
   window.__mcRoutes = window.__mcRoutes || {};
@@ -294,7 +315,7 @@ window.Data = (function () {
 })();
 
 
-/* ===== lazy.js (معدّل) ===== */
+/* ===== lazy.js ===== */
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
   var V = '?v=mc17a7';
@@ -605,7 +626,7 @@ window.Data = (function () {
 })();
 
 
-/* ===== lockdown.js (معدّل) ===== */
+/* ===== lockdown.js ===== */
 /* MAHMOUD CODE — paid-content lockdown: no local lesson content for tracks the student does not own */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';

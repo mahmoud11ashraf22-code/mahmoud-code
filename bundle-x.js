@@ -1679,7 +1679,7 @@ window.LESSON_CONCEPTS = {
 })();
 
 
-/* ===== video.js (معدّل) ===== */
+/* ===== video.js ===== */
 /* MAHMOUD CODE — Smart Video Tutor: synced scenes over the lesson audio */
 (function () {
   const TUTOR = {

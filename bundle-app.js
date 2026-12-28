@@ -1,6 +1,6 @@
 /* MAHMOUD CODE bundle — bundle-app.js — 15 ملفات */
 
-/* ===== cat2.js (معدّل) ===== */
+/* ===== cat2.js ===== */
 /* MAHMOUD CODE — catalog entries for the new tracks + label fixes (loaded after app2.js) */
 (function () {
   const cat = (window.TRACK_CATALOG = window.TRACK_CATALOG || []);
@@ -21,7 +21,7 @@
 })();
 
 
-/* ===== app.js (معدّل) ===== */
+/* ===== app.js ===== */
 /* MAHMOUD CODE — app engine */
 /* QA hooks: in-page error + failed-request log (no network, no storage) */
 window.__mcErrs = window.__mcErrs || [];
@@ -2621,7 +2621,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== exams-student.js?v=mc18s8 ===== */
+/* ===== exams-student.js ===== */
 /* MAHMOUD CODE — module 21: student exams (list, take, timer, submit, review) */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -2969,6 +2969,7 @@ async function renderPortfolio(username) {
   window.addEventListener('hashchange', function () { setTimeout(addNav, 500); });
   if (window.mcRoute) window.mcRoute('exams', handle);
 })();
+
 
 /* ===== auth-reset.js?v=mc18r6 ===== */
 /* MAHMOUD CODE — module 22: password reset inside the auth screen (email + code, then a new password) */
@@ -3365,7 +3366,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== store4.js?v=mc31s19 ===== */
+/* ===== store4.js ===== */
 /* MAHMOUD CODE — module 24: courses store, Vodafone Cash subscription, my orders, lesson lock */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -3471,6 +3472,9 @@ async function renderPortfolio(username) {
     return orders;
   }
 
+  /* كل حاجة دفع بتتحكم من /v1/pricing (payments_enabled) */
+  function payOff() { return !(window.mcPaymentsEnabled && window.mcPaymentsEnabled()); }
+
   var STATUS = {
     pending: ['قيد المراجعة', '#fbbf24', 'rgba(251,191,36,.14)'],
     approved: ['متفعّل', '#4ade80', 'rgba(74,222,128,.16)'],
@@ -3483,6 +3487,7 @@ async function renderPortfolio(username) {
 
   /* ---------------- store ---------------- */
   function card(t) {
+    if (payOff()) t = Object.assign({}, t, { price_egp: 0, purchasable: false });   /* مفيش سعر ولا اشتراك */
     var owned = !!t.owned;
     var known = !!tracks;                       /* prices are unknown until /tracks lands */
     var free = known && (!t.price_egp || Number(t.price_egp) <= 0);
@@ -3544,7 +3549,7 @@ async function renderPortfolio(username) {
     var n = (list && list.length) || 0;
     return '<div class="card" style="margin-bottom:14px;border:1px solid rgba(124,92,255,.45);background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(10,10,20,.5))">' +
       '<h2 style="margin:0 0 6px;font-size:clamp(19px,5vw,26px)">اتعلم برمجة من الصفر — بالعربي</h2>' +
-      '<p class="crumb" style="margin:0 0 12px">' + (n ? n + ' مسار مرتبين' : 'مسارات مرتبة') + ': من أول سطر كود لحد مشروع كامل. أول درس في كل مسار مجاني تجربه قبل ما تدفع.</p>' +
+      '<p class="crumb" style="margin:0 0 12px">' + (n ? n + ' مسار مرتبين' : 'مسارات مرتبة') + ': من أول سطر كود لحد مشروع كامل. ' + (payOff() ? 'كل المسارات مفتوحة مجانًا دلوقتي.' : 'أول درس في كل مسار مجاني تجربه قبل ما تدفع.') + '</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<a class="btn btn-primary btn-sm" href="#/account">اعمل حساب مجاني</a>' +
       '<a class="btn btn-ghost btn-sm" href="#/roadmap">شوف المسارات</a>' +
@@ -3589,10 +3594,10 @@ async function renderPortfolio(username) {
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
         '<a class="btn btn-ghost btn-sm" href="#/admin-pay">طابور الدفع</a>' +
         '<a class="btn btn-ghost btn-sm" href="#/admin">لوحة الإدارة</a></div></div>' : '') +
-      '<div class="sec-head"><div><h2>الكورسات</h2><p>كل المسارات مفتوحة مجانًا لأي طالب مسجل — اختار وابدأ من غير أي دفع.</p></div>' +
+      '<div class="sec-head"><div><h2>الكورسات</h2><p>' + (payOff() ? 'كل المسارات مفتوحة مجانًا — اختار اللي يناسبك وابدأ.' : 'كل مسار بسعره — بتفتحه بتحويل فودافون كاش على رقم المنصة.') + '</p></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/courses/referrals">الإحالات والخصم</a>' +
       '<a class="btn btn-ghost btn-sm" href="#/courses/orders">طلباتي' + (pending.length ? ' (' + pending.length + ')' : '') + '</a></div></div>' +
-      (b.price_egp ? bundleCard(list, b) : '') +
+      (b.price_egp && !payOff() ? bundleCard(list, b) : '') +
       (ownedCount > 0
         ? '<div class="sec-head" style="margin:6px 0 10px"><div><h3 style="margin:0">كورساتك (' + ownedCount + ')</h3><p class="crumb" style="margin:4px 0 0">دي المسارات اللي اشتركت فيها</p></div></div>'
         : '<div class="crumb" style="margin-bottom:10px">' + list.length + ' مسار متاح — اختار اللي يناسبك</div>') +
@@ -3602,9 +3607,11 @@ async function renderPortfolio(username) {
           ? '<div class="sec-head" style="margin:18px 0 10px"><div><h3 style="margin:0">كل المسارات (' + list.length + ')</h3></div>' +
             '<button class="btn btn-ghost btn-sm" id="cHideAll">اقفل القائمة</button></div>' +
             list.filter(function (t) { return !t.owned; }).map(card).join('')
-          : '<button class="btn btn-primary" id="cMore" style="width:100%;justify-content:center;margin:6px 0 14px">اشترك في كورس إضافي</button>')
+          : (payOff()
+            ? '<div class="sec-head" style="margin:18px 0 10px"><div><h3 style="margin:0">كل المسارات (' + list.length + ')</h3></div></div>' + list.filter(function (t) { return !t.owned; }).map(card).join('')
+            : '<button class="btn btn-primary" id="cMore" style="width:100%;justify-content:center;margin:6px 0 14px">اشترك في كورس إضافي</button>'))
         : '') +
-      (w.number ? '<div class="card" style="margin-top:14px"><div class="crumb">التحويل</div><p style="margin:6px 0 0;font-size:13.5px">فودافون كاش على <b style="font-family:var(--mono);direction:ltr">' + esc(w.number) + '</b>' + (w.name ? ' (' + esc(w.name) + ')' : '') + ' — وبعد التحويل اختار المسار وسجّل رقمك، والإدارة بتفعّله.</p></div>' : '') +
+      (w.number && !payOff() ? '<div class="card" style="margin-top:14px"><div class="crumb">التحويل</div><p style="margin:6px 0 0;font-size:13.5px">فودافون كاش على <b style="font-family:var(--mono);direction:ltr">' + esc(w.number) + '</b>' + (w.name ? ' (' + esc(w.name) + ')' : '') + ' — وبعد التحويل اختار المسار وسجّل رقمك، والإدارة بتفعّله.</p></div>' : '') +
       '</section>';
     var moreBtn = a.querySelector('#cMore');
     if (moreBtn) moreBtn.onclick = function () { showAll = true; drawStore(); };
@@ -3619,6 +3626,15 @@ async function renderPortfolio(username) {
     var a = app();
     if (!a) return;
     var target = payTarget();
+    if (payOff()) {
+      a.innerHTML = '<section class="sec" style="padding-top:22px"><div class="card" style="text-align:center;padding:30px">' +
+        '<div style="font-size:30px;line-height:1">🎉</div>' +
+        '<h2 style="margin:10px 0 6px">المنصة مجانية دلوقتي</h2>' +
+        '<p style="color:var(--muted);margin:0 0 16px">مفيش اشتراك ولا دفع — كل المسارات والدروس مفتوحة على حسابك. ادخل من صفحة الكورسات وابدأ.</p>' +
+        '<a class="btn btn-primary btn-sm" href="#/courses">روح للكورسات</a> <a class="btn btn-ghost btn-sm" href="#/roadmap">المسارات</a>' +
+        '</div></section>';
+      return;
+    }
     var bundle = target === 'bundle';
     var list = (tracks && tracks.tracks) || [];
     var t = bundle ? null : list.filter(function (x) { return x.id === target; })[0];
@@ -3729,7 +3745,7 @@ async function renderPortfolio(username) {
     if (!orders.length) {
       a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="text-align:center;padding:26px">' +
         '<div style="font-size:30px;line-height:1">🧾</div><h3 style="margin:10px 0 6px">مفيش طلبات لسه</h3>' +
-        '<p class="crumb" style="margin:0">أول ما تشترك في مسار، طلبك هيظهر هنا وحالته هتتحدّث أول ما الإدارة تأكده.</p>' +
+        '<p class="crumb" style="margin:0">' + (payOff() ? 'المنصة مجانية دلوقتي — مفيش طلبات دفع ولا اشتراكات.' : 'أول ما تشترك في مسار، طلبك هيظهر هنا وحالته هتتحدّث أول ما الإدارة تأكده.') + '</p>' +
         '<a class="btn btn-primary btn-sm" href="#/courses" style="margin-top:12px">شوف الكورسات</a></div></section>';
       return;
     }
@@ -3844,12 +3860,12 @@ async function renderPortfolio(username) {
       '<div class="card" style="max-width:640px;margin:0 auto;text-align:center;border:1px solid rgba(124,92,255,.45)">' +
       '<div style="font-size:38px">🔒</div>' +
       '<h2 style="margin:8px 0">الدرس ده جوه ' + esc(info.trackTitle || 'مسار مدفوع') + '</h2>' +
-      '<p style="color:var(--muted)">أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.</p>' +
+      '<p style="color:var(--muted)">' + (payOff() ? 'المنصة مجانية — جرّب تحديث الصلاحية أو ارجع للمسارات.' : 'أول درس في كل مسار مجاني تجربه. باقي الدروس بتتفتح بعد الاشتراك في المسار' + (price ? ' — ' + price : '') + ' أو الباقة الشاملة.') + '</p>' +
       '<div id="mcLockMsg" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>' +
       '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">' +
       '<button class="btn btn-primary" id="mcLockRefresh">حدّث الصلاحية</button>' +
-      (info.track ? '<a class="btn btn-ghost" href="#/courses/pay/' + esc(info.track) + '">اشترك في المسار</a>' : '') +
-      '<a class="btn btn-ghost" href="#/courses/pay/bundle">الباقة الشاملة</a>' +
+      (payOff() ? '' : (info.track ? '<a class="btn btn-ghost" href="#/courses/pay/' + esc(info.track) + '">اشترك في المسار</a>' : '') +
+      '<a class="btn btn-ghost" href="#/courses/pay/bundle">الباقة الشاملة</a>') +
       (info.preview ? '<a class="btn btn-ghost" href="#/lesson/' + esc(info.preview) + '">درس المعاينة المجاني</a>' : '') +
       '</div></div></section>';
     wireLockRefresh(info);
@@ -4056,7 +4072,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== track2.js (معدّل) ===== */
+/* ===== track2.js ===== */
 /* MAHMOUD CODE — track details page v2: stages, lesson states, progress, price */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -4105,10 +4121,8 @@ async function renderPortfolio(username) {
     if (!a) return;
     var id = trackId();
     /* مسارات السيرفر الجديدة (زي webdesign) مش موجودة في الملفات المحلية — نرجع لسكيولا السيرفر */
-    /* السيرفر هو مصدر الحقيقة: لو المسار موجود في الاتنين، نسخة السيرفر هي اللي تتعرض
-       (المحلي فيه نسخة قديمة من مسار challenges اسمها «تحديات» مثلًا) */
-    var t = (window.SRV_CURRICULUM || []).filter(function (x) { return x && x.id === id; })[0] ||
-            (window.CURRICULUM || []).filter(function (x) { return x.id === id; })[0];
+    var t = (window.CURRICULUM || []).filter(function (x) { return x.id === id; })[0] ||
+            (window.SRV_CURRICULUM || []).filter(function (x) { return x && x.id === id; })[0];
     if (!t) return;
     try { document.body.classList.add('mc-track2'); } catch (e) {}
     var api = (apiTracks || []).filter(function (x) { return x.id === id; })[0] || {};
@@ -4116,9 +4130,9 @@ async function renderPortfolio(username) {
     var done = lessons.filter(function (l) { return stateOf(l.id)[0] === 'مكتمل'; }).length;
     var total = Number(api.lessons) > 0 ? Number(api.lessons) : lessons.length;
     var pct = total ? Math.round(done * 100 / total) : 0;
-    var price = Number(api.price_egp || 0);
-    /* مسار مجاني (مفيش سعر) = مفتوح للكل، مش «مقفول · 0 جنيه» */
-    var owned = !!api.owned || staff() || !(price > 0);
+    var payOff = !(window.mcPaymentsEnabled && window.mcPaymentsEnabled());
+    var price = payOff ? 0 : Number(api.price_egp || 0);
+    var owned = !!api.owned || staff() || payOff;
     var size = 5;
     var stages = [];
     for (var i = 0; i < lessons.length; i += size) stages.push(lessons.slice(i, i + size));
@@ -4135,7 +4149,7 @@ async function renderPortfolio(username) {
       '<div class="card">' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
       '<div style="flex:1;min-width:170px;color:var(--muted);font-size:13.5px;line-height:1.8">' + esc(t.desc || t.subtitle || 'مسار كامل من الصفر — كل درس قصير ومعاه تدريب.') + '</div>' +
-      '<span class="pill" style="background:' + (owned ? 'rgba(74,222,128,.16)' : 'rgba(251,191,36,.14)') + ';color:' + (owned ? '#4ade80' : '#fbbf24') + '">' + (owned ? 'مفتوح لك' : 'مقفول · ' + money(price) + ' جنيه') + '</span>' +
+      '<span class="pill" style="background:' + (owned ? 'rgba(74,222,128,.16)' : 'rgba(251,191,36,.14)') + ';color:' + (owned ? '#4ade80' : '#fbbf24') + '">' + (owned ? 'مفتوح لك' : 'مقفول') + '</span>' +
       '</div><div class="tr-bar">' + (pct > 0 ? '<i style="width:' + pct + '%"></i>' : '') + '</div></div>' +
       stages.map(function (st, k) {
         return '<div class="card" style="margin-top:12px"><div class="crumb">المرحلة ' + (k + 1) + '</div>' +
@@ -4851,7 +4865,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== scenes.js (معدّل) ===== */
+/* ===== scenes.js ===== */
 /* MAHMOUD CODE — lesson scenes player (GET /v1/lessons/:id/scenes) */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -5446,7 +5460,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== home3.js (معدّل) ===== */
+/* ===== home3.js ===== */
 /* MAHMOUD CODE — home v2: short welcome, real stats, continue, tracks, shortcuts */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
