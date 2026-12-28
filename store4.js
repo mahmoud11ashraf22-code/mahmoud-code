@@ -5,7 +5,7 @@
   /* Arabic display names for tracks whose server title is still English */
   var AR = {
     fullstack: 'Full Stack',
-    apis: 'الـAPIs والتكامل',
+    apis: 'واجهات API والتكامل',
     cpp: '++C',
     ai: 'الذكاء الاصطناعي',
     security: 'الأمن السيبراني',
@@ -18,7 +18,7 @@
   function title(t) { return AR[t.id] || t.title || t.id; }
   window.mcTrackTitle = function (id, fallback) { return AR[id] || fallback || id; };
 
-  var tracks = null, pricing = null, orders = null, refs = null, showAll = false;
+  var tracks = null, pricing = null, orders = null, refs = null, showAll = false, ordersErr = '';
   var busy = false, err = '';
 
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
@@ -70,7 +70,7 @@
       tracks = staff() ? await call('/tracks', { anon: true }) : await call('/tracks');
       err = '';
     } catch (e) {
-      err = e.status === 401 ? 'جلستك انتهت — سجّل دخول تاني.' : (e.message || 'مش قادر أجيب الكورسات.');
+      err = e.status === 401 ? 'جلستك انتهت — سجّل دخول تاني.' : 'مش قادر أجيب الكورسات دلوقتي — اتأكد من الاتصال وجرّب تاني.';
       tracks = null;
     }
     busy = false;
@@ -88,12 +88,13 @@
   }
   async function loadOrders(force) {
     if (orders && !force) return orders;
-    try { var j = await call('/me/orders'); orders = j.orders || j.payments || []; } catch (e) { orders = null; }
+    try { var j = await call('/me/orders'); orders = j.orders || j.payments || []; ordersErr = ''; }
+    catch (e) { orders = null; ordersErr = e && e.status === 401 ? 'جلستك انتهت — سجّل دخول تاني.' : 'مش قادر أجيب طلباتك دلوقتي — اتأكد من الاتصال وجرّب تاني.'; }
     return orders;
   }
 
   var STATUS = {
-    pending: ['مستني المراجعة', '#fbbf24', 'rgba(251,191,36,.14)'],
+    pending: ['قيد المراجعة', '#fbbf24', 'rgba(251,191,36,.14)'],
     approved: ['متفعّل', '#4ade80', 'rgba(74,222,128,.16)'],
     rejected: ['مرفوض', '#f87171', 'rgba(248,113,113,.14)']
   };
@@ -115,15 +116,21 @@
         ? '<a class="btn btn-primary btn-sm" href="#/track/' + esc(t.id) + '">ابدأ المسار</a>'
         : '<a class="btn btn-primary btn-sm" href="#/courses/pay/' + esc(t.id) + '">اشترك</a>' +
           (t.preview_lesson_id ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(t.preview_lesson_id) + '">درس معاينة</a>' : ''));
-    return '<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px">' +
-      '<div style="width:6px;height:44px;border-radius:6px;background:' + esc(t.color || '#6C2BD9') + '"></div>' +
-      '<div style="flex:1;min-width:170px">' +
-      '<div style="font-size:15px;font-weight:700">' + nameHtml(t) + '</div>' +
-      '<div class="crumb">' + (t.lessons || 0) + ' درس' + (t.subtitle ? ' · ' + esc(t.subtitle) : '') + '</div></div>' +
-      '<span class="pill" style="background:' + state[2] + ';color:' + state[1] + '">' + state[0] + '</span>' +
-      '<div style="font-weight:800;font-size:15px;min-width:86px;text-align:left;color:' + (owned || free ? '#4ade80' : '#e9e5ff') + '">' + price + '</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + actions + '</div>' +
-      ((owned || free) ? '' : '<div class="crumb" style="flex-basis:100%;font-size:11.5px;margin-top:2px">بعد التحويل اكتب الرقم اللي حوّلت منه — بنأكد الطلب خلال ١٢ ساعة كأقصى مدة.</div>') +
+    var col = t.color || '#6C2BD9';
+    var letter = String(t.title || t.id || '').trim().charAt(0);
+    return '<div class="track" style="margin-bottom:12px">' +
+      '<div class="track-top" style="display:flex;align-items:center;gap:11px">' +
+        '<div class="track-ico" style="background:linear-gradient(135deg,' + col + '33,' + col + '18);color:' + col + ';border-color:' + col + '55;flex:0 0 auto">' + esc(letter) + '</div>' +
+        '<div style="flex:1;min-width:0"><h4 style="margin:0">' + nameHtml(t) + '</h4>' +
+          '<div class="sub" style="margin-top:3px">' + (t.lessons || 0) + ' درس' + (t.subtitle ? ' · ' + esc(t.subtitle) : '') + '</div></div>' +
+        '<span class="pill" style="background:' + state[2] + ';color:' + state[1] + ';flex:0 0 auto">' + state[0] + '</span>' +
+      '</div>' +
+      '<div class="track-foot" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">' +
+        '<span style="font-weight:800;font-size:16px;color:' + (owned || free ? '#4ade80' : 'inherit') + '">' + price + '</span>' +
+        '<span>' + (owned ? 'المسار مفتوح على حسابك' : (free ? 'متاح مجانًا' : 'دفع مرة واحدة')) + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + actions + '</div>' +
+      ((owned || free) ? '' : '<div class="crumb" style="font-size:11.5px;margin-top:8px">بعد التحويل اكتب الرقم اللي حوّلت منه — بنأكد الطلب خلال ١٢ ساعة كأقصى مدة.</div>') +
       '</div>';
   }
 
@@ -170,8 +177,26 @@
     var a = app();
     if (!a) return;
     if (!tracks && !err) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب الكورسات…</div></section>'; return; }
-    if (err) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="color:#f87171">' + esc(err) + '</div></section>'; return; }
+    if (err) {
+      a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="text-align:center;padding:26px">' +
+        '<div style="font-size:30px;line-height:1">📡</div>' +
+        '<h3 style="margin:10px 0 6px">' + esc(err) + '</h3>' +
+        '<button class="btn btn-primary btn-sm" id="cRetry">جرّب تاني</button></div></section>';
+      var rb = a.querySelector('#cRetry');
+      if (rb) rb.onclick = function () { rb.disabled = true; rb.textContent = 'بحاول…'; tracks = null; err = ''; drawStore(); loadTracks(true).then(function () { render(); }); };
+      return;
+    }
     var list = tracks.tracks || [];
+    if (!list.length) {
+      a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="text-align:center;padding:26px">' +
+        '<div style="font-size:30px;line-height:1">📚</div>' +
+        '<h3 style="margin:10px 0 6px">مفيش كورسات متاحة دلوقتي</h3>' +
+        '<p class="crumb" style="margin:0">بنجهّز المسارات — جرّب تحديث الصفحة بعد شوية.</p>' +
+        '<button class="btn btn-primary btn-sm" id="cRetry" style="margin-top:12px">جرّب تاني</button></div></section>';
+      var rb0 = a.querySelector('#cRetry');
+      if (rb0) rb0.onclick = function () { tracks = null; drawStore(); loadTracks(true).then(function () { render(); }); };
+      return;
+    }
     var b = tracks.bundle || {};
     var w = tracks.wallet || {};
     var total = list.reduce(function (s, t) { return s + Number(t.price_egp || 0); }, 0);
@@ -247,7 +272,7 @@
       (steps.length ? '<ol style="margin:12px 0 0;padding-inline-start:20px;color:var(--muted);font-size:13px;line-height:1.9">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') +
       '</div>' +
       '<div class="card"><div class="crumb">الخطوة 2</div><h3 style="margin:6px 0">سجّل التحويل</h3>' +
-      '<label class="field"><span>الرقم اللي حوّلت منه (11 رقم)</span>' +
+      '<label class="field"><span>الرقم اللي حوّلت منه (١١ رقم)</span>' +
       '<input id="cFrom" placeholder="01xxxxxxxxx" dir="ltr" inputmode="numeric" maxlength="11"></label>' +
       '<button class="btn btn-primary" id="cSend" style="width:100%;justify-content:center"' + (staff() ? ' disabled' : '') + '>حوّلت — ابعت الطلب</button>' +
       (staff() ? '<div class="crumb" style="margin-top:8px;color:#fbbf24">وضع المعاينة: الزرار متوقف، مفيش طلب هيتسجل من حسابك.</div>' : '') +
@@ -255,7 +280,7 @@
       '<div id="cOut" style="margin-top:12px;font-size:13.5px"></div>' +
       '</div></div>' +
       '<div class="card" style="margin-top:14px"><div class="crumb">بعد الإرسال</div>' +
-      '<p style="color:var(--muted);font-size:13.5px;margin:0">الطلب بيروح للإدارة، وحالته تفضل «مستني المراجعة». بنأكد الطلب خلال ١٢ ساعة كأقصى مدة، وأول ما يتأكد المسار بيتفتح على حسابك — تقدر تتابع الحالة من «طلباتي».</p>' +
+      '<p style="color:var(--muted);font-size:13.5px;margin:0">الطلب بيروح للإدارة، وحالته تفضل «قيد المراجعة». بنأكد الطلب خلال ١٢ ساعة كأقصى مدة، وأول ما يتأكد المسار بيتفتح على حسابك — تقدر تتابع الحالة من «طلباتي».</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">' +
       '<span class="crumb">محتاج مساعدة؟ واتساب <b dir="ltr" style="font-family:var(--mono)">01558288143</b></span>' +
       '<a class="btn btn-ghost btn-sm" href="https://wa.me/201558288143" target="_blank" rel="noopener">كلّمنا على واتساب</a></div></div>' +
@@ -272,15 +297,19 @@
     if (send) send.onclick = async function () {
       var out = a.querySelector('#cOut');
       var from = (a.querySelector('#cFrom').value || '').replace(/\D/g, '');
-      /* رقم العملية اتشال من الفلو: بنولّده إحنا (السيرفر لسه بيطلبه) — المطابقة على الرقم اللي حوّل منه */
-      var tx = autoRef();
-      if (!/^01\d{9}$/.test(from)) { out.innerHTML = '<span style="color:#f87171">اكتب رقم المحفظة اللي حوّلت منه صح — 11 رقم يبدأ بـ 01.</span>'; return; }
+      if (!/^01\d{9}$/.test(from)) { out.innerHTML = '<span style="color:#f87171">اكتب رقم المحفظة اللي حوّلت منه صح — ١١ رقم ويبدأ بـ ٠١.</span>'; return; }
       send.disabled = true; send.textContent = 'بيبعت…';
       out.innerHTML = '';
       var body = { product_id: bundle ? 'bundle:all' : ('track:' + target), sender_phone: from };
-      if (tx) body.reference = tx;
+      /* مفيش مرجع من الطالب: بنبعت من غير reference، ولو السيرفر لسه بيرفضه نبعت مرجع داخلي تلقائي */
+      var sendOrder = function (b) { return call('/me/orders', { method: 'POST', body: b }); };
       try {
-        var j = await call('/me/orders', { method: 'POST', body: body });
+        var j;
+        try { j = await sendOrder(body); }
+        catch (e1) {
+          if (e1 && (e1.code === 'invalid_reference' || e1.code === 'missing_reference')) { body.reference = autoRef(); j = await sendOrder(body); }
+          else throw e1;
+        }
         var o = (j && j.order) || j || {};
         orders = null;
         out.innerHTML = '<div class="card" style="border:1px solid rgba(74,222,128,.4);color:#4ade80;margin-top:6px">تم إرسال الطلب ✓ رقم الطلب <b dir="ltr">' + esc(o.id || '') + '</b> — ' + money(o.price_egp || price) + ' جنيه' +
@@ -292,7 +321,7 @@
         tracks = null;
       } catch (e) {
         var msg = e.message || 'مش قادر أبعت الطلب.';
-        if (e.code === 'invalid_sender_phone' || e.code === 'invalid_from_wallet') msg = 'رقم المحفظة اللي حوّلت منه مش صح — 11 رقم يبدأ بـ 01.';
+        if (e.code === 'invalid_sender_phone' || e.code === 'invalid_from_wallet') msg = 'رقم المحفظة اللي حوّلت منه مش صح — ١١ رقم ويبدأ بـ ٠١.';
         else if (e.code === 'already_owned') msg = 'المسار ده مفتوح على حسابك بالفعل.';
         else if (e.code === 'bundle_unavailable') msg = 'الباقة مش متاحة دلوقتي.';
         else if (e.code === 'invalid_items' || e.code === 'unknown_item') msg = 'المسار ده مش متاح للاشتراك.';
@@ -307,7 +336,25 @@
   function drawOrders() {
     var a = app();
     if (!a) return;
-    if (!orders) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب طلباتك…</div></section>'; return; }
+    if (!orders) {
+      if (ordersErr) {
+        a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="text-align:center;padding:26px">' +
+          '<div style="font-size:30px;line-height:1">📡</div><h3 style="margin:10px 0 6px">' + esc(ordersErr) + '</h3>' +
+          '<button class="btn btn-primary btn-sm" id="oRetry">جرّب تاني</button></div></section>';
+        var ob = a.querySelector('#oRetry');
+        if (ob) ob.onclick = function () { ob.disabled = true; ob.textContent = 'بحاول…'; orders = null; ordersErr = ''; drawOrders(); loadOrders(true).then(function () { render(); }); };
+        return;
+      }
+      a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب طلباتك…</div></section>';
+      return;
+    }
+    if (!orders.length) {
+      a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="text-align:center;padding:26px">' +
+        '<div style="font-size:30px;line-height:1">🧾</div><h3 style="margin:10px 0 6px">مفيش طلبات لسه</h3>' +
+        '<p class="crumb" style="margin:0">أول ما تشترك في مسار، طلبك هيظهر هنا وحالته هتتحدّث أول ما الإدارة تأكده.</p>' +
+        '<a class="btn btn-primary btn-sm" href="#/courses" style="margin-top:12px">شوف الكورسات</a></div></section>';
+      return;
+    }
     var rows = orders.map(function (p) {
       var rawItems = p.items && p.items.length ? p.items : (p.product_id ? [p.product_id] : []);
       var firstId = String(rawItems[0] || '').replace(/^track:/, '');

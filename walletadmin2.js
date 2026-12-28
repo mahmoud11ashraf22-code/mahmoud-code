@@ -169,7 +169,7 @@
       if (!raw || !isFinite(amt) || Math.round(amt) === 0) { fail('<span style="color:#f87171">اكتب مبلغ أكبر من صفر.</span>'); return; }
       amt = Math.round(amt);
       if (Math.abs(amt) > 10000) { fail('<span style="color:#f87171">الحد الأقصى للحركة الواحدة 10,000 جنيه.</span>'); return; }
-      if (amt < 0 && bal != null && Math.abs(amt) > Number(bal)) { fail('<span style="color:#f87171">الرصيد مش كفاية للخصم ده.</span>'); return; }
+      if (amt < 0 && bal != null && Math.abs(amt) > Number(bal)) { fail('<span style="color:#f87171">الرصيد مش كفاية للطلب للخصم ده.</span>'); return; }
       if (Math.abs(amt) >= 5000 && !window.confirm('متأكد إنك عايز تحرّك ' + money(amt) + ' جنيه لـ' + (u.name || 'الطالب') + '؟')) return;
 
       var key = st.sel + '|' + amt + '|' + note;
@@ -191,7 +191,7 @@
         await openStudent(st.sel, true);
       } catch (e) {
         var msg = e.message || 'مش قادر أسجّل الحركة.';
-        if (e.code === 'insufficient_balance') msg = 'الرصيد مش كفاية للخصم ده.';
+        if (e.code === 'insufficient_balance') msg = 'الرصيد مش كفاية للطلب للخصم ده.';
         else if (e.code === 'invalid_amount' || e.code === 'invalid_amount_egp') msg = 'المبلغ مش صح.';
         else if (e.status === 403) msg = 'الحساب ده مش مسموح له يعدّل أرصدة.';
         else if (e.status === 409) msg = 'حصل تعارض، جرّب تاني.';

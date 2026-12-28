@@ -52,17 +52,71 @@ window.Data = (function () {
     persist();
   }
 
+  /* كل كود خطأ بيرجع من السيرفر وليه رسالة عربية مفهومة للطالب */
   const ERR = {
-    invalid_email: 'الإيميل مش صحيح',
-    email_taken: 'الإيميل ده مستخدم بالفعل — جرّب تدخل بدل ما تعمل حساب جديد',
-    weak_password: 'كلمة السر ضعيفة — 8 حروف على الأقل',
-    invalid_credentials: 'الإيميل أو كلمة السر غلط',
+    /* حساب ودخول */
+    invalid_email: 'البريد الإلكتروني مش صح — راجع الكتابة',
+    email_taken: 'البريد الإلكتروني ده مستخدم بالفعل — جرّب تدخل بدل ما تعمل حساب جديد',
+    email_not_found: 'مفيش حساب بالبريد الإلكتروني ده',
+    weak_password: 'كلمة السر ضعيفة — ٨ حروف على الأقل وفيها أرقام',
+    invalid_credentials: 'الرقم أو كلمة السر غلط',
+    wrong_password: 'كلمة السر غلط',
+    password_mismatch: 'كلمتا السر مش متطابقتين',
+    password_confirm: 'تأكيد كلمة السر مش مطابق',
     invalid_code: 'الكود مش صح',
+    missing_code: 'اكتب الكود اللي وصلك',
+    code_expired: 'الكود انتهت صلاحيته — اطلب كود جديد',
+    code_used: 'الكود ده اتستخدم قبل كده — اطلب كود جديد',
+    invalid_token: 'الجلسة انتهت — ابدأ من الأول بكود جديد',
+    reset_token_expired: 'الجلسة انتهت — ابدأ من الأول بكود جديد',
     unauthorized: 'جلستك انتهت — سجّل دخول تاني',
     forbidden: 'مش مسموح بالعملية دي',
+    account_banned: 'الحساب ده موقوف — كلّم الدعم',
+    phone_taken: 'الرقم ده متسجل بالفعل — جرّب تدخل',
+    invalid_phone: 'رقم الموبايل مش صح — 11 رقم يبدأ بـ01',
+    invalid_username: 'اسم المستخدم مش مسموح — حروف إنجليزي وأرقام بس',
+    username_taken: 'اسم المستخدم ده محجوز — جرّب اسم تاني',
+    username_reserved: 'الاسم ده محجوز للمنصة — جرّب اسم تاني',
+    /* محتوى */
     not_found: 'الحاجة دي مش موجودة',
+    unknown_lesson: 'الدرس ده مش موجود في المنهج الحالي',
+    unknown_product: 'العنصر ده مش متاح',
+    track_locked: 'المسار ده مقفول — اشترك الأول',
+    payment_required: 'المحتوى ده جوه مسار مدفوع — فعّل المسار الأول',
+    already_owned: 'المسار ده مفتوح على حسابك بالفعل',
+    track_incomplete: 'المسار لسه مش كامل — كلّم الدعم',
+    lesson_locked: 'الدرس ده بيحتاج تخلّص اللي قبله',
+    /* دفع */
+    invalid_reference: 'مرجع الطلب مش مظبوط',
+    duplicate_reference: 'الطلب ده متسجل قبل كده — راجع «طلباتي»',
+    invalid_tx_ref: 'مرجع الطلب مش مظبوط',
+    duplicate_tx_ref: 'الطلب ده متسجل قبل كده — راجع «طلباتي»',
+    invalid_from_wallet: 'رقم المحفظة اللي حوّلت منه مش صح — 11 رقم يبدأ بـ01',
+    invalid_sender_phone: 'رقم المحفظة اللي حوّلت منه مش صح — 11 رقم يبدأ بـ01',
+    missing_egp: 'المبلغ مطلوب',
+    invalid_amount_egp: 'المبلغ مش صح',
+    insufficient_balance: 'الرصيد مش كافي',
+    not_pending: 'الطلب ده اتراجع خلاص',
+    invalid_items: 'في عنصر مش متاح في الطلب',
+    unknown_item: 'في عنصر مش متاح في الطلب',
+    bundle_unavailable: 'الباقة مش متاحة دلوقتي',
+    /* امتحانات ومحتوى */
+    invalid_answers: 'الإجابات مش مكتملة',
+    invalid_answer: 'الإجابة مش صح',
+    not_eligible: 'مش مؤهل للخطوة دي لسه',
+    already_passed: 'انت نجحت في الاختبار ده قبل كده',
+    already_claimed: 'خدت المكافأة دي قبل كده',
+    /* منتدى ومجموعات */
+    not_a_member: 'انت مش عضو في المجموعة دي',
+    not_group_owner: 'الأدمن بس اللي يعمل كده',
+    not_thread_author: 'صاحب الموضوع بس اللي يعمل كده',
+    not_room_host: 'مضيف الغرفة بس اللي يعمل كده',
+    group_private: 'المجموعة دي خاصة',
+    /* عام */
     rate_limited: 'جرّب بعد شوية — في حد أقصى للطلبات',
-    quota_exceeded: 'الكوتة خلصت النهاردة'
+    quota_exceeded: 'الكوتة خلصت النهاردة',
+    server_error: 'السيرفر فيه مشكلة دلوقتي — جرّب تاني بعد شوية',
+    nothing_to_update: 'مفيش حاجة اتغيرت'
   };
   function arErr(e) {
     const code = (e && e.code) || '';

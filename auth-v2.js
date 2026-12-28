@@ -68,7 +68,7 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
           (isSignup ? '' : '<a href="#/account" class="mcauth-alt" id="auMail">' + (useEmail ? 'الدخول بالرقم' : 'دخول بالبريد') + '</a>' +
             '<a href="#/account/reset" class="mcauth-alt" id="mcForgot" data-mc-rp-link="1">نسيت كلمة السر؟</a>') +
         '</div>' +
-        '<p class="mcauth-note">' + (isSignup ? 'ابدأ من هنا.' : 'كمّل من حيث ما وقفت.') + '</p>' +
+        '<p class="mcauth-note">' + (isSignup ? 'ابدأ من هنا.' : 'كمّل من حيث وقفت.') + '</p>' +
       '</div>';
 
     document.getElementById('auTabLogin').onclick = function () { mode = 'login'; render(); };
@@ -145,7 +145,7 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
     ['auPhone', 'auPass', 'auPass2', 'auName'].forEach(function (id) { setErr(id, ''); });
     if (isSignup && !name) return setErr('auName', 'اكتب اسمك.');
     if (phone.length < 10) return setErr('auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.');
-    if (pass.length < 8) return setErr('auPass', 'الباسورد ضعيف، استخدم 8 حروف على الأقل مع أرقام.');
+    if (pass.length < 8) return setErr('auPass', 'كلمة السر ضعيفة — ٨ حروف على الأقل وفيها أرقام.');
     if (isSignup && p2 !== pass) return setErr('auPass2', 'كلمتا السر مش متطابقتين.');
     go.disabled = true;
     var label = go.textContent;
@@ -166,9 +166,9 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
     } catch (e) {
       var map = {
         invalid_phone: ['auPhone', 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ01.'],
-        phone_taken: ['auPhone', 'الرقم ده متسجل عليه حساب بالفعل، جرّب تسجل دخول'],
+        phone_taken: ['auPhone', 'الرقم ده متسجل عليه حساب بالفعل، جرّب تسجّل دخول'],
         password_mismatch: ['auPass2', 'كلمتا السر مش متطابقتين'],
-        weak_password: ['auPass', 'الباسورد ضعيف، استخدم 8 حروف على الأقل مع أرقام'],
+        weak_password: ['auPass', 'كلمة السر ضعيفة — ٨ حروف على الأقل وفيها أرقام'],
         invalid_name: ['auName', 'اكتب اسمك صح']
       };
       if (e.status === 404 || e.status === 405 || e.status === 501) {
@@ -176,7 +176,7 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
       } else if (map[e.code]) {
         setErr(map[e.code][0], map[e.code][1]);
       } else if (e.status === 401) {
-        setErr('auPass', 'الرقم أو الباسورد غلط.');
+        setErr('auPass', 'الرقم أو كلمة السر غلط.');
       } else {
         setErr('auPass', e.message || 'مش قادر أدخّلك دلوقتي.');
       }

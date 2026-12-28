@@ -63,14 +63,14 @@
     var u = (me && (me.user || (me.data && me.data.user))) || {};
     var name = u.name || 'صاحبنا';
     var xp = u.xp != null ? u.xp : 0;
-    var streak = (u.streak && (u.streak.count || u.streak)) || 0;
+    var streak = (u.streak && u.streak.count != null) ? Number(u.streak.count) || 0 : 0;
     var done = totalDone();
     var next = lastLesson();
     var ts = tracks();
     var shown = ts.slice(0, 6);
     var shortcuts = [
       ['#/courses', 'الكورسات'], ['#/roadmap', 'المسارات'], ['#/exams', 'الاختبارات'],
-      ['#/playground', 'مساحة التجربة'], ['#/leaderboard', 'الليدر بورد'], ['#/account', 'حسابي']
+      ['#/playground', 'مساحة التجربة'], ['#/leaderboard', 'لوحة المتصدرين'], ['#/account', 'حسابي']
     ];
     var more = [
       ['#/forum', 'المنتدى'], ['#/daily', 'تحدي اليوم'], ['#/mentor', 'المدرّس الذكي'],

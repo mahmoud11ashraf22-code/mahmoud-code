@@ -235,7 +235,7 @@
       r = await api('/me/exams/' + encodeURIComponent(st.exam.id) + '/submit', { method: 'POST', body: { answers: st.answers } });
     } catch (e) {
       st.submitted = false;
-      var m = e.code === 'exam_empty' ? 'الاختبار ده من غير أسئلة.' : e.code === 'invalid_answers' ? 'الإجابات مش مظبوطة — جرّب تحدّث الصفحة.' : (e.status === 429 || e.code === 'rate_limited') ? 'وصلت لحد ٥ محاولات النهاردة للاختبار ده — جرّب تاني بكرة.' : (e.message || 'مش قادر أسلّم.');
+      var m = e.code === 'exam_empty' ? 'الاختبار ده من غير أسئلة.' : e.code === 'invalid_answers' ? 'الإجابات مش مظبوطة — جرّب حدّث الصفحة.' : (e.status === 429 || e.code === 'rate_limited') ? 'وصلت لحد ٥ محاولات النهاردة للاختبار ده — جرّب تاني بكرة.' : (e.message || 'مش قادر أسلّم.');
       if (msg) { msg.textContent = m; msg.style.color = '#f87171'; }
       if (btn) btn.disabled = false;
       return;

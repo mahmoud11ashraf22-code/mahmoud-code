@@ -26,16 +26,16 @@
       code_expired: 'الكود انتهت صلاحيته — اطلب كود جديد.',
       invalid_reset_token: 'الجلسة انتهت — ارجع للخطوة الأولى واطلب كود تاني.',
       reset_token_expired: 'الجلسة انتهت — ارجع للخطوة الأولى واطلب كود تاني.',
-      user_not_found: 'مفيش حساب بالإيميل أو الرقم ده.',
-      email_not_found: 'مفيش حساب بالإيميل أو الرقم ده.',
+      user_not_found: 'مفيش حساب بالبريد الإلكتروني أو الرقم ده.',
+      email_not_found: 'مفيش حساب بالبريد الإلكتروني أو الرقم ده.',
       invalid_email: 'اكتب إيميل صحيح.',
-      weak_password: 'الباسورد ضعيف — 8 حروف على الأقل ومعاه أرقام.',
+      weak_password: 'كلمة السر ضعيف — 8 حروف على الأقل ومعاه أرقام.',
       rate_limited: 'حاولت كتير — استنى شوية وجرّب تاني.',
       too_many_attempts: 'حاولت كتير — استنى شوية وجرب تاني.'
     };
-    if (map[c]) return map[c]; var extra = { missing_identifier: 'اكتب الإيميل أو رقم الموبايل الأول.', invalid_identifier: 'اكتب إيميل أو رقم موبايل صح.', invalid_phone: 'رقم الموبايل مش صحيح.', invalid_token: 'الجلسة انتهت — ابدأ من الأول.', code_used: 'الكود ده اتستخدم قبل كده — اطلب كود جديد.' }; if (extra[c]) return extra[c];
-    if (e && e.status === 404) return phase === 'start' ? 'مفيش حساب بالإيميل أو الرقم ده.' : 'الجلسة انتهت — ابدأ من الأول.';
-    if (e && e.status === 400) return phase === 'start' ? 'البيانات مش مظبوطة — راجع الإيميل والكود.' : 'الباسورد مش مقبول — جرّب واحد أقوى.';
+    if (map[c]) return map[c]; var extra = { missing_identifier: 'اكتب البريد الإلكتروني أو رقم الموبايل الأول.', invalid_identifier: 'اكتب بريد إلكتروني صحيح أو رقم موبايل صحيح.', invalid_phone: 'رقم الموبايل مش صحيح.', invalid_token: 'الجلسة انتهت — ابدأ من الأول.', code_used: 'الكود ده اتستخدم قبل كده — اطلب كود جديد.' }; if (extra[c]) return extra[c];
+    if (e && e.status === 404) return phase === 'start' ? 'مفيش حساب بالبريد الإلكتروني أو الرقم ده.' : 'الجلسة انتهت — ابدأ من الأول.';
+    if (e && e.status === 400) return phase === 'start' ? 'البيانات مش مظبوطة — راجع البريد الإلكتروني والكود.' : 'كلمة السر مش مقبول — جرّب واحد أقوى.';
     if (e && e.status === 429) return 'حاولت كتير — استنى شوية وجرّب تاني.';
     return (e && e.message) || 'حصلت مشكلة — جرّب تاني.';
   }
@@ -74,7 +74,7 @@
     wrap.setAttribute('data-mc-reset', '1');
     wrap.innerHTML = '<h3 style="margin:0 0 4px;font-size:17px">استرجاع كلمة السر</h3>' +
       '<p style="color:var(--muted);font-size:12.5px;margin:0 0 14px">اكتب إيميل حسابك أو رقم موبايلك، والكود اللي وصلك، وبعدها تختار باسورد جديد.</p>' +
-      field('rsEmail', 'الإيميل أو رقم الموبايل', 'text', ' dir="ltr" autocomplete="username" placeholder="you@example.com أو 01xxxxxxxxx"') +
+      field('rsEmail', 'البريد الإلكتروني أو رقم الموبايل', 'text', ' dir="ltr" autocomplete="username" placeholder="you@example.com أو 01xxxxxxxxx"') +
       field('rsCode', 'الكود', 'text', ' dir="ltr" autocomplete="one-time-code" placeholder="الكود اللي في الرسالة"') +
       '<button class="mcauth-go" id="rsGo" data-mc-reset="1">تحقق</button>' +
       '<a href="#" class="mcauth-alt" id="rsBack" data-mc-reset="1">رجوع للدخول</a>';
@@ -98,7 +98,7 @@
     var code = (document.getElementById('rsCode') || {}).value || '';
     email = email.trim(); code = code.trim();
     setErr('rsEmail', ''); setErr('rsCode', '');
-    var isMail = email.indexOf('@') > 0 && email.indexOf('.') > 2; var isPhone = email.replace(/[^0-9]/g, '').length >= 8 && /^[+0-9 ]+$/.test(email); if (!email || (!isMail && !isPhone)) { setErr('rsEmail', 'اكتب إيميل أو رقم موبايل صح.'); return; }
+    var isMail = email.indexOf('@') > 0 && email.indexOf('.') > 2; var isPhone = email.replace(/[^0-9]/g, '').length >= 8 && /^[+0-9 ]+$/.test(email); if (!email || (!isMail && !isPhone)) { setErr('rsEmail', 'اكتب بريد إلكتروني صحيح أو رقم موبايل صحيح.'); return; }
     if (code.length < 4) { setErr('rsCode', 'اكتب الكود اللي وصلك.'); return; }
     var btn = document.getElementById('rsGo');
     st.busy = true;
@@ -127,9 +127,9 @@
     wrap.setAttribute('data-mc-reset', '1');
     wrap.innerHTML = '<h3 style="margin:0 0 4px;font-size:17px">باسورد جديد</h3>' +
       '<p style="color:var(--muted);font-size:12.5px;margin:0 0 14px">اختار باسورد جديد لحساب ' + esc(st.email) + '.</p>' +
-      field('rsPass', 'الباسورد الجديد', 'password', ' autocomplete="new-password" placeholder="8 حروف على الأقل"') +
-      field('rsPass2', 'تأكيد الباسورد', 'password', ' autocomplete="new-password" placeholder="نفس الباسورد"') +
-      '<button class="mcauth-go" id="rsSave" data-mc-reset="1">احفظ الباسورد</button>' +
+      field('rsPass', 'كلمة السر الجديد', 'password', ' autocomplete="new-password" placeholder="8 حروف على الأقل"') +
+      field('rsPass2', 'تأكيد كلمة السر', 'password', ' autocomplete="new-password" placeholder="نفس كلمة السر"') +
+      '<button class="mcauth-go" id="rsSave" data-mc-reset="1">احفظ كلمة السر</button>' +
       '<a href="#" class="mcauth-alt" id="rsCancel" data-mc-reset="1">إلغاء</a>';
     c.appendChild(wrap);
     var save = document.getElementById('rsSave');
@@ -150,7 +150,7 @@
     var p = (document.getElementById('rsPass') || {}).value || '';
     var p2 = (document.getElementById('rsPass2') || {}).value || '';
     setErr('rsPass', ''); setErr('rsPass2', '');
-    if (p.length < 8) { setErr('rsPass', 'الباسورد ضعيف — 8 حروف على الأقل ومعاه أرقام.'); return; }
+    if (p.length < 8) { setErr('rsPass', 'كلمة السر ضعيف — 8 حروف على الأقل ومعاه أرقام.'); return; }
     if (p !== p2) { setErr('rsPass2', 'كلمتا السر مش متطابقتين.'); return; }
     var btn = document.getElementById('rsSave');
     st.busy = true;
@@ -166,7 +166,7 @@
       else setErr('rsPass', errText(e, 'finish'));
     }
     st.busy = false;
-    if (btn) { btn.disabled = false; btn.textContent = 'احفظ الباسورد'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'احفظ كلمة السر'; }
   }
 
   function done() {
@@ -177,7 +177,7 @@
     var n = document.createElement('div');
     n.id = 'mcResetDone';
     n.style.cssText = 'margin-top:12px;padding:9px 11px;border-radius:10px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);color:#4ade80;font-size:12.5px;text-align:center';
-    n.textContent = 'الباسورد اتغير — ادخل بالباسورد الجديد.';
+    n.textContent = 'كلمة السر اتغير — ادخل بكلمة السر الجديد.';
     var go = c.querySelector('#auGo');
     if (go && go.parentNode) go.parentNode.insertBefore(n, go.nextSibling);
     else c.appendChild(n);

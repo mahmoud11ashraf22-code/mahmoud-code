@@ -173,7 +173,7 @@
     } catch (e) {
       if (e.code === 'insufficient_balance') {
         var d = e.data || {};
-        if (window.modal) window.modal('<h3>الرصيد مش كفاية</h3><p style="color:var(--muted)">ناقصك ' + Number(d.missing_egp || 0) + ' جنيه. رصيدك ' + Number(d.balance_egp || 0) + ' والسعر ' + Number(d.price_egp || 0) + '.</p><div style="display:flex;gap:8px;margin-top:12px"><a class="btn btn-primary btn-sm" href="#/wallet">عبّي رصيدك</a></div>');
+        if (window.modal) window.modal('<h3>الرصيد مش كفاية للطلب</h3><p style="color:var(--muted)">ناقصك ' + Number(d.missing_egp || 0) + ' جنيه. رصيدك ' + Number(d.balance_egp || 0) + ' والسعر ' + Number(d.price_egp || 0) + '.</p><div style="display:flex;gap:8px;margin-top:12px"><a class="btn btn-primary btn-sm" href="#/wallet">عبّي رصيدك</a></div>');
         else toast('ناقصك ' + Number(d.missing_egp || 0) + ' جنيه', 'err');
       } else if (e.code === 'already_owned') {
         toast('المسار ده معاك أصلًا', 'ok');
@@ -272,7 +272,7 @@
       try {
         var r = await api('/admin/wallets?limit=30' + (q ? '&q=' + encodeURIComponent(q) : ''));
         list.innerHTML = '<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="crumb" style="flex:1">أرصدة الطلبة (' + (r.total || 0) + ')</div>' +
-          '<input id="awQ" placeholder="بحث بالاسم أو الإيميل" value="' + esc(q || '') + '" style="background:#0a0a14;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#eee;font-size:12.5px"></div>' +
+          '<input id="awQ" placeholder="بحث بالاسم أو البريد الإلكتروني" value="' + esc(q || '') + '" style="background:#0a0a14;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:#eee;font-size:12.5px"></div>' +
           '<div style="margin-top:8px">' + (r.wallets || []).map(function (w) {
             var uu = w.user || {};
             return '<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap">' +

@@ -38,7 +38,7 @@
     var p = prog && prog[id];
     if (p && p.status === 'completed') return ['مكتمل', '#4ade80', 'rgba(74,222,128,.16)'];
     if (p && (p.status === 'started' || p.attempts)) return ['قيد التعلم', '#fbbf24', 'rgba(251,191,36,.14)'];
-    return ['لم يبدأ', '#9aa0b5', 'rgba(255,255,255,.06)'];
+    return ['لسه ما بدأش', '#9aa0b5', 'rgba(255,255,255,.06)'];
   }
 
   function draw() {
@@ -64,7 +64,9 @@
       '<p class="crumb" style="margin:6px 0 0">' + total + ' درس · ' + done + ' مكتمل · ' + pct + '%</p></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
       '<a class="btn btn-ghost btn-sm" href="#/courses">الكورسات</a>' +
-      (owned ? '' : '<a class="btn btn-primary btn-sm" href="#/courses/pay/' + esc(id) + '">اشترك — ' + money(price) + ' جنيه</a>') +
+      (owned ? '' : (price > 0
+        ? '<a class="btn btn-primary btn-sm" href="#/courses/pay/' + esc(id) + '">اشترك — ' + money(price) + ' جنيه</a>'
+        : '<a class="btn btn-primary btn-sm" href="#/courses">اشترك من صفحة الكورسات</a>')) +
       '</div></div>' +
       '<div class="card">' +
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +

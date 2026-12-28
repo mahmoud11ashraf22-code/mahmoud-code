@@ -89,7 +89,7 @@
       <div class="card glow" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
         <div>
           <div class="crumb">👑 ALL ACCESS</div>
-          <h3>كل الـ<span id="bundleTracks">21</span> مسار + <span id="bundleLessons">134</span> درس + أي مسار جديد ينزل بعد كده</h3>
+          <h3>كل الـ<span id="bundleTracks">21</span> مسار + <span id="bundleLessons">155</span> درس + أي مسار جديد ينزل بعد كده</h3>
           <p>السعر الفردي <b id="bundleList">—</b> · سعر الإطلاق <b id="bundleNow">—</b> · توفير <b id="bundleSave">—</b></p>
         </div>
         <a class="btn btn-primary" href="#/pay/bundle">اشترك في الباقة</a>

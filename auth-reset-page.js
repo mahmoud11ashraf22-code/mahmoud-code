@@ -26,18 +26,18 @@
   }
 
   var MSG = {
-    missing_identifier: ['rpId', 'اكتب الإيميل أو رقم الموبايل الأول.'],
+    missing_identifier: ['rpId', 'اكتب البريد الإلكتروني أو رقم الموبايل الأول.'],
     invalid_identifier: ['rpId', 'اكتب إيميل أو رقم موبايل صح.'],
-    invalid_email: ['rpId', 'الإيميل مش صحيح.'],
+    invalid_email: ['rpId', 'البريد الإلكتروني مش صحيح.'],
     invalid_phone: ['rpId', 'رقم الموبايل مش صحيح.'],
-    user_not_found: ['rpId', 'مفيش حساب بالإيميل أو الرقم ده.'],
-    email_not_found: ['rpId', 'مفيش حساب بالإيميل ده.'],
+    user_not_found: ['rpId', 'مفيش حساب بالبريد الإلكتروني أو الرقم ده.'],
+    email_not_found: ['rpId', 'مفيش حساب بالبريد الإلكتروني ده.'],
     phone_not_found: ['rpId', 'مفيش حساب بالرقم ده.'],
     invalid_code: ['rpCode', 'الكود غلط — راجع الرسالة اللي وصلك.'],
     code_expired: ['rpCode', 'الكود انتهت صلاحيته — اطلب كود جديد.'],
     code_used: ['rpCode', 'الكود ده اتستخدم قبل كده — اطلب كود جديد.'],
     missing_code: ['rpCode', 'اكتب الكود اللي وصلك.'],
-    weak_password: ['rpPass', 'الباسورد ضعيف — 8 حروف على الأقل ومعاه أرقام.'],
+    weak_password: ['rpPass', 'كلمة السر ضعيف — ٨ حروف على الأقل ومعاه أرقام.'],
     password_mismatch: ['rpPass2', 'كلمتا السر مش متطابقتين.'],
     invalid_token: ['rpCode', 'الجلسة انتهت — ابدأ من الأول بكود جديد.'],
     invalid_reset_token: ['rpCode', 'الجلسة انتهت — ابدأ من الأول بكود جديد.'],
@@ -49,7 +49,7 @@
   function showError(e) {
     var hit = MSG[e.code] || (e.status === 429 ? MSG.rate_limited : null);
     if (hit) { setErr(hit[0], hit[1]); return; }
-    if (e.status === 404) { setErr('rpId', 'مفيش حساب بالإيميل أو الرقم ده.'); return; }
+    if (e.status === 404) { setErr('rpId', 'مفيش حساب بالبريد الإلكتروني أو الرقم ده.'); return; }
     if (e.status === 400) { setErr('rpAll', e.server || 'البيانات مش مظبوطة — راجع اللي كتبته.'); return; }
     setErr('rpAll', e.server || e.message || 'حصلت مشكلة — جرّب تاني.');
   }
@@ -92,13 +92,13 @@
     w.setAttribute('data-mc-rp', '1');
     w.id = 'rpForm';
     w.innerHTML = '<h3 style="margin:0 0 4px;font-size:18px">استرجاع كلمة السر</h3>' +
-      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 14px">اكتب الإيميل أو رقم الموبايل، والكود اللي وصلك، والباسورد الجديد.</p>' +
-      field('rpId', 'الإيميل أو رقم الموبايل', 'text', ' dir="ltr" autocomplete="username" placeholder="you@example.com أو 01xxxxxxxxx"') +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 14px">اكتب البريد الإلكتروني أو رقم الموبايل، والكود اللي وصلك، وكلمة السر الجديد.</p>' +
+      field('rpId', 'البريد الإلكتروني أو رقم الموبايل', 'text', ' dir="ltr" autocomplete="username" placeholder="you@example.com أو 01xxxxxxxxx"') +
       field('rpCode', 'الكود', 'text', ' dir="ltr" autocomplete="one-time-code" placeholder="الكود اللي في الرسالة"') +
-      field('rpPass', 'الباسورد الجديد', 'password', ' autocomplete="new-password" placeholder="8 حروف على الأقل"') +
-      field('rpPass2', 'تأكيد الباسورد', 'password', ' autocomplete="new-password" placeholder="نفس الباسورد"') +
+      field('rpPass', 'كلمة السر الجديد', 'password', ' autocomplete="new-password" placeholder="٨ حروف على الأقل"') +
+      field('rpPass2', 'تأكيد كلمة السر', 'password', ' autocomplete="new-password" placeholder="نفس كلمة السر"') +
       '<div class="mcauth-e" id="rpAllE" style="margin-bottom:6px"></div>' +
-      '<button class="mcauth-go" id="rpGo" data-mc-rp="1">غيّر الباسورد</button>' +
+      '<button class="mcauth-go" id="rpGo" data-mc-rp="1">غيّر كلمة السر</button>' +
       '<a href="#/account" class="mcauth-alt" id="rpBack" data-mc-rp="1">رجوع للدخول</a>';
     c.appendChild(w);
     var go = document.getElementById('rpGo');
@@ -123,10 +123,10 @@
     var isMail = id.indexOf('@') > 0 && id.indexOf('.') > 2;
     var digits = id.replace(/[^0-9]/g, '');
     var isPhone = digits.length >= 8 && /^[+0-9 ]+$/.test(id);
-    if (!id) { setErr('rpId', 'اكتب الإيميل أو رقم الموبايل.'); return; }
+    if (!id) { setErr('rpId', 'اكتب البريد الإلكتروني أو رقم الموبايل.'); return; }
     if (!isMail && !isPhone) { setErr('rpId', 'اكتب إيميل أو رقم موبايل صح.'); return; }
     if (code.length < 4) { setErr('rpCode', 'اكتب الكود اللي وصلك.'); return; }
-    if (pass.length < 8) { setErr('rpPass', 'الباسورد ضعيف — 8 حروف على الأقل ومعاه أرقام.'); return; }
+    if (pass.length < 8) { setErr('rpPass', 'كلمة السر ضعيف — ٨ حروف على الأقل ومعاه أرقام.'); return; }
     if (pass !== pass2) { setErr('rpPass2', 'كلمتا السر مش متطابقتين.'); return; }
     var btn = document.getElementById('rpGo');
     busy = true;
@@ -134,7 +134,7 @@
     try {
       var j = await post('/auth/reset/start', { identifier: id, code: code });
       var rt = j.reset_token || (j.data && j.data.reset_token) || '';
-      if (!rt) { setErr('rpAll', 'السيرفر رجّع رد غير متوقع — جرّب تاني.'); busy = false; if (btn) { btn.disabled = false; btn.textContent = 'غيّر الباسورد'; } return; }
+      if (!rt) { setErr('rpAll', 'السيرفر رجّع رد غير متوقع — جرّب تاني.'); busy = false; if (btn) { btn.disabled = false; btn.textContent = 'غيّر كلمة السر'; } return; }
       await post('/auth/reset/finish', { reset_token: rt, password: pass });
       busy = false;
       success(id);
@@ -143,7 +143,7 @@
       showError(e);
     }
     busy = false;
-    if (btn) { btn.disabled = false; btn.textContent = 'غيّر الباسورد'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'غيّر كلمة السر'; }
   }
 
   function success(identifier) {
@@ -153,7 +153,7 @@
     var n = document.createElement('div');
     n.setAttribute('data-mc-rp', '1');
     n.style.cssText = 'margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);color:#4ade80;font-size:13px;text-align:center';
-    n.textContent = '✓ الباسورد اتغير — ادخل بالباسورد الجديد.';
+    n.textContent = '✓ كلمة السر اتغير — ادخل بكلمة السر الجديد.';
     c.insertBefore(n, c.firstChild);
     var phone = document.getElementById('auPhone');
     if (phone) { phone.value = identifier; phone.focus(); }

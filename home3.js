@@ -206,7 +206,7 @@
     var shown = ts.slice(0, 6);
     var shortcuts = [
       ['#/courses', 'الكورسات'], ['#/roadmap', 'المسارات'], ['#/exams', 'الاختبارات'],
-      ['#/playground', 'مساحة التجربة'], ['#/leaderboard', 'الليدر بورد'], ['#/account', 'حسابي']
+      ['#/playground', 'مساحة التجربة'], ['#/leaderboard', 'لوحة المتصدرين'], ['#/account', 'حسابي']
     ];
     var more = [
       ['#/forum', 'المنتدى'], ['#/daily', 'تحدي اليوم'], ['#/mentor', 'المدرّس الذكي'],
@@ -217,7 +217,7 @@
       '<div class="card" style="background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(10,10,20,.6));border:1px solid rgba(124,92,255,.35)">' +
       '<div class="crumb">أهلاً بيك</div>' +
       '<h1 style="margin:6px 0 4px;font-size:clamp(22px,5vw,30px)">' + esc(name) + '</h1>' +
-      '<p style="color:var(--muted);margin:0;font-size:14px">كمّل من حيث ما وقفت — كل درس قصير وبيمشي معاك خطوة خطوة.</p>' +
+      '<p style="color:var(--muted);margin:0;font-size:14px">كمّل من حيث وقفت — كل درس قصير وبيمشي معاك خطوة خطوة.</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
       '<div class="stat" style="flex:1;min-width:90px"><b>' + done + '</b><span>درس خلصته</span></div>' +
       '<div class="stat" style="flex:1;min-width:90px"><b>' + xp + '</b><span>XP</span></div>' +

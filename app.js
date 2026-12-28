@@ -243,7 +243,19 @@ function route() {
       setTimeout(() => {
         if ((location.hash || '').indexOf('#/lesson/' + arg) !== 0) return;
         if (document.getElementById('mcScenes')) return;
-        if (!document.getElementById('mcScenes')) { try { A.style.minHeight = ''; } catch (e) { } renderLesson(arg); }
+        if (document.getElementById('mcScenes')) return;
+        try { A.style.minHeight = ''; } catch (e) { }
+        if (window.__mcScenesErr) {
+          const msg = window.__mcScenesErr;
+          A.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card" style="text-align:center;padding:26px">' +
+            '<div style="font-size:30px;line-height:1">📡</div>' +
+            '<h3 style="margin:10px 0 6px">' + msg + '</h3>' +
+            '<button class="btn btn-primary btn-sm" id="mcLessonRetry">جرّب تاني</button></div></section>';
+          const rb = document.getElementById('mcLessonRetry');
+          if (rb) rb.onclick = () => { window.__mcScenesErr = ''; rb.disabled = true; rb.textContent = 'بحاول…'; route(); };
+          return;
+        }
+        renderLesson(arg);
       }, 6000);
       return;
     }
@@ -275,7 +287,7 @@ function renderHome() {
     <h1>ابدأ من الصفر.. <span class="grad">واصنع مستقبلك بالكود</span></h1>
     <p class="lead">كل درس قصير بالعربي، وفيه محرر كود جوه الصفحة: تكتب، تشغّل، والمنصة تصحّح لوحدها وتقولك الغلط فين بالظبط. من أول وسم HTML لحد باك اند وقواعد بيانات ومشروع حقيقي.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#/lesson/${nl.id}">${started ? 'كمّل من حيث ما وقفت' : 'ابدأ أول درس مجانًا'} ←</a>
+      <a class="btn btn-primary" href="#/lesson/${nl.id}">${started ? 'كمّل من حيث وقفت' : 'ابدأ أول درس مجانًا'} ←</a>
       <a class="btn btn-ghost" href="#/roadmap">شوف المسار كامل</a>
     </div>
     <div class="hero-meta">
@@ -349,7 +361,7 @@ function renderHome() {
 
   <section class="sec">
     <div class="sec-head"><div><h2>أوسمة بتفتحها</h2><p>${MEDALS.filter((m) => m.test()).length} من ${MEDALS.length} وسام مفتوح</p></div>
-      <a class="btn btn-ghost btn-sm" href="#/certificate">شهادتي</a></div>
+      <a class="btn btn-ghost btn-sm" href="#/certificate">شهاداتي</a></div>
     <div class="medals">${MEDALS.map((m) => `<div class="medal ${m.test() ? 'on' : ''}"><span class="mi">${m.icon}</span>${m.name}</div>`).join('')}</div>
   </section>`;
   $('#app').innerHTML = html + footer();
@@ -986,7 +998,7 @@ async function runAndCheck(L, mode) {
       results = (L.checks || []).map((c) => {
         if (r.error) return { label: c.label, ok: false, msg: r.error };
         const ok = JSON.stringify(r.rows) === JSON.stringify(c.expect);
-        return { label: c.label, ok, msg: ok ? '' : `النتيجة كانت ${r.rows.length} صف، والمطلوب ${c.expect.length} صف بالترتيب الصح` };
+        return { label: c.label, ok, msg: ok ? '' : `الترتيب مختلف عن المطلوب — راجع ترتيب العناصر (${r.rows.length} صف بدل ${c.expect.length})` };
       });
     } else if (mode === 'shell') {
       const outs = shellRun(code);
@@ -1044,7 +1056,7 @@ async function runAndCheck(L, mode) {
   } else {
     v.className = 'verdict lose show';
     const fail = results.filter((r) => !r.ok).length;
-    v.innerHTML = `مش مكتمل لسه — ${fail} شرط محتاج تعديل. بص على الشرط الأحمر فوق، وعدّل الكود وجرب تاني.`;
+    v.innerHTML = `فيه ${fail} شرط محتاج تعديل. بص على الشرط الأحمر فوق، وعدّل الكود وجرب تاني.`;
     S.tries[L.id] = (S.tries[L.id] || 0) + 1; save();
     if (Data.online()) { const first = results.find((r) => !r.ok); if (first) Data.addMistake(L.id, (first.label + ' — ' + (first.msg || '')).slice(0, 380), getCode().slice(0, 4000)); }
     if (S.tries[L.id] >= 2) $('#btnHint').textContent = 'مساعدة 💡';
@@ -1550,7 +1562,7 @@ function renderMentor() {
     <div class="card glow">
       <div class="crumb">قراءة سجلك</div>
       <h3 style="margin:6px 0 10px">${S.name ? 'أهلاً ' + esc(S.name) : 'أهلاً بيك'} 👋</h3>
-      <p style="color:var(--muted);font-size:14px">خلصت <b>${done}</b> من <b>${all.length}</b> درس (${pctDone}%)، وستريكك <b>${S.streak.count}</b> يوم. ${weak.length ? `فيه ${weak.length} درس جربتهم ولسه مش مكتملين.` : 'مفيش دروس واقفة — تمام.'}</p>
+      <p style="color:var(--muted);font-size:14px">خلصت <b>${done}</b> من <b>${all.length}</b> درس (${pctDone}%)، وستريكك <b>${S.streak.count}</b> يوم. ${weak.length ? `فيه ${weak.length} درس جرّبتها ولسه مش مكتملة.` : 'مفيش دروس واقفة — تمام.'}</p>
       <div class="bar" style="margin:12px 0"><i style="width:${pctDone}%"></i></div>
       <a class="btn btn-primary btn-sm" href="#/lesson/${next.id}">خطوتك الجاية: ${esc(next.title)}</a>
     </div>
@@ -1751,7 +1763,7 @@ function renderAccount() {
     try {
       const r = await Data.resetStart($('#rsEmail').value.trim(), $('#rsCode').value.trim());
       await Data.resetFinish(r.reset_token, $('#rsPass').value);
-      msg('#rsMsg', 'اتغيرت. سجّل دخول بكلمة السر الجديدة.', false);
+      msg('#rsMsg', 'كلمة السر اتغيرت. سجّل دخول بكلمة السر الجديدة.', false);
     } catch (err) { msg('#rsMsg', err.message, true); }
     busy(b, false, 'تغيير كلمة السر');
   };
@@ -1774,7 +1786,7 @@ function renderAccount() {
 
 /* ---------- leaderboard ---------- */
 async function renderLeaderboard() {
-  const scopes = [['all', 'الكل'], ['weekly', 'هذا الأسبوع'], ['streak', 'الستريك'], ['referrals', 'الإحالات']];
+  const scopes = [['all', 'الكل'], ['weekly', 'الأسبوع ده'], ['streak', 'أيام متتالية'], ['referrals', 'الإحالات']];
   $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>الليدربورد</h2>
     <p>ترتيب حقيقي من بيانات الطلاب المسجلين — مفيش أرقام مزيفة.</p></div></div>
     <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">${scopes.map(([k, l], i) => `<button class="btn btn-sm ${i === 0 ? 'btn-primary' : 'btn-ghost'}" data-scope="${k}">${l}</button>`).join('')}</div>
@@ -1906,7 +1918,7 @@ async function renderAdmin() {
       const total = er.total != null ? er.total : rows.length;
       const box = $('#admErr'); if (!box) return;
       box.innerHTML = total
-        ? `<div style="font-size:13px;margin-bottom:6px">${total} خطأ في آخر 24 ساعة</div>` + rows.slice(0, 8).map((x) => `<div class="crumb" style="padding:5px 0;border-top:1px solid var(--line)">${esc((x.method || '') + ' ' + (x.path || x.route || ''))} · ${esc(String(x.status || ''))} · ${esc(x.code || x.message || '')} · ${x.hits || 1} مرة</div>`).join('')
+        ? `<div style="font-size:13px;margin-bottom:6px">${total} خطأ في آخر ٢٤ ساعة</div>` + rows.slice(0, 8).map((x) => `<div class="crumb" style="padding:5px 0;border-top:1px solid var(--line)">${esc((x.method || '') + ' ' + (x.path || x.route || ''))} · ${esc(String(x.status || ''))} · ${esc(x.code || x.message || '')} · ${x.hits || 1} مرة</div>`).join('')
         : '<p style="color:var(--muted)">مفيش أخطاء مسجلة.</p>';
     }).catch(() => { const box = $('#admErr'); if (box) box.innerHTML = '<p style="color:var(--muted)">تعذر جلب الأخطاء.</p>'; });
     const bk = $('#admBackup');
@@ -1989,7 +2001,7 @@ async function renderGallery() {
     const scoreNow = () => {
       const box = $('#gScoreBody');
       if (!box) return null;
-      if (!window.MCReview) { box.textContent = 'المراجع الآلي مش محمّل'; return null; }
+      if (!window.MCReview) { box.textContent = 'المدقق الآلي مش محمّل'; return null; }
       const r = window.MCReview.review(gcode());
       const g = window.MCReview.grade(r.score);
       box.innerHTML = '<b style="font-size:22px;color:' + g.c + '">' + r.score + '</b><span class="crumb"> /100 · ' + g.t + (r.notes.length ? ' · ' + r.notes.length + ' ملاحظة' : ' · مفيش ملاحظات') + '</span>' +
@@ -2025,7 +2037,7 @@ function renderFocus() {
         <div class="crumb">إحصائياتك</div>
         <div class="grid g3" style="gap:8px;margin-top:10px">
           <div class="stat" style="padding:10px"><b>${study.today_minutes || 0}</b><span>دقيقة النهاردة</span></div>
-          <div class="stat" style="padding:10px"><b>${study.week_minutes || 0}</b><span>هذا الأسبوع</span></div>
+          <div class="stat" style="padding:10px"><b>${study.week_minutes || 0}</b><span>الأسبوع ده</span></div>
           <div class="stat" style="padding:10px"><b>${study.total_minutes || 0}</b><span>الإجمالي</span></div>
         </div>
         <p style="color:var(--muted);font-size:13px;margin-top:14px">${Data.online() ? 'الجلسات بتتحفظ على السيرفر.' : 'سجّل حساب عشان جلساتك تتحفظ.'}</p>
@@ -2035,7 +2047,7 @@ function renderFocus() {
   paint();
   $('#fStart').onclick = () => {
     if (focusTimer) return;
-    focusTimer = setInterval(() => { focusLeft = Math.max(0, focusLeft - 1); paint(); if (!focusLeft) { clearInterval(focusTimer); focusTimer = null; toast('خلصت 25 دقيقة 🎉', 'ok'); } }, 1000);
+    focusTimer = setInterval(() => { focusLeft = Math.max(0, focusLeft - 1); paint(); if (!focusLeft) { clearInterval(focusTimer); focusTimer = null; toast('خلصت ٢٥ دقيقة 🎉', 'ok'); } }, 1000);
   };
   $('#fPause').onclick = () => { clearInterval(focusTimer); focusTimer = null; };
   $('#fDone').onclick = async () => {

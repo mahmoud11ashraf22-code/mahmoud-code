@@ -19,7 +19,7 @@
     var p = prog && prog[id];
     if (p && p.status === 'completed') return ['مكتمل', '#4ade80'];
     if (p && (p.status === 'started' || p.attempts)) return ['قيد التعلم', '#fbbf24'];
-    return ['لم يبدأ', '#9aa0b5'];
+    return ['لسه ما بدأش', '#9aa0b5'];
   }
 
   (function css() {
