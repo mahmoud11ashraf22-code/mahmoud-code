@@ -6,7 +6,8 @@
     { id: 'data', n: 19, level: 'متقدم', title: 'علم البيانات', ico: '📊', desc: 'تنظيف، تلخيص، شذوذ، وتجميع وارتباط.' },
     { id: 'mobile', n: 20, level: 'متوسط', title: 'تطوير الموبايل', ico: '📱', desc: 'React Native: شاشات، حالة، تخزين، وAPI.' },
     { id: 'career', n: 21, level: 'مبتدئ', title: 'المسار الوظيفي', ico: '💼', desc: 'CV، لينكدإن، مقابلات، وتفاوض على العرض.' },
-    { id: 'debuglab', n: 22, level: 'متوسط', title: 'معمل تصحيح الأخطاء', ico: '🐞', desc: '٥ أخطاء حقيقية: حلقة، دالة، مقارنة، عنصر مش موجود، ونسخ مصفوفة.' }
+    { id: 'debuglab', n: 22, level: 'متوسط', title: 'معمل تصحيح الأخطاء', ico: '🐞', desc: '٥ أخطاء حقيقية: حلقة، دالة، مقارنة، عنصر مش موجود، ونسخ مصفوفة.' },
+    { id: 'webdesign', n: 23, level: 'مبتدئ', title: 'تصميم صفحات الويب', ico: '🎨', desc: 'مشروع واحد من الأول للآخر: موقع مطعم — هيكل، تنسيق، شبكات، ألوان، وفورمز.' }
   ];
   extras.forEach(function (e) { if (!cat.some(function (x) { return x.id === e.id; })) cat.push(e); });
   cat.forEach(function (x) {
