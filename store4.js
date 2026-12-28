@@ -530,15 +530,17 @@
         var list = (j && j.orders) || [];
         if (lessonId() !== id) return;
         var mine = function (o) { return o.track_id === info.track || (o.items || []).indexOf(info.track) >= 0; };
+        var ts = function (o) { return String(o.reviewed_at || o.created_at || ''); };
         /* الأحدث الأول: مرفوض (أحمر) ← معتمد (أخضر) ← مستني (محايد) */
         var pick = function (states) {
           return list.filter(function (o) {
             return states.indexOf(String(o.status || '').toLowerCase()) >= 0 && mine(o);
-          }).sort(function (a, b) {
-            return String(b.reviewed_at || b.created_at || '').localeCompare(String(a.reviewed_at || a.created_at || ''));
-          })[0];
+          }).sort(function (a, b) { return ts(b).localeCompare(ts(a)); })[0];
         };
-        var rej = pick(['rejected']);
+        /* الرفض ما يتنفّذش غير لو هو أحدث طلب في المسار — عشان طلب قديم مرفوض ما يقفلش على طالب دافع */
+        var newest = list.filter(mine).sort(function (a, b) { return ts(b).localeCompare(ts(a)); })[0];
+        var newestStatus = newest ? String(newest.status || '').toLowerCase() : '';
+        var rej = newestStatus === 'rejected' ? newest : null;
         if (rej) {
           var why = String(rej.reject_reason || '').trim() || 'التحويل مش واضح';
           say('طلبك اترفض — السبب: ' + why, '#f87171');
