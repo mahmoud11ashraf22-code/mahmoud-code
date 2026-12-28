@@ -1730,7 +1730,7 @@ function renderAccount() {
   <div class="card" id="accInvite" style="margin-top:14px">
     <div style="display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap">
       <div><h3 style="margin:0;font-size:17px">دعوة الأصدقاء واحصل على خصمك</h3>
-      <p style="color:var(--muted);font-size:13px;margin:5px 0 0">كل صاحب يسجّل بلينكك ويخلّص أول درس = خصم على اشتراكك.</p></div>
+      <p style="color:var(--muted);font-size:13px;margin:5px 0 0">كل صاحب يسجّل بلينكك ويتحقق = خصم على اشتراكك.</p></div>
       <a class="btn btn-ghost btn-sm" href="#/courses/referrals">التفاصيل</a>
     </div>
     <div id="accInvBox" style="margin-top:12px"><span class="crumb">بجيب بيانات الدعوة…</span></div>
@@ -1840,19 +1840,30 @@ function renderAccount() {
       const rb = $('#invRetry');
       if (rb) rb.onclick = () => { rb.disabled = true; rb.textContent = 'بجيب…'; loadInvite(); };
     };
+    const arNum = (v) => String(v).replace(/[0-9]/g, (x) => '٠١٢٣٤٥٦٧٨٩'[Number(x)]);   /* أرقام عربية في النص */
     const paint = (d) => {
-      const code = String((d && d.code) || '');
+      const D = d || {};
+      const code = String(D.code || '');
       const base = location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
       const link = code ? base + '?ref=' + encodeURIComponent(code) : '';
-      const pct = Number((d && d.discount_percent) || 0);
-      const max = Number((d && d.max_percent) || 0);
-      const step = Number((d && d.step_percent) || 0);
-      const invites = Number((d && d.invites) || 0);
-      const verified = Number((d && d.verified_invites) || 0);
-      const levels = [];
-      if (step > 0 && max > 0) for (let v = step; v <= max; v += step) levels.push(v);
+      const referrer = Number(D.referrer_percent || 0);            /* انت بتاخد كام على كل إحالة بتتحقق */
+      const invitee = Number(D.invitee_discount_percent || 0);     /* صاحبك بياخد كام */
+      const maxPct = Number(D.max_percent || D.max_discount_percent || 0);
+      const mine = Number(D.my_discount_percent || 0);             /* خصمك الحالي */
+      const verified = Number(D.verified_referrals != null ? D.verified_referrals : (D.verified_invites || 0));
+      const pending = Number(D.pending_referrals != null ? D.pending_referrals : (D.pending_invites || 0));
+      const note = String(D.note || '');
       box.innerHTML =
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        (mine > 0
+          ? '<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px">' +
+              '<div style="font-size:30px;font-weight:900;color:#a78bfa;line-height:1">' + arNum(mine) + '٪</div>' +
+              '<div class="crumb">خصمك دلوقتي' + (maxPct ? ' — السقف ' + arNum(maxPct) + '٪' : '') + '</div></div>'
+          : '') +
+        '<div style="font-size:13.5px;line-height:1.9">' +
+          'بتاخد <b>' + arNum(referrer) + '٪</b> على كل صاحب يسجّل بلينكك ويتحقق' + (maxPct ? ' — لحد <b>' + arNum(maxPct) + '٪</b>' : '') + '.' +
+          '<br>وصاحبك بياخد <b>' + arNum(invitee) + '٪</b> على أول طلب.' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">' +
           '<span class="crumb">كودك</span>' +
           '<b style="font-family:var(--mono);font-size:17px;direction:ltr">' + esc(code || '—') + '</b>' +
         '</div>' +
@@ -1862,13 +1873,12 @@ function renderAccount() {
           '<button class="btn btn-ghost btn-sm" id="invShare">شارك</button>' +
         '</div>' +
         '<div class="grid g3" style="gap:8px;margin-top:12px">' +
-          '<div class="stat" style="padding:10px"><b>' + invites + '</b><span>سجّل بلينكك</span></div>' +
-          '<div class="stat" style="padding:10px"><b>' + verified + '</b><span>اتحققوا</span></div>' +
-          '<div class="stat" style="padding:10px"><b>' + pct + '%</b><span>خصمك دلوقتي</span></div>' +
+          '<div class="stat" style="padding:10px"><b>' + verified + '</b><span>إحالة اتحققت</span></div>' +
+          '<div class="stat" style="padding:10px"><b>' + pending + '</b><span>لسه بتتحقق</span></div>' +
+          '<div class="stat" style="padding:10px"><b>' + (mine > 0 ? mine + '%' : '—') + '</b><span>خصمك</span></div>' +
         '</div>' +
-        (levels.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + levels.map((v) =>
-            '<span class="pill" style="' + (v <= pct ? 'background:rgba(74,222,128,.16);color:#4ade80' : '') + '">' + v + '%</span>').join('') + '</div>' : '') +
-        (invites ? '' : '<div class="crumb" style="margin-top:10px">لسه محدش سجّل بلينكك — ابعت اللينك لأصحابك وابدأ.</div>') +
+        ((verified || pending) ? '' : '<div class="crumb" style="margin-top:10px">لسه محدش سجّل بلينكك — ابعت اللينك لأصحابك وابدأ.</div>') +
+        (note ? '<div class="crumb" style="margin-top:8px;line-height:1.8">' + esc(arNum(note)) + '</div>' : '') +
         '<div id="invMsg" style="margin-top:8px;font-size:12.5px"></div>';
       const msg = (t, bad) => { const m = $('#invMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#f87171' : '#4ade80'; } };
       const cb = $('#invCopy');
