@@ -1020,3 +1020,21 @@ h1,h2,.lesson-title,.hero h1{text-wrap:balance}
 
 /* a touch more air between repeated rows inside cards */
 .card > div[style*="border-top:1px solid var(--line)"]{padding-top:10px}
+
+/* --------------------------------------------------------------------------
+   22. أضيق من 560px: اللوجو ما يتغطاش — الشرائح سطر لوحدها تحت
+   -------------------------------------------------------------------------- */
+@media (max-width:560px){
+  .topbar,
+  .topbar:has(#loginBtn[style*="none"]){
+    grid-template-columns:auto 1fr auto;
+    grid-template-areas:"brand menu" "stats stats";
+    gap:8px 10px;
+    padding:9px 12px 10px;
+  }
+  .topbar .brand{grid-area:brand;min-width:0;overflow:hidden}
+  .topbar .brand-text{font-size:14px;white-space:nowrap}
+  .topbar .menu-btn{grid-area:menu}
+  .topbar .topstats{grid-area:stats;flex-wrap:wrap;overflow:visible;justify-content:flex-end;gap:6px}
+  .topbar .topstats .chip-user b{max-width:76px}
+}
