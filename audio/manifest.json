@@ -311,27 +311,27 @@
   },
   "databases-review": {
     "file": "audio/databases-review.ogg",
-    "duration_seconds": 158,
+    "duration_seconds": 368.9,
     "src": "audio/databases-review.ogg"
   },
   "db-01": {
     "file": "audio/db-01.ogg",
-    "duration_seconds": 152,
+    "duration_seconds": 327.1,
     "src": "audio/db-01.ogg"
   },
   "db-02": {
     "file": "audio/db-02.ogg",
-    "duration_seconds": 163,
+    "duration_seconds": 300.9,
     "src": "audio/db-02.ogg"
   },
   "db-03": {
     "file": "audio/db-03.ogg",
-    "duration_seconds": 153,
+    "duration_seconds": 316.8,
     "src": "audio/db-03.ogg"
   },
   "db-04": {
     "file": "audio/db-04.ogg",
-    "duration_seconds": 159,
+    "duration_seconds": 380.1,
     "src": "audio/db-04.ogg"
   },
   "dbg-01": {
