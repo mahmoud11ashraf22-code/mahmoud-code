@@ -357,7 +357,35 @@
  },
  "gamedev-review": {
   "file": "audio/gamedev-review.ogg",
-  "duration_seconds": 113.2
+  "duration_seconds": 130
+ },
+ "gd-01": {
+  "file": "audio/gd-01.ogg",
+  "duration_seconds": 136
+ },
+ "gd-02": {
+  "file": "audio/gd-02.ogg",
+  "duration_seconds": 139
+ },
+ "gd-03": {
+  "file": "audio/gd-03.ogg",
+  "duration_seconds": 147
+ },
+ "gd-04": {
+  "file": "audio/gd-04.ogg",
+  "duration_seconds": 143
+ },
+ "gd-05": {
+  "file": "audio/gd-05.ogg",
+  "duration_seconds": 150
+ },
+ "gd-06": {
+  "file": "audio/gd-06.ogg",
+  "duration_seconds": 147
+ },
+ "gd-cap": {
+  "file": "audio/gd-cap.ogg",
+  "duration_seconds": 148
  },
  "git-01": {
   "file": "audio/git-01.ogg",
