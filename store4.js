@@ -528,30 +528,36 @@
     if (token() && info.track) {
       fetch(API + '/me/orders', { headers: { authorization: 'Bearer ' + token() } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var list = (j && j.orders) || [];
+        if (lessonId() !== id) return;
         var mine = function (o) { return o.track_id === info.track || (o.items || []).indexOf(info.track) >= 0; };
-        var hit = list.filter(function (o) {
-          var st = String(o.status || '').toLowerCase();
-          if (st !== 'approved' && st !== 'paid' && st !== 'active') return false;
-          return mine(o);
-        })[0];
-        if (hit && lessonId() === id) { say('طلبك اتوافق ✓ — بنفتح المسار دلوقتي…', '#4ade80'); refresh(true); return; }
-        /* طلب مرفوض: الطالب لازم يعرف السبب بدل ما يشوف نفس الشاشة زي الأول */
-        var rej = list.filter(function (o) {
-          return String(o.status || '').toLowerCase() === 'rejected' && mine(o);
-        }).sort(function (a, b) { return String(b.reviewed_at || b.created_at || '').localeCompare(String(a.reviewed_at || a.created_at || '')); })[0];
-        if (!rej || lessonId() !== id) return;
-        var why = String(rej.reject_reason || '').trim() || 'التحويل مش واضح';
-        say('طلبك اترفض — السبب: ' + why, '#f87171');
-        var box = a.querySelector('#mcLockMsg');
-        if (box && !a.querySelector('#mcLockResend')) {
-          var again = document.createElement('a');
-          again.id = 'mcLockResend';
-          again.className = 'btn btn-primary btn-sm';
-          again.href = '#/courses/pay/' + encodeURIComponent(info.track);
-          again.textContent = 'ابعت طلب تاني';
-          again.style.cssText = 'margin-top:8px;display:inline-block';
-          box.parentNode.insertBefore(again, box.nextSibling);
+        /* الأحدث الأول: مرفوض (أحمر) ← معتمد (أخضر) ← مستني (محايد) */
+        var pick = function (states) {
+          return list.filter(function (o) {
+            return states.indexOf(String(o.status || '').toLowerCase()) >= 0 && mine(o);
+          }).sort(function (a, b) {
+            return String(b.reviewed_at || b.created_at || '').localeCompare(String(a.reviewed_at || a.created_at || ''));
+          })[0];
+        };
+        var rej = pick(['rejected']);
+        if (rej) {
+          var why = String(rej.reject_reason || '').trim() || 'التحويل مش واضح';
+          say('طلبك اترفض — السبب: ' + why, '#f87171');
+          var box = a.querySelector('#mcLockMsg');
+          if (box && !a.querySelector('#mcLockResend')) {
+            var again = document.createElement('a');
+            again.id = 'mcLockResend';
+            again.className = 'btn btn-primary btn-sm';
+            again.href = '#/courses/pay/' + encodeURIComponent(info.track);
+            again.textContent = 'ابعت طلب تاني';
+            again.style.cssText = 'margin-top:8px;display:inline-block';
+            box.parentNode.insertBefore(again, box.nextSibling);
+          }
+          return;
         }
+        var hit = pick(['approved', 'paid', 'active']);
+        if (hit) { say('طلبك اتوافق ✓ — بنفتح المسار دلوقتي…', '#4ade80'); refresh(true); return; }
+        var pend = pick(['pending', 'review', 'waiting']);
+        if (pend) { say('طلبك وصل ومستني موافقة — عادةً خلال ساعات. مش محتاج تدفع تاني.', '#64748b'); return; }
       }).catch(function () { });
     }
   }
