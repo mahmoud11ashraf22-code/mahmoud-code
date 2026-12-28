@@ -2013,7 +2013,7 @@ async function renderAdmin() {
         <tr style="color:var(--dim);text-align:right"><th style="padding:6px">الاسم</th><th>الدور</th><th>XP</th><th>دروس</th><th>الحالة</th><th></th></tr>
         ${(us.users || []).map((x) => `<tr style="border-top:1px solid var(--line)">
           <td style="padding:6px">${esc(x.name)}<div class="crumb">${esc(x.email || '')}</div></td>
-          <td>${esc(x.role === 'admin' ? 'أدمن' : x.role === 'teacher' ? 'مدرّس' : 'طالب')}</td><td>${x.xp ?? 0}</td><td>${x.lessons_done ?? 0}</td><td>${esc(x.status === 'banned' ? 'موقوف' : x.status === 'deleted' ? 'محذوف' : 'نشط')}</td>
+          <td>${esc(x.role === 'admin' ? 'أدمن' : x.role === 'teacher' ? 'مدرّس' : 'طالب')}</td><td>${x.xp ?? 0}</td><td>${lessonsOf(x)}</td><td>${esc(x.status === 'banned' ? 'موقوف' : x.status === 'deleted' ? 'محذوف' : 'نشط')}</td>
           <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-rc="${esc(x.id)}">كود استرجاع</button>
           <button class="btn btn-ghost btn-sm" data-role="${esc(x.id)}" data-cur="${esc(x.role)}">تبديل الدور</button>
           <button class="btn btn-ghost btn-sm" data-hide="${esc(x.id)}">إخفاء</button>
@@ -2059,12 +2059,21 @@ async function renderAdmin() {
 }
 
 /* ---------- certificates (API) ---------- */
+/* عمود «دروس» في لوحة الإدارة: السيرفر مش بيبعت نفس الاسم لكل الحسابات — بنقرا أي اسم موجود */
+function lessonsOf(u) {
+  if (!u) return '—';
+  const cands = [u.lessons_done, u.lessons_completed, u.lessons, u.done, u.completed_lessons,
+    u.stats && u.stats.lessons_completed, u.progress && u.progress.completed, u.progress_count];
+  for (const v of cands) { if (v != null && v !== '' && !Number.isNaN(Number(v))) return Number(v); }
+  return '—';
+}
+
 async function renderCertificates() {
   const lv = S.exam;
   const printable = !!(S.exam && S.exam.passed);
   $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>شهاداتي</h2><p>شهادات حقيقية بأرقام تحقق على السيرفر.</p></div>
     ${printable ? '<a class="btn btn-primary btn-sm" href="#/certificate/print">شهادتك القابلة للطباعة</a>' : ''}</div>
-    <div id="certBox" class="card"><span class="loader"></span></div>` + footer();
+    <div id="certBox"><div class="card"><span class="loader"></span></div></div>` + footer();
   const box = $('#certBox');
   if (!Data.online()) {
     box.innerHTML = `<div style="text-align:center;padding:20px"><div style="font-size:34px">🔒</div>
@@ -2074,11 +2083,11 @@ async function renderCertificates() {
   }
   try {
     const list = await Data.certificates();
-    box.innerHTML = list.length ? `<div class="grid g2">${list.map((c) => `<div class="card">
+    box.innerHTML = list.length ? `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">${list.map((c) => `<div class="card" style="flex:1 1 300px;max-width:520px;margin:0">
       <div class="crumb">${esc(c.kind === 'academy' ? 'شهادة الأكاديمية' : 'شهادة مسار')}</div>
       <h4 style="margin:6px 0">${esc(c.title)}</h4>
-      <p style="color:var(--muted);font-size:13px;margin:0 0 10px">${esc(c.student_name)} · ${c.lessons_done}/${c.lessons_total} درس · ${new Date(c.issued_at).toLocaleDateString('ar-EG')}</p>
-      <div class="pill" style="font-family:var(--mono)">${esc(c.id)}</div>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 10px"><bdi>${c.lessons_done}/${c.lessons_total}</bdi> درس · ${esc(c.student_name)} · <bdi>${new Date(c.issued_at).toLocaleDateString('ar-EG')}</bdi></p>
+      <div class="pill" style="font-family:var(--mono)"><bdi>${esc(c.id)}</bdi></div>
       <div style="margin-top:12px"><a class="btn btn-ghost btn-sm" href="#/verify/${esc(c.id)}">تحقق</a></div></div>`).join('')}</div>` :
       `<div style="text-align:center;padding:20px"><div style="font-size:34px">🎓</div><h3 style="margin:8px 0">مفيش شهادات لسه</h3>
        <p style="color:var(--muted);font-size:13.5px;max-width:460px;margin:0 auto 14px">خلّص مسار كامل وهتاخد شهادته، أو خلّص الاختبار النهائي لشهادة الأكاديمية.</p>
