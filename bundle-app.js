@@ -3589,7 +3589,7 @@ async function renderPortfolio(username) {
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
         '<a class="btn btn-ghost btn-sm" href="#/admin-pay">طابور الدفع</a>' +
         '<a class="btn btn-ghost btn-sm" href="#/admin">لوحة الإدارة</a></div></div>' : '') +
-      '<div class="sec-head"><div><h2>الكورسات</h2><p>كل مسار بسعره — بتفتحه بتحويل فودافون كاش على رقم المنصة.</p></div>' +
+      '<div class="sec-head"><div><h2>الكورسات</h2><p>كل المسارات مفتوحة مجانًا لأي طالب مسجل — اختار وابدأ من غير أي دفع.</p></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/courses/referrals">الإحالات والخصم</a>' +
       '<a class="btn btn-ghost btn-sm" href="#/courses/orders">طلباتي' + (pending.length ? ' (' + pending.length + ')' : '') + '</a></div></div>' +
       (b.price_egp ? bundleCard(list, b) : '') +
