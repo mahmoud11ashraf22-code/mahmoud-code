@@ -689,51 +689,15 @@
     "duration_seconds": 138.2,
     "src": "audio/projects-review.ogg"
   },
-  "py-01": {
-    "file": "audio/py-01.ogg",
-    "duration_seconds": 183,
-    "src": "audio/py-01.ogg"
-  },
-  "py-02": {
-    "file": "audio/py-02.ogg",
-    "duration_seconds": 182,
-    "src": "audio/py-02.ogg"
-  },
-  "py-03": {
-    "file": "audio/py-03.ogg",
-    "duration_seconds": 163,
-    "src": "audio/py-03.ogg"
-  },
-  "py-04": {
-    "file": "audio/py-04.ogg",
-    "duration_seconds": 173,
-    "src": "audio/py-04.ogg"
-  },
-  "py-05": {
-    "file": "audio/py-05.ogg",
-    "duration_seconds": 165,
-    "src": "audio/py-05.ogg"
-  },
-  "py-06": {
-    "file": "audio/py-06.ogg",
-    "duration_seconds": 154,
-    "src": "audio/py-06.ogg"
-  },
-  "py-07": {
-    "file": "audio/py-07.ogg",
-    "duration_seconds": 163,
-    "src": "audio/py-07.ogg"
-  },
-  "py-08": {
-    "file": "audio/py-08.ogg",
-    "duration_seconds": 151,
-    "src": "audio/py-08.ogg"
-  },
-  "python-review": {
-    "file": "audio/python-review.ogg",
-    "duration_seconds": 142,
-    "src": "audio/python-review.ogg"
-  },
+  "py-01": 357.2,
+  "py-02": 311.7,
+  "py-03": 310.0,
+  "py-04": 311.9,
+  "py-05": 313.1,
+  "py-06": 309.7,
+  "py-07": 302.0,
+  "py-08": 315.1,
+  "python-review": 310.6,
   "react-01": 321.2,
   "react-02": 316.3,
   "react-03": 301.2,
