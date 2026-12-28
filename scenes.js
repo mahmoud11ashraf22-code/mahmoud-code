@@ -105,7 +105,10 @@
     var reveal = shown > 0;                  /* 0 = show the whole scene, >0 = progressive reveal while playing */
     return lines.map(function (n, k) {
       var on = !reveal || k < shown;
-      return '<p class="sc-line" style="margin:0 0 8px;opacity:' + (on ? 1 : 0) + ';transition:opacity .25s;font-size:15px;line-height:1.85">' + esc(isolate(lineText(n))) + '</p>';
+      /* كل سطر بيتعامل لوحده: RLM في الأول يثبّت اتجاه السطر عربي (حتى لو بدأ بكود إنجليزي)،
+         والمقاطع اللاتينية جوّاه معزولة، و plaintext بيخلي المتصفح يحسب ترتيب كل سطر من نفسه */
+      var body = '\u200F' + isolate(lineText(n));
+      return '<p class="sc-line" style="margin:0 0 8px;opacity:' + (on ? 1 : 0) + ';transition:opacity .25s;font-size:15px;line-height:1.85;unicode-bidi:plaintext;text-align:start">' + esc(body) + '</p>';
     }).join('');
   }
 
@@ -378,11 +381,11 @@
       '<button class="btn btn-ghost btn-sm" id="mcXtAr">شرح إضافي</button>' +
       '<button class="btn btn-ghost btn-sm" id="mcXtTools">أدوات الدرس</button></div>' +
       '</div>' +
-      (s.code ? (isConsole(s) ? (needsStaticRun(s) ? codeCard(s, true) : consoleCard(s))
+      ((s.code && String(s.code).trim()) ? (isConsole(s) ? (needsStaticRun(s) ? codeCard(s, true) : consoleCard(s))
         : isCodePreview(s) ? codeCard(s)
         : '<div class="card" style="margin-top:12px"><div class="crumb">الكود</div>' +
         '<pre style="direction:ltr;text-align:left;overflow:auto;background:#08080f;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;margin:8px 0 0"><code>' + codeHtml(s.code) + '</code></pre></div>') : '') +
-      (s.result_html ? '<div class="card" style="margin-top:12px" dir="rtl"><div class="crumb">النتيجة</div>' +
+      ((s.result_html && String(s.result_html).trim()) ? '<div class="card" style="margin-top:12px" dir="rtl"><div class="crumb">النتيجة</div>' +
         '<iframe sandbox="allow-scripts" title="النتيجة" dir="rtl" style="width:100%;height:280px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px;direction:rtl" srcdoc="' + esc(resultDoc(s.result_html)) + '"></iframe></div>' : '') +
       (imgOk(s.illustration) ? '<div class="card" style="margin-top:12px"><img src="' + esc(s.illustration) + '" alt="" loading="lazy" style="width:100%;border-radius:12px" onerror="this.parentNode.style.display=\'none\'"></div>' : '') +
       quizHtml(s) +
