@@ -1,0 +1,60 @@
+/* ============================================================
+   MAHMOUD CODE — upgrade-ui.css
+   طبقة تطوير بصرية تُحمَّل بعد app.css و premium.css
+   مفيش أي قواعد بتلغي حاجة موجودة — بس بتطوّرها.
+   ============================================================ */
+
+/* 1) وصولية: تركيز واضح بلوحة المفاتيح */
+:focus-visible{outline:2px solid #a78bfa;outline-offset:2px;border-radius:8px}
+
+/* 2) كروت: إحساس عمق عند المرور */
+.card{transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease}
+.card:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.45);box-shadow:0 18px 46px -18px rgba(124,92,255,.45),0 0 0 1px rgba(124,92,255,.18)}
+@media (prefers-reduced-motion: reduce){.card{transition:none}.card:hover{transform:none}}
+
+/* 3) أزرار: تفاعل أنعم */
+.btn{transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-150%);transition:none}
+.btn-primary:hover::after{transform:translateX(150%);transition:transform .7s ease}
+
+/* 4) حذف: أنيميشن دخول لكل عنصر — بيشتغل مع كل إعادة رسم وبيعمل رعشة على الموبايل */
+/* 6) توب بار: حدود أدق وظل عند الاسكرول */
+.topbar{transition:box-shadow .25s ease}
+body.mc-scrolled .topbar{box-shadow:0 10px 30px -18px rgba(0,0,0,.9)}
+
+/* 7) حذف: إخفاء قائمة الموبايل بالافتراضى — خطر لو الكلاس مش مضبوط */
+/* 8) عناوين الأقسام: خط سفلي متدرج */
+.sec-head h2{position:relative;padding-bottom:10px}
+.sec-head h2::after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:56px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--violet-2),transparent)}
+
+/* 9) إحصائيات الهيرو: أرقام أبرز */
+.stat b{font-size:22px;background:linear-gradient(90deg,#fff,#c9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 10) سكرول بار أنحف وأنظف */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(124,92,255,.35);border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:rgba(124,92,255,.6)}
+
+/* 11) سلكت النص أفضل */
+::selection{background:rgba(167,139,250,.5);color:#fff}
+
+/* 12) لمسات الطباعة العربية */
+h1,h2,h3{letter-spacing:0}
+.hero h1{word-spacing:2px}
+
+/* 13) تفاصيل/سومري (كل المميزات): سهم يدور */
+details summary{list-style:none;position:relative;padding-inline-start:22px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▾";position:absolute;inset-inline-start:0;transition:transform .2s;color:#a78bfa}
+details[open] summary::before{transform:rotate(180deg)}
+
+/* 14) تلميحات (title chips) — تحسين بصري بسيط للشيبس */
+.chip:hover{box-shadow:0 0 0 3px rgba(124,92,255,.12)}
+
+/* 15) وضع الطباعة: النشر الجوي بس */
+@media print{
+  .topbar,.bg-layer,.toast-wrap,.menu-btn{display:none!important}
+  body{background:#fff;color:#111}
+}
