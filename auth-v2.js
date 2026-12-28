@@ -217,10 +217,10 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   function onAccount() { return (location.hash || '').indexOf('#/account') === 0; }
 
   /* nothing is public: a visitor sees the sign-in / sign-up screen only */
-  /* الزائر يشوف الرئيسية والمسارات قبل ما نطلب منه حساب — الحاجات اللي محتاجة تسجيل بس هي اللي بتحوّل */
+  /* مفيش محتوى للزوار: أي راوت محمي بيروح لتسجيل الدخول، ما عدا استرجاع كلمة السر والتحقق من شهادة */
   function publicRoute() {
     var h = (location.hash || '#/');
-    return /^#\/($|home\b|roadmap\b|courses\b|track\/|pricing\b|account(\/|$)|verify\/|reset\b)/.test(h);
+    return /^#\/(account\/reset|reset\b|verify\/)/.test(h);
   }
 
   function gate() {

@@ -230,6 +230,11 @@ function route() {
   if (page === 'mentor') return renderMentor();
   if (page === 'leaderboard') return renderLeaderboard();
   if (page === 'forum') return renderForum();
+  if (page === 'preview-quiz') {
+    if (window.__mcOnboardPaint) { try { window.__mcOnboardPaint(); } catch (e) { } }
+    else $('#app').innerHTML = '<section class="sec" style="padding-top:20px"><div class="card"><span class="loader"></span> بجيب اختبار المعاينة…</div></section>';
+    return;
+  }
   if (page === 'account') { if (!Data.online() && window.__mcAuthMount) { window.__mcAuthMount(); return; } return renderAccount(); }
   if (page === 'verify') return renderVerify(arg);
   if (page === 'track') return renderTrack(arg);
@@ -262,6 +267,7 @@ function route() {
     return renderLesson(arg);
   }
   if (page === 'exam') return renderExam();
+  if (page === 'certificate' && arg === 'print') return renderCertificate();
   if (page === 'certificate') return renderCertificates();
   if (page === 'thread') return renderThread(arg);
   if (page === 'admin') return renderAdmin();
@@ -1076,9 +1082,10 @@ async function runAndCheck(L, mode) {
       touchDay();
       toast('درس مكتمل ✓', 'ok');
       paintStats();
-      const g = $('#goNext');
-      if (g) g.onclick = (e) => { e.preventDefault(); const nx = ALL()[ALL().findIndex((l) => l.id === L.id) + 1]; location.hash = nx ? '#/lesson/' + nx.id : '#/exam'; };
     }
+    /* اللينك بيتظبط في الحالتين: درس جديد أو درس متكرر — قبل كده كان بيموت لو الدرس متسجل خلاص */
+    const g = $('#goNext');
+    if (g) g.onclick = (e) => { e.preventDefault(); const nx = ALL()[ALL().findIndex((l) => l.id === L.id) + 1]; location.hash = nx ? '#/lesson/' + nx.id : '#/exam'; };
   } else {
     v.className = 'verdict lose show';
     const fail = results.filter((r) => !r.ok).length;
@@ -2033,7 +2040,9 @@ async function renderAdmin() {
 /* ---------- certificates (API) ---------- */
 async function renderCertificates() {
   const lv = S.exam;
-  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>شهاداتي</h2><p>شهادات حقيقية بأرقام تحقق على السيرفر.</p></div></div>
+  const printable = !!(S.exam && S.exam.passed);
+  $('#app').innerHTML = `<div class="sec-head" style="margin-top:8px"><div><h2>شهاداتي</h2><p>شهادات حقيقية بأرقام تحقق على السيرفر.</p></div>
+    ${printable ? '<a class="btn btn-primary btn-sm" href="#/certificate/print">شهادتك القابلة للطباعة</a>' : ''}</div>
     <div id="certBox" class="card"><span class="loader"></span></div>` + footer();
   const box = $('#certBox');
   if (!Data.online()) {

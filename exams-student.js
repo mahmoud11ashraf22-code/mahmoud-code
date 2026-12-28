@@ -22,6 +22,14 @@
     return m || 'حصلت مشكلة — جرّب تاني.';
   }
 
+  /* نسبة النجاح بتيجي من السيرفر لو موجودة؛ 80٪ مجرد fallback لو الـAPI مبعتش حقل */
+  function passPct(exam) {
+    var x = exam || {};
+    var v = x.pass_percent != null ? x.pass_percent : (x.passing_score != null ? x.passing_score : (x.pass_mark != null ? x.pass_mark : null));
+    var n = Number(v);
+    return (isFinite(n) && n > 0) ? n : 80;
+  }
+
   /* حماية من الدبل-كليك: نفس طلب الـPOST مبيتبعتش مرتين وهو في الطريق */
   var __inflight = {};
   async function api(path, opts) {
@@ -162,7 +170,7 @@
       '<div class="grid g3" style="gap:8px;margin:14px 0">' +
       '<div class="stat"><b>' + qs.length + '</b><span>سؤال</span></div>' +
       '<div class="stat"><b>' + (x.minutes || 0) + '</b><span>دقيقة</span></div>' +
-      '<div class="stat"><b>80%</b><span>النجاح</span></div></div>' +
+      '<div class="stat"><b>' + passPct(st.exam) + '%</b><span>النجاح</span></div></div>' +
       '<p style="color:var(--muted);font-size:13px;margin:0 0 16px">الوقت بيبدأ أول ما تدوس «ابدأ». الإجابات بتتصحح على السيرفر، والنتيجة والشرح بيظهروا بعد التسليم.</p>' +
       '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" id="exStart">ابدأ</button>' +
       '<a class="btn btn-ghost" href="#/exams">رجوع</a></div></div>', 'الاختبار', esc(x.track_id || ''));
@@ -282,7 +290,7 @@
       '<div style="font-size:40px">' + (passed ? '🏆' : '💪') + '</div>' +
       '<div style="font-size:42px;font-weight:800;margin:6px 0 0;color:' + (passed ? '#4ade80' : '#fbbf24') + '">' + pct + '%</div>' +
       '<div class="crumb" style="margin-top:4px">' + Number(r.correct || 0) + ' صح من ' + Number(r.total || rows.length) + '</div>' +
-      '<div class="pill ' + (passed ? 'ok' : '') + '" style="margin-top:10px">' + (passed ? 'نجحت' : 'محتاج ٨٠٪ — جرّب تاني') + '</div>' +
+      '<div class="pill ' + (passed ? 'ok' : '') + '" style="margin-top:10px">' + (passed ? 'نجحت' : 'محتاج ' + passPct(st.exam) + '٪ — جرّب تاني') + '</div>' +
       '<div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">' +
       '<a class="btn btn-primary btn-sm" href="#/exams">اختبارات تانية</a>' +
       '<a class="btn btn-ghost btn-sm" href="#/exams/' + esc(st.exam.id) + '" id="exRetry">حاول تاني</a></div></div>' +

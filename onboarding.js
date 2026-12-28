@@ -126,6 +126,7 @@
     [600, 1500, 2600, 4000].forEach(function (t) { setTimeout(previewBanner, t); });
   }
 
+  window.__mcOnboardPaint = paintQuiz;   /* الراوتر بيناديها لما حد يفتح #/preview-quiz */
   window.addEventListener('hashchange', function () { setTimeout(route, 300); });
   setTimeout(route, 900);
 })();
