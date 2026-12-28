@@ -407,17 +407,25 @@
     if (!refs) { a.innerHTML = '<section class="sec" style="padding-top:20px"><div class="card">بجيب إحالاتك…</div></section>'; return; }
     var d = refs;
     d.link = shareLink(d);
-    var pct = Number(d.discount_percent || 0), max = Number(d.max_percent || 30), step = Number(d.step_percent || 3);
-    var verified = Number(d.verified_invites || 0), invites = Number(d.invites || 0);
+    /* الموديل الجديد: أرقام مسطحة من السيرفر — مفيش سلّم خطوات */
+    var arNum = function (v) { return String(v).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[Number(x)]; }); };
+    var mine = Number(d.my_discount_percent || 0);
+    var referrer = Number(d.referrer_percent || 0);
+    var invitee = Number(d.invitee_discount_percent || 0);
+    var max = Number(d.max_percent || d.max_discount_percent || 0);
+    var verified = Number(d.verified_referrals != null ? d.verified_referrals : (d.verified_invites || 0));
+    var pending = Number(d.pending_referrals != null ? d.pending_referrals : (d.pending_invites || 0));
+    var invites = verified + pending;
     var list = d.invites_list || [];
     a.innerHTML = '<section class="sec" style="padding-top:10px">' +
-      '<div class="sec-head"><div><h2>الإحالات</h2><p>كل صاحبك يخلّص أول درس = خصم على اشتراكك.</p></div>' +
+      '<div class="sec-head"><div><h2>الإحالات</h2><p>كل صاحب يسجّل بلينكك ويتحقق = خصم على اشتراكك.</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/courses">الكورسات</a></div>' +
       '<div class="card" style="border:1px solid rgba(124,92,255,.5);background:linear-gradient(160deg,rgba(124,92,255,.14),rgba(10,10,20,.6));margin-bottom:14px">' +
       '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
       '<div style="flex:1;min-width:180px"><div class="crumb">خصمك دلوقتي</div>' +
-      '<div style="font-size:30px;font-weight:900;color:#a78bfa">' + pct + '%</div>' +
-      '<div class="crumb">من ' + verified + ' إحالة مؤكدة · الحد الأقصى ' + max + '% · كل إحالة ' + step + '%</div></div>' +
+      '<div style="font-size:30px;font-weight:900;color:#a78bfa"><bdi>' + (mine > 0 ? arNum(mine) + '٪' : '—') + '</bdi></div>' +
+      '<div class="crumb">' + arNum(verified) + ' إحالة اتحققت · ' + arNum(pending) + ' لسه بتتحقق' + (max ? ' · السقف ' + arNum(max) + '٪' : '') + '</div>' +
+      '<div style="margin-top:8px;font-size:13px;line-height:1.9">بتاخد <b>' + arNum(referrer) + '٪</b> على كل إحالة بتتحقق' + (max ? ' لحد <b>' + arNum(max) + '٪</b>' : '') + '، وصاحبك بياخد <b>' + arNum(invitee) + '٪</b> على أول طلب.</div></div>' +
       '<div style="min-width:200px"><div class="crumb">كودك</div>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
       '<b style="font-family:var(--mono);font-size:20px;direction:ltr">' + esc(d.code || '—') + '</b>' +
@@ -426,16 +434,17 @@
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
       '<span dir="ltr" style="font-size:12px;color:var(--muted);word-break:break-all">' + esc(d.link || '') + '</span>' +
       '<button class="btn btn-ghost btn-sm" id="refCopyLink">انسخ اللينك</button></div></div></div>' +
-      '<div class="crumb" style="margin-top:10px">الخصم بيتطبق لوحده على أول اشتراك مدفوع، ومش بيتعدى ' + max + '%.</div></div>' +
+      (d.note ? '<div class="crumb" style="margin-top:10px;line-height:1.8">' + esc(arNum(d.note)) + '</div>' : '') + '</div>' +
       '<div class="card"><div class="crumb">المدعوين (' + invites + ')</div>' +
       (list.length ? list.map(function (r) {
         return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0">' +
           '<div style="flex:1;min-width:140px;font-weight:700">' + esc(r.name || 'مدعو') + '</div>' +
           '<div class="crumb">' + (r.joined_at ? new Date(r.joined_at).toLocaleDateString('ar-EG') : '') + '</div>' +
-          (r.verified ? '<span class="pill" style="background:rgba(74,222,128,.16);color:#4ade80">محسوب</span>' : '<span class="pill" style="background:rgba(251,191,36,.14);color:#fbbf24">لسه مخلصش أول درس</span>') +
+          (r.verified ? '<span class="pill" style="background:rgba(74,222,128,.16);color:#4ade80">اتحقق</span>' : '<span class="pill" style="background:rgba(251,191,36,.14);color:#fbbf24">مستني التحقق</span>') +
           (r.status === 'canceled' ? '<span class="pill" style="background:rgba(248,113,113,.14);color:#f87171">ملغي</span>' : '') +
           '</div>';
       }).join('') : '<div class="crumb" style="margin-top:8px">لسه مفيش حد سجل بكودك. ابعت اللينك لأصحابك.</div>') +
+      (d.note ? '' : '<div class="crumb" style="margin-top:8px">الإحالة بتتحقق بعد ٤٨ ساعة و٣ دروس مختلفة ومحاولة امتحان — قبل كده بتفضل «مستني التحقق».</div>') +
       '</div></section>';
     var cc = a.querySelector('#refCopyCode'), cl = a.querySelector('#refCopyLink');
     function copy(text, btn, label) {
