@@ -5,6 +5,28 @@
   window.__mcScenesPlayer = true;   /* the scenes player owns #/lesson/:id — the app router keeps its hands off */
 
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+
+  /* تسجيل التقدم على السيرفر — الدرس مبيبقاش «خلصت» غير لما السيرفر يقبل */
+  var progSent = {};
+  function authed() { return token() ? { 'content-type': 'application/json', authorization: 'Bearer ' + token() } : null; }
+  async function postProgress(id, status, extra) {
+    var h = authed();
+    if (!h || !id) return null;
+    var k = id + ':' + status;
+    if (progSent[k]) return progSent[k];
+    var body = { lesson_id: id, status: status };
+    if (extra) { body.checks_passed = extra.passed; body.checks_total = extra.total; }
+    var r = await fetch(API + '/me/progress', { method: 'POST', headers: h, body: JSON.stringify(body) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.ok === false) throw new Error((j.error && (j.error.message || j.error.code)) || ('HTTP ' + r.status));
+    progSent[k] = j;
+    return j;
+  }
+  async function postPosition(id) {
+    var h = authed();
+    if (!h || !id) return;
+    try { await fetch(API + '/me/position', { method: 'POST', headers: h, body: JSON.stringify({ lesson_id: id }) }); } catch (e) { }
+  }
   function app() { return document.getElementById('app'); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function hash() { return (location.hash || '#/').slice(2); }
@@ -27,6 +49,8 @@
       var j = await r.json();
       if (!j || !j.scenes || !j.scenes.length) { clearMode(); return null; }
       st.data = j; st.id = id; st.i = 0; st.shown = 0;
+      postProgress(id, 'started').catch(function () { });   /* البداية تتسجل في الخلفية — مش بتوقف عرض الدرس */
+      postPosition(id);
       return j;
     } catch (e) {
       st.err = 'مش قادر أحمّل الدرس دلوقتي — اتأكد من الاتصال وجرّب تاني.';
@@ -311,7 +335,9 @@
       quizHtml(s) +
       '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap">' +
       '<button class="btn btn-ghost btn-sm" id="scPrev"' + (st.i === 0 ? ' disabled' : '') + '>المشهد السابق</button>' +
-      (done ? '<a class="btn btn-primary btn-sm" href="#/track/' + esc((st.data.lesson && st.data.lesson.track_id) || '') + '">خلصت الدرس — رجوع للمسار</a>'
+      (done ? (authed()
+            ? '<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-primary btn-sm" id="scDone">خلصت الدرس</button><span id="scDoneMsg" class="crumb"></span></span>'
+            : '<a class="btn btn-primary btn-sm" href="#/track/' + esc((st.data.lesson && st.data.lesson.track_id) || '') + '">خلصت الدرس — رجوع للمسار</a>')
             : '<button class="btn btn-primary btn-sm" id="scNext">المشهد التالي</button>') +
       '</div></section>';
 
@@ -328,6 +354,33 @@
     });
     var all = a.querySelector('#scShowAll');
     if (all) all.onclick = function () { st.shown = (scene().narration || []).length; draw(); };
+    var dbtn = a.querySelector('#scDone');
+    if (dbtn) dbtn.onclick = async function () {
+      if (dbtn.disabled) return;
+      var trackHref = '#/track/' + esc((st.data.lesson && st.data.lesson.track_id) || '');
+      dbtn.disabled = true; dbtn.textContent = 'بنسجّل…';
+      var msg = a.querySelector('#scDoneMsg');
+      if (msg) { msg.textContent = ''; msg.style.color = ''; }
+      try {
+        var j = await postProgress(st.id, 'completed');
+        dbtn.textContent = 'اتسجّل ✓';
+        var back = document.createElement('a');
+        back.className = 'btn btn-ghost btn-sm';
+        back.href = trackHref;
+        back.textContent = 'رجوع للمسار';
+        dbtn.parentNode.insertBefore(back, dbtn.nextSibling);
+        if (msg) {
+          var xp = j && j.xp_awarded ? ('+' + j.xp_awarded + ' XP') : '';
+          var sk = j && j.streak && j.streak.count ? (' · ' + j.streak.count + ' يوم متتالي') : '';
+          msg.textContent = (xp ? 'اتسجل ' + xp : 'الدرس اتسجل في تقدمك') + sk;
+          msg.style.color = '#4ade80';
+        }
+        if (window.toast) window.toast('الدرس اتسجل في تقدمك', 'ok');
+      } catch (e) {
+        dbtn.disabled = false; dbtn.textContent = 'جرّب تاني';
+        if (msg) { msg.textContent = 'التسجيل ماحصلش — اتأكد من النت وجرّب تاني.'; msg.style.color = '#f87171'; }
+      }
+    };
     var nx = a.querySelector('#scNext');
     if (nx) nx.onclick = function () { stop(); st.i++; st.shown = 0; draw(); };
     var pv = a.querySelector('#scPrev');
