@@ -41,32 +41,32 @@
   },
   "alg-01": {
     "file": "audio/alg-01.ogg",
-    "duration_seconds": 131.6,
+    "duration_seconds": 320.5,
     "src": "audio/alg-01.ogg"
   },
   "alg-02": {
     "file": "audio/alg-02.ogg",
-    "duration_seconds": 130.8,
+    "duration_seconds": 311.1,
     "src": "audio/alg-02.ogg"
   },
   "alg-03": {
     "file": "audio/alg-03.ogg",
-    "duration_seconds": 126.5,
+    "duration_seconds": 317.2,
     "src": "audio/alg-03.ogg"
   },
   "alg-04": {
     "file": "audio/alg-04.ogg",
-    "duration_seconds": 132.8,
+    "duration_seconds": 309.2,
     "src": "audio/alg-04.ogg"
   },
   "alg-05": {
     "file": "audio/alg-05.ogg",
-    "duration_seconds": 128.7,
+    "duration_seconds": 312.6,
     "src": "audio/alg-05.ogg"
   },
   "algorithms-review": {
     "file": "audio/algorithms-review.ogg",
-    "duration_seconds": 122.6,
+    "duration_seconds": 307.9,
     "src": "audio/algorithms-review.ogg"
   },
   "api-01": {
