@@ -67,6 +67,11 @@
     if (anchor && anchor.parentNode === app) anchor.insertAdjacentElement('afterend', box);
     else app.insertBefore(box, app.firstChild);
 
+  }
+
+  function attachCopy() {
+    var app = document.getElementById('app');
+    if (!app) return;
     app.querySelectorAll('pre').forEach(function (pre) {
       if (pre.querySelector('.mc-copy')) return;
       var btn = document.createElement('button');
@@ -88,11 +93,11 @@
 
   /* re-run when the SPA renders a lesson */
   var deb = null;
-  function schedule() { clearTimeout(deb); deb = setTimeout(enhance, 60); }
+  function schedule() { clearTimeout(deb); deb = setTimeout(function () { enhance(); attachCopy(); }, 60); }
   window.addEventListener('hashchange', schedule);
   document.addEventListener('DOMContentLoaded', function () {
     var app = document.getElementById('app');
-    if (app && window.MutationObserver) new MutationObserver(schedule).observe(app, { childList: true, subtree: false });
+    if (app && window.MutationObserver) new MutationObserver(schedule).observe(app, { childList: true, subtree: true });
     schedule();
   });
 })();
