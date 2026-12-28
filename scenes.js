@@ -22,15 +22,32 @@
     try {
       var r = await fetch(API + '/lessons/' + encodeURIComponent(id) + '/scenes', { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
       if (r.status === 402 || r.status === 403) { clearMode(); return null; }   /* store.js shows the paywall */
+      if (r.status >= 500) { st.err = 'السيرفر مش بيرد دلوقتي — جرّب تاني بعد لحظة.'; window.__mcScenesErr = st.err; clearMode(); return null; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var j = await r.json();
       if (!j || !j.scenes || !j.scenes.length) { clearMode(); return null; }
       st.data = j; st.id = id; st.i = 0; st.shown = 0;
       return j;
-    } catch (e) { st.err = e.message || 'مش قادر أجيب المشاهد.'; return null; }
+    } catch (e) {
+      st.err = 'مش قادر أحمّل الدرس دلوقتي — اتأكد من الاتصال وجرّب تاني.';
+      try { window.__mcScenesErr = st.err; } catch (e2) { }
+      return null;
+    }
   }
 
   function scene() { return (st.data.scenes || [])[st.i] || {}; }
+
+  /* Latin words and code inside Arabic text get flipped by RTL. Wrap each run in LRI…PDI isolates. */
+  function isolate(txt) {
+    var s = String(txt == null ? '' : txt).replace(/[#@]?[A-Za-z][A-Za-z0-9_.:#<>\/=+\-*(){}\[\];:'"]*/g, function (m) {
+      var tail = '';
+      var t = m.match(/[.,;:]+$/);
+      if (t) { tail = t[0]; m = m.slice(0, -tail.length); }   /* sentence punctuation stays outside the isolate */
+      return '\u2066' + m + '\u2069' + tail;
+    });
+    /* merge runs separated by spaces only: "return 0" / "using namespace std" stay one LTR block */
+    return s.replace(/\u2069([ \t]+)\u2066/g, '$1');
+  }
 
   function lineText(n) { return String((n && (n.t != null ? n.t : (n.text != null ? n.text : n.line))) || ''); }
   function narrationHtml(s, shown) {
@@ -39,7 +56,7 @@
     var reveal = shown > 0;                  /* 0 = show the whole scene, >0 = progressive reveal while playing */
     return lines.map(function (n, k) {
       var on = !reveal || k < shown;
-      return '<p class="sc-line" style="margin:0 0 8px;opacity:' + (on ? 1 : 0) + ';transition:opacity .25s;font-size:15px;line-height:1.85">' + esc(lineText(n)) + '</p>';
+      return '<p class="sc-line" style="margin:0 0 8px;opacity:' + (on ? 1 : 0) + ';transition:opacity .25s;font-size:15px;line-height:1.85">' + esc(isolate(lineText(n))) + '</p>';
     }).join('');
   }
 
@@ -48,9 +65,9 @@
     if (!q || !q.question) return '';
     var opts = q.options || [];
     return '<div class="card" style="margin-top:14px" id="scQuiz"><div class="crumb">سؤال سريع</div>' +
-      '<div style="font-weight:700;margin:6px 0 10px">' + esc(q.question) + '</div>' +
+      '<div style="font-weight:700;margin:6px 0 10px">' + esc(isolate(q.question)) + '</div>' +
       opts.map(function (o, k) {
-        return '<button class="btn btn-ghost btn-sm" data-opt="' + k + '" style="display:block;width:100%;text-align:right;margin-bottom:6px">' + esc(o) + '</button>';
+        return '<button class="btn btn-ghost btn-sm" data-opt="' + k + '" style="display:block;width:100%;text-align:right;margin-bottom:6px">' + esc(isolate(o)) + '</button>';
       }).join('') +
       '<div id="scQuizOut" style="margin-top:8px;font-size:13.5px"></div></div>';
   }
@@ -272,7 +289,7 @@
       '<a class="btn btn-ghost btn-sm" href="#/track/' + esc((st.data.lesson && st.data.lesson.track_id) || '') + '">المسار</a>' +
       '<button class="btn btn-ghost btn-sm" id="scText">الشرح النصي</button></div></div>' +
       '<div class="card">' +
-      '<div style="font-size:17px;font-weight:800;margin-bottom:10px">' + esc(s.title || '') + '</div>' +
+      '<div style="font-size:17px;font-weight:800;margin-bottom:10px">' + esc(isolate(s.title || '')) + '</div>' +
       '<div id="scNarr">' + narrationHtml(s, st.shown) + '</div>' +
       (s.audio_url ? '<audio id="scAudio" controls preload="none" src="' + esc(s.audio_url) + '" style="width:100%;margin-top:10px"></audio>' : '') +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +

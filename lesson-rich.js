@@ -32,10 +32,22 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   /* split a plain-text lesson body into readable blocks */
+  /* Latin words / code inside Arabic prose flip under RTL — isolate each run (LRI…PDI) */
+  function isolate(txt) {
+    var s = String(txt == null ? '' : txt).replace(/[#@]?[A-Za-z][A-Za-z0-9_.:#<>\/=+\-*(){}\[\];:'"]*/g, function (m) {
+      var tail = '';
+      var t = m.match(/[.,;:]+$/);
+      if (t) { tail = t[0]; m = m.slice(0, -tail.length); }   /* sentence punctuation stays outside the isolate */
+      return '\u2066' + m + '\u2069' + tail;
+    });
+    /* merge runs separated by spaces only: "return 0" / "using namespace std" stay one LTR block */
+    return s.replace(/\u2069([ \t]+)\u2066/g, '$1');
+  }
+
   function toBlocks(text) {
     var lines = String(text || '').split(/\r?\n/);
     var out = [], buf = [], code = null;
-    function flushP() { if (buf.length) { out.push('<p>' + esc(buf.join(' ')) + '</p>'); buf = []; } }
+    function flushP() { if (buf.length) { out.push('<p>' + esc(isolate(buf.join(' '))) + '</p>'); buf = []; } }
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i];
       if (/^\s*```/.test(ln)) {
