@@ -1693,6 +1693,14 @@ function renderAccount() {
         ${u.role === 'admin' ? '<a class="btn btn-primary btn-sm" href="#/admin">لوحة الإدارة</a>' : ''}
       </div>
     </div>
+  </div>
+  <div class="card" id="accInvite" style="margin-top:14px">
+    <div style="display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap">
+      <div><h3 style="margin:0;font-size:17px">دعوة الأصدقاء واحصل على خصمك</h3>
+      <p style="color:var(--muted);font-size:13px;margin:5px 0 0">كل صاحب يسجّل بلينكك ويخلّص أول درس = خصم على اشتراكك.</p></div>
+      <a class="btn btn-ghost btn-sm" href="#/courses/referrals">التفاصيل</a>
+    </div>
+    <div id="accInvBox" style="margin-top:12px"><span class="crumb">بجيب بيانات الدعوة…</span></div>
   </div>` : `
   <div style="max-width:460px;margin:28px auto">
     <div class="card">
@@ -1781,6 +1789,71 @@ function renderAccount() {
       $$('[data-kill]').forEach((b) => b.onclick = async () => { try { await Data.killSession(b.dataset.kill); toast('اتقفلت', 'ok'); closeModal(); } catch (e) { toast(Data.err(e), 'err'); } });
     } catch (e) { toast(Data.err(e), 'err'); }
   };
+  if ($('#accInvBox') && online) (function loadInvite() {
+    const box = $('#accInvBox');
+    if (!box) return;
+    const copyText = async (text) => {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) { }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+      } catch (e) { return false; }
+    };
+    const fail = () => {
+      box.innerHTML = '<div style="font-size:13px;color:#f87171">مش قادر أجيب بيانات الدعوة دلوقتي — يمكن النت قطع.</div>' +
+        '<button class="btn btn-ghost btn-sm" id="invRetry" style="margin-top:8px">جرّب تاني</button>';
+      const rb = $('#invRetry');
+      if (rb) rb.onclick = () => { rb.disabled = true; rb.textContent = 'بجيب…'; loadInvite(); };
+    };
+    const paint = (d) => {
+      const code = String((d && d.code) || '');
+      const base = location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+      const link = code ? base + '?ref=' + encodeURIComponent(code) : '';
+      const pct = Number((d && d.discount_percent) || 0);
+      const max = Number((d && d.max_percent) || 0);
+      const step = Number((d && d.step_percent) || 0);
+      const invites = Number((d && d.invites) || 0);
+      const verified = Number((d && d.verified_invites) || 0);
+      const levels = [];
+      if (step > 0 && max > 0) for (let v = step; v <= max; v += step) levels.push(v);
+      box.innerHTML =
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<span class="crumb">كودك</span>' +
+          '<b style="font-family:var(--mono);font-size:17px;direction:ltr">' + esc(code || '—') + '</b>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">' +
+          '<span dir="ltr" style="font-size:12px;color:var(--muted);word-break:break-all;flex:1;min-width:150px">' + esc(link || '—') + '</span>' +
+          '<button class="btn btn-primary btn-sm" id="invCopy">انسخ اللينك</button>' +
+          '<button class="btn btn-ghost btn-sm" id="invShare">شارك</button>' +
+        '</div>' +
+        '<div class="grid g3" style="gap:8px;margin-top:12px">' +
+          '<div class="stat" style="padding:10px"><b>' + invites + '</b><span>سجّل بلينكك</span></div>' +
+          '<div class="stat" style="padding:10px"><b>' + verified + '</b><span>اتحققوا</span></div>' +
+          '<div class="stat" style="padding:10px"><b>' + pct + '%</b><span>خصمك دلوقتي</span></div>' +
+        '</div>' +
+        (levels.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + levels.map((v) =>
+            '<span class="pill" style="' + (v <= pct ? 'background:rgba(74,222,128,.16);color:#4ade80' : '') + '">' + v + '%</span>').join('') + '</div>' : '') +
+        (invites ? '' : '<div class="crumb" style="margin-top:10px">لسه محدش سجّل بلينكك — ابعت اللينك لأصحابك وابدأ.</div>') +
+        '<div id="invMsg" style="margin-top:8px;font-size:12.5px"></div>';
+      const msg = (t, bad) => { const m = $('#invMsg'); if (m) { m.textContent = t; m.style.color = bad ? '#f87171' : '#4ade80'; } };
+      const cb = $('#invCopy');
+      if (cb) cb.onclick = async () => {
+        if (!link) return msg('مفيش لينك دلوقتي — جرّب تحدّث الصفحة.', true);
+        const ok = await copyText(link);
+        msg(ok ? 'اللينك اتنسخ ✓' : 'مقدرتش أنسخ — اضغط مطوّل على اللينك وانسخه.', !ok);
+      };
+      const sb = $('#invShare');
+      if (sb) sb.onclick = async () => {
+        const text = 'اتعلم برمجة على MAHMOUD CODE معايا — ' + (link || '');
+        if (navigator.share) { try { await navigator.share({ title: 'MAHMOUD CODE', text: text, url: link }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        const ok = await copyText(text);
+        msg(ok ? 'اللينك اتنسخ — الصقه في أي مكان ✓' : 'مقدرتش أنسخ — انسخ اللينك بإيدك.', !ok);
+      };
+    };
+    Data.referrals().then(paint).catch(fail);
+  })();
   if ($('#logoutBtn')) $('#logoutBtn').onclick = async () => { const b = $('#logoutBtn'); if (b) { b.disabled = true; b.textContent = 'بخرج…'; } await Data.logout(); try { sessionStorage.removeItem('mc.authLegacy'); localStorage.removeItem('mc.onboard'); } catch (e) { } if (window.__mcAuthToggle) window.__mcAuthToggle(); paintStats(); if ($('#userVal')) $('#userVal').textContent = 'حسابي'; toast('خرجت', 'ok'); location.hash = '#/account'; setTimeout(() => location.reload(), 80); };
 }
 

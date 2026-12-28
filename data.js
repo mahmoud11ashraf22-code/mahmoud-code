@@ -161,6 +161,7 @@ window.Data = (function () {
     async resetStart(email, code) { return call('/auth/reset/start', { method: 'POST', body: { email, code } }); },
     async resetFinish(reset_token, password) { return call('/auth/reset/finish', { method: 'POST', body: { reset_token, password } }); },
     async newRecovery() { return call('/me/recovery', { method: 'POST' }); },
+    async referrals() { return call('/me/referrals'); },
     async authSessions() { return (await call('/me/auth-sessions')).sessions || []; },
     async killSession(id) { return call('/me/auth-sessions/' + id, { method: 'DELETE' }); },
 

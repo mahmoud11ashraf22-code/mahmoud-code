@@ -97,6 +97,7 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
         }, 120);
       };
     });
+    refCode();   /* نمسك كود الإحالة بدري، وبنستخدمه وقت التسجيل بس */
     var first = document.querySelector('.mcauth-f input');
     if (first && window.innerWidth > 700) setTimeout(function () {
       window.__mcAutoFocus = true;
@@ -111,6 +112,16 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   }
 
   function normPhone(v) { return String(v || '').replace(/[^\d+]/g, ''); }
+
+  /* كود الإحالة: بنمسكه من اللينك وقت الزيارة ونحتفظ بيه لحد التسجيل نفسه بس.
+     مفيش أي أثر ليه لو الشخص دخل بس أو عمل دخول بحساب موجود. */
+  function refCode() {
+    try {
+      var m = (location.search || '').match(/[?&]ref=([A-Za-z0-9]{4,24})/) || (location.hash || '').match(/[?&]ref=([A-Za-z0-9]{4,24})/);
+      if (m) { sessionStorage.setItem('mc.ref', m[1]); return m[1]; }
+      return sessionStorage.getItem('mc.ref') || '';
+    } catch (e) { return ''; }
+  }
 
   async function phoneAuth(path, body) {
     var r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -162,9 +173,11 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
     try {
       var creds = useMail ? { email: email, password: pass } : { phone: phone, password: pass };
       var j = await phoneAuth(isSignup ? '/auth/register' : '/auth/login',
-        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, (function(){try{var m=(location.search||"").match(/[?&]ref=([A-Za-z0-9]+)/)||(location.hash||"").match(/[?&]ref=([A-Za-z0-9]+)/);return m?{ref:m[1]}:{};}catch(e){return {};}})()) : creds);
+        isSignup ? Object.assign({ phone: phone, password: pass, password_confirm: p2, name: name }, (refCode() ? { ref: refCode() } : {})) : creds);
       if (saveSession(j)) {
-        try { if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); } } catch (e) {}
+        try {
+          if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); sessionStorage.removeItem('mc.ref'); }
+        } catch (e) {}
         document.body.classList.remove('mc-locked');
         location.hash = isSignup ? '#/dashboard' : '#/';
         setTimeout(function () { location.reload(); }, 200);
