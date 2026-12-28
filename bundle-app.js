@@ -1,6 +1,6 @@
 /* MAHMOUD CODE bundle — bundle-app.js — 15 ملفات */
 
-/* ===== cat2.js ===== */
+/* ===== cat2.js (معدّل) ===== */
 /* MAHMOUD CODE — catalog entries for the new tracks + label fixes (loaded after app2.js) */
 (function () {
   const cat = (window.TRACK_CATALOG = window.TRACK_CATALOG || []);
@@ -21,7 +21,7 @@
 })();
 
 
-/* ===== app.js ===== */
+/* ===== app.js (معدّل) ===== */
 /* MAHMOUD CODE — app engine */
 /* QA hooks: in-page error + failed-request log (no network, no storage) */
 window.__mcErrs = window.__mcErrs || [];
@@ -2816,6 +2816,12 @@ async function renderPortfolio(username) {
     return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
   }
 
+  /* نص فيه سطر جديد = كود: نحافظ على السطور ونعرضه LTR بخط المونو، وغير كده نسيب العربي RTL */
+  function codeStyle(t) {
+    return /\n/.test(String(t == null ? '' : t))
+      ? 'white-space:pre-wrap;font-family:var(--mono);direction:ltr;text-align:left;'
+      : '';
+  }
   function drawQuestion() {
     var x = st.exam;
     if (!x) return;
@@ -2835,10 +2841,10 @@ async function renderPortfolio(username) {
       '<span id="exClock" class="pill" style="font-family:var(--mono)">' + fmt(st.endsAt - Date.now()) + '</span></div>' +
       '<div class="card">' +
       '<div class="crumb" style="margin-bottom:6px">سؤال ' + (st.idx + 1) + ' من ' + qs.length + '</div>' +
-      '<div style="font-size:16px;line-height:1.8;margin-bottom:14px">' + esc(q.text) + '</div>' +
+      '<div style="font-size:16px;line-height:1.8;margin-bottom:14px;' + codeStyle(q.text) + '">' + esc(q.text) + '</div>' +
       '<div id="exOpts">' + (q.options || []).map(function (o, k) {
         var on = chosen === k;
-        return '<button data-opt="' + k + '" style="display:block;width:100%;text-align:start;margin-bottom:8px;padding:11px 13px;border-radius:11px;cursor:pointer;font:inherit;font-size:14px;color:#fff;border:1px solid ' + (on ? '#7c5cff' : 'var(--line)') + ';background:' + (on ? 'rgba(124,92,255,.22)' : 'rgba(255,255,255,.03)') + '">' + esc(o) + '</button>';
+        return '<button data-opt="' + k + '" style="display:block;width:100%;text-align:start;white-space:pre-wrap;margin-bottom:8px;padding:11px 13px;border-radius:11px;cursor:pointer;font:inherit;font-size:14px;color:#fff;border:1px solid ' + (on ? '#7c5cff' : 'var(--line)') + ';background:' + (on ? 'rgba(124,92,255,.22)' : 'rgba(255,255,255,.03)') + ';' + codeStyle(o) + '">' + esc(o) + '</button>';
       }).join('') + '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px">' +
       '<button class="btn btn-ghost btn-sm" id="exPrev">السابق</button>' +
@@ -2963,7 +2969,6 @@ async function renderPortfolio(username) {
   window.addEventListener('hashchange', function () { setTimeout(addNav, 500); });
   if (window.mcRoute) window.mcRoute('exams', handle);
 })();
-
 
 /* ===== auth-reset.js?v=mc18r6 ===== */
 /* MAHMOUD CODE — module 22: password reset inside the auth screen (email + code, then a new password) */
@@ -4051,7 +4056,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== track2.js ===== */
+/* ===== track2.js (معدّل) ===== */
 /* MAHMOUD CODE — track details page v2: stages, lesson states, progress, price */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -4846,7 +4851,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== scenes.js?v=mc26sb ===== */
+/* ===== scenes.js (معدّل) ===== */
 /* MAHMOUD CODE — lesson scenes player (GET /v1/lessons/:id/scenes) */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -5375,12 +5380,21 @@ async function renderPortfolio(username) {
     if (lessonId() !== id) { clearMode(); return; }
     if (st.playing) return;
     draw();
-    /* keep the player on top of the app router's repaints */
-    var n = 0;
-    var t = setInterval(function () {
-      if (lessonId() !== id || n++ > 20) { clearInterval(t); return; }
-      if (!document.getElementById('mcScenes')) draw();
-    }, 400);
+    /* كان كل 400ms بيفحص إذا المشغّل اتشال — بقى مراقب على #app (حدث مش مؤقت) */
+    try {
+      var pend = false;
+      var mo = new MutationObserver(function () {
+        if (pend) return;
+        pend = true;
+        setTimeout(function () {
+          pend = false;
+          if (lessonId() !== id) { try { mo.disconnect(); } catch (e) { } return; }
+          if (!document.getElementById('mcScenes')) draw();
+        }, 120);
+      });
+      var host = app();
+      if (host) mo.observe(host, { childList: true });
+    } catch (e) { }
   }
 
   function drawError() {
@@ -5432,7 +5446,7 @@ async function renderPortfolio(username) {
 })();
 
 
-/* ===== home3.js?v=mc28hf ===== */
+/* ===== home3.js (معدّل) ===== */
 /* MAHMOUD CODE — home v2: short welcome, real stats, continue, tracks, shortcuts */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -5573,7 +5587,30 @@ async function renderPortfolio(username) {
   }
 
   setTimeout(function () { swapIcons(); swapTextNodes(); }, 500);
-  setInterval(function () { swapIcons(); swapTextNodes(); }, 1100);
+  /* قبل كده كان فيه مؤقت كل 1.1 ثانية بيلف على كل نصوص الصفحة (TreeWalker) — ده كان بياكل المين ثريد
+     أثناء التمرير. بقى: مرة واحدة بعد الرسم + MutationObserver على الإضافات الجديدة بس، وبحد أقصى كل 400ms. */
+  var _icoT = 0, _icoScheduled = false;
+  function runIconsSoon() {
+    if (_icoScheduled) return;
+    _icoScheduled = true;
+    setTimeout(function () {
+      _icoScheduled = false;
+      var now = Date.now();
+      if (now - _icoT < 400) return;
+      _icoT = now;
+      swapIcons(); swapTextNodes();
+    }, 200);
+  }
+  try {
+    var _icoMo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) { if (list[i].addedNodes && list[i].addedNodes.length) { runIconsSoon(); return; } }
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      runIconsSoon();
+      var appEl = document.getElementById('app');
+      if (appEl) _icoMo.observe(appEl, { childList: true, subtree: true });
+    });
+  } catch (e) { }
 
   /* emoji chips render as empty boxes on devices without an emoji font: swap in inline SVG */
   var ICONS = {
@@ -5583,7 +5620,7 @@ async function renderPortfolio(username) {
     '\uD83D\uDD14': '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v3l-2 4h16l-2-4V8a6 6 0 0 0-6-6zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/></svg>'
   };
   function fixChipIcons() { swapIcons(); }
-  setInterval(fixChipIcons, 1200);
+  /* كان فيه مؤقتين (1200ms + 400ms) بيعملوا نفس الشغل — اتشالوا، والمراقب فوق بيغطيهم */
   setTimeout(fixChipIcons, 400);
 
   async function get(path) {
@@ -5725,13 +5762,10 @@ async function renderPortfolio(username) {
     draw();
     await load();
     if (isHome()) draw();
-    var n = 0;
-    var t = setInterval(function () {
-      if (!isHome() || n++ > 12) { clearInterval(t); return; }
-      if (!document.getElementById('mcHome2')) draw();
-    }, 400);
+    /* مفيش حلقة إعادة رسم كل 400ms: لو المحتوى مش موجود بعد التحميل نرسمه مرة واحدة بس */
+    if (isHome() && !document.getElementById('mcHome2')) draw();
   }
 
-  window.addEventListener('hashchange', function () { setTimeout(render, 250); setTimeout(render, 1100); });
+  window.addEventListener('hashchange', function () { setTimeout(render, 250); });
   setTimeout(render, 800);
 })();

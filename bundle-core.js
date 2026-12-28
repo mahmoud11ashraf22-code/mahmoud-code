@@ -238,7 +238,7 @@ window.Data = (function () {
 })();
 
 
-/* ===== router.js?v=mc16r3 ===== */
+/* ===== router.js (معدّل) ===== */
 /* MAHMOUD CODE — unified route keeper for feature-chunk routes */
 (function () {
   window.__mcRoutes = window.__mcRoutes || {};
@@ -278,11 +278,23 @@ window.Data = (function () {
   }
   window.addEventListener('hashchange', function () { freshApp(); setTimeout(keep, 60); });
   setTimeout(keep, 300);
-  setInterval(keep, 700);
+  /* كان setInterval(keep, 700) شغال على طول — بقى مراقب على #app بس: أي حد يمسح الصفحة نرجّعها */
+  (function watchApp() {
+    var appEl = document.getElementById('app');
+    if (!appEl) { setTimeout(watchApp, 300); return; }
+    var pend = false;
+    try {
+      new MutationObserver(function () {
+        if (pend) return;
+        pend = true;
+        setTimeout(function () { pend = false; keep(); }, 120);
+      }).observe(appEl, { childList: true });
+    } catch (e) { }
+  })();
 })();
 
 
-/* ===== lazy.js?v=mc17a11 ===== */
+/* ===== lazy.js (معدّل) ===== */
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
   var V = '?v=mc17a7';
@@ -374,7 +386,9 @@ window.Data = (function () {
   setTimeout(authToggle, 300);
   setTimeout(authToggle, 1200);
   window.addEventListener('hashchange', function () { setTimeout(authToggle, 300); });
-  setInterval(authToggle, 2500);
+  /* كان كل 2.5 ثانية بيكتب style على عناصر الهيدر — بقى على أحداث الدخول/الخروج بس */
+  window.addEventListener('storage', function () { setTimeout(authToggle, 100); });
+  window.addEventListener('mcode:auth', function () { setTimeout(authToggle, 100); });
 
 
   /* CodeMirror loads only on the pages that need it, then mounts into the editor already on screen.
@@ -591,7 +605,7 @@ window.Data = (function () {
 })();
 
 
-/* ===== lockdown.js?v=mc38k4 ===== */
+/* ===== lockdown.js (معدّل) ===== */
 /* MAHMOUD CODE — paid-content lockdown: no local lesson content for tracks the student does not own */
 (function () {
   var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
@@ -752,11 +766,20 @@ window.Data = (function () {
   };
 
   /* if the lesson page paints while the paywall is up, clear the prose again */
-  setInterval(function () {
-    if (!isLockedPaywall()) return;
-    var prose = document.getElementById('lessonProse');
-    if (prose && prose.innerHTML) prose.innerHTML = '';
-  }, 500);
+  (function () {
+    /* أول 3 ثواني فحص سريع (الصفحة لسه بترسم)، بعدها كل 1.5 ثانية بدل 0.5 */
+    var fast = 0;
+    var t = setInterval(function () {
+      if (!isLockedPaywall()) return;
+      var prose = document.getElementById('lessonProse');
+      if (prose && prose.innerHTML) prose.innerHTML = '';
+    }, 500);
+    setTimeout(function () { clearInterval(t); setInterval(function () {
+      if (!isLockedPaywall()) return;
+      var prose = document.getElementById('lessonProse');
+      if (prose && prose.innerHTML) prose.innerHTML = '';
+    }, 1500); }, 3000);
+  })();
 
   accessReady();
   window.addEventListener('hashchange', function () { if (!stripped) loadAccess(); });
