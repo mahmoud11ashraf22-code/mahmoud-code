@@ -63,9 +63,12 @@
 
     box.innerHTML = html;
 
-    var anchor = app.querySelector('.lesson-head') || app.firstElementChild;
-    if (anchor && anchor.parentNode === app) anchor.insertAdjacentElement('afterend', box);
-    else app.insertBefore(box, app.firstChild);
+    /* the lesson page hides every direct child of #app except the scenes container,
+       so the box has to live inside #mcScenes (right under the lesson title) */
+    var host = document.getElementById('mcScenes') || app;
+    var anchor = host.querySelector('.sec-head') || host.querySelector('.lesson-head') || host.firstElementChild;
+    if (anchor && anchor.parentNode === host) anchor.insertAdjacentElement('afterend', box);
+    else host.insertBefore(box, host.firstChild);
 
   }
 
