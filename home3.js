@@ -6,6 +6,10 @@
   function token() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
   function app() { return document.getElementById('app'); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* عنوان فيه لاتيني وعربي (زي «Git و GitHub»): plaintext بيخلي الترتيب المنطقي هو المعروض */
+  function mix(t) {
+    return '<bdi dir="auto" style="unicode-bidi:plaintext">' + esc(t) + '</bdi>';
+  }
   function hash() { return (location.hash || '#/').slice(2); }
   function isHome() { var h = hash().split('?')[0]; return h === '' || h === 'home'; }
   function staff() { return !!(window.mcStaff && window.mcStaff()); }
@@ -172,7 +176,7 @@
     }
     return '';
   }
-  function tracks() { return (window.CURRICULUM || []).filter(function (t) { return (t.lessons || []).length; }); }
+  function tracks() { return (window.CURRICULUM || []).filter(function (t) { return (t.lessons || []).length && !t.hidden; }); }
   function doneCount(t) { return (t.lessons || []).filter(function (l) { return prog && prog[l.id] && prog[l.id].status === 'completed'; }).length; }
   function totalDone() { var n = 0; tracks().forEach(function (t) { n += doneCount(t); }); return n; }
   function lastLesson() {
@@ -197,7 +201,7 @@
     if (!a) return;
     try { document.body.classList.add('mc-home2'); } catch (e) {}
     var u = (me && (me.user || (me.data && me.data.user))) || {};
-    var name = u.name || 'صاحبنا';
+    var name = (u && u.name) ? u.name : '';   /* الزائر: مفيش اسم وهمي */
     var xp = u.xp != null ? u.xp : 0;
     var streak = (u.streak && u.streak.count != null) ? Number(u.streak.count) || 0 : 0;
     var done = totalDone();
@@ -216,7 +220,7 @@
     a.innerHTML = '<section class="sec" style="padding-top:14px" id="mcHome2">' +
       '<div class="card" style="background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(10,10,20,.6));border:1px solid rgba(124,92,255,.35)">' +
       '<div class="crumb">أهلاً بيك</div>' +
-      '<h1 style="margin:6px 0 4px;font-size:clamp(22px,5vw,30px)">' + esc(name) + '</h1>' +
+      '<h1 style="margin:6px 0 4px;font-size:clamp(22px,5vw,30px)">' + (name ? esc(name) : 'MAHMOUD CODE') + '</h1>' +
       '<p style="color:var(--muted);margin:0;font-size:14px">كمّل من حيث وقفت — كل درس قصير وبيمشي معاك خطوة خطوة.</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
       '<div class="stat" style="flex:1;min-width:90px"><b>' + done + '</b><span>درس خلصته</span></div>' +
@@ -227,7 +231,7 @@
         ? '<div class="card" style="margin-top:12px"><div class="crumb">كمّل آخر درس</div>' +
           '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
           '<div style="flex:1;min-width:160px"><div style="font-weight:800;font-size:15px">' + esc(next.lesson.title || '') + '</div>' +
-          '<div class="crumb">' + esc(next.track.title || '') + '</div></div>' +
+          '<div class="crumb">' + mix(next.track.title || '') + '</div></div>' +
           '<a class="btn btn-primary btn-sm" href="#/lesson/' + esc(next.lesson.id) + '">كمّل الدرس</a></div></div>'
         : '<div class="card" style="margin-top:12px"><div class="crumb">ابدأ من هنا</div>' +
           '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
@@ -238,7 +242,7 @@
       '<div class="h2-grid">' + shown.map(function (t) {
         var d = doneCount(t), n = (t.lessons || []).length, pct = n ? Math.round(d * 100 / n) : 0;
         return '<a class="card h2-track" href="#/track/' + esc(t.id) + '">' +
-          '<div style="font-weight:800;font-size:14px">' + esc(t.title || t.id) + '</div>' +
+          '<div style="font-weight:800;font-size:14px">' + mix(t.title || t.id) + '</div>' +
           '<div class="crumb" style="margin-top:2px">' + d + ' من ' + n + ' درس</div>' +
           '<div class="h2-bar">' + (pct > 0 ? '<i style="width:' + pct + '%"></i>' : '') + '</div></a>';
       }).join('') + '</div>' +
@@ -253,15 +257,13 @@
   }
 
   async function render() {
-    if (isHome()) {
-      try {
-        var u = null; try { u = JSON.parse(localStorage.getItem('mcode.user') || 'null'); } catch (e) {}
-        var staff = u && (u.role === 'admin' || u.role === 'teacher');
-        location.replace(staff ? '#/admin' : '#/courses');
-        return;
-      } catch (e) {}
-    }
     if (!isHome()) { try { document.body.classList.remove('mc-home2'); } catch (e) {} return; }
+    /* الأدمن بس هو اللي بيتحوّل — أي حد تاني بيشوف الرئيسية فعلًا */
+    try {
+      var u = null; try { u = JSON.parse(localStorage.getItem('mcode.user') || 'null'); } catch (e) {}
+      var staff = u && (u.role === 'admin' || u.role === 'teacher');
+      if (staff) { location.replace('#/admin-hub'); return; }
+    } catch (e) {}
     draw();
     await load();
     if (isHome()) draw();

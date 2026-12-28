@@ -217,7 +217,11 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   function onAccount() { return (location.hash || '').indexOf('#/account') === 0; }
 
   /* nothing is public: a visitor sees the sign-in / sign-up screen only */
-  function publicRoute() { return false; }
+  /* الزائر يشوف الرئيسية والمسارات قبل ما نطلب منه حساب — الحاجات اللي محتاجة تسجيل بس هي اللي بتحوّل */
+  function publicRoute() {
+    var h = (location.hash || '#/');
+    return /^#\/($|home\b|roadmap\b|courses\b|track\/|pricing\b|account(\/|$)|verify\/|reset\b)/.test(h);
+  }
 
   function gate() {
     if (tok() || publicRoute()) { document.body.classList.remove('mc-locked'); return; }

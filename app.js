@@ -292,7 +292,7 @@ function renderHome() {
     </div>
     <div class="hero-meta">
       <div><b>${all.length}</b> درس ومشروع</div>
-      <div><b>${(window.TRACK_CATALOG || CURRICULUM).length}</b> مسار</div>
+      <div><b>${roadmapCat().length}</b> مسار</div>
       <div><b>${done}</b> خلصتهم</div>
       <div><b>${lv.name}</b> مستواك الحالي</div>
     </div>
@@ -378,12 +378,38 @@ function footer() {
   <br>اقتراح أو مشكلة؟ قولها لمحمود في الشات.</div>`;
 }
 
+/* عنوان فيه لاتيني وعربي: plaintext بيخلي الترتيب المنطقي هو المعروض */
+function mixTitle(t) {
+  return '<bdi dir="auto" style="unicode-bidi:plaintext">' + esc(t) + '</bdi>';
+}
 /* ---------- roadmap ---------- */
+/* قايمة المسارات = كل المسارات الحقيقية (مش 17 مكتوبة في الكاتالوج).
+   المصدر: CURRICULUM بعد استبعاد المخفي، وموسومة ببيانات الكاتالوج لو موجودة. */
+function roadmapCat() {
+  const meta = {};
+  (window.TRACK_CATALOG || []).forEach((c) => { meta[c.id] = c; });
+  const all = (window.CURRICULUM || []).filter((t) => t && t.id && !t.hidden);
+  const order = (window.TRACK_CATALOG || []).map((c) => c.id);
+  const ids = order.filter((id) => all.some((t) => t.id === id))
+    .concat(all.map((t) => t.id).filter((id) => order.indexOf(id) < 0));
+  return ids.map((id) => {
+    const c = meta[id] || {}, t = all.filter((x) => x.id === id)[0] || {};
+    return {
+      id: id,
+      title: c.title || t.title || id,
+      ico: c.ico || t.ico || '',
+      desc: c.desc || t.desc || '',
+      level: c.level || '',
+      n: c.n || 0
+    };
+  });
+}
+
 function renderRoadmap() {
-  const cat = window.TRACK_CATALOG || CURRICULUM.map((t) => ({ id: t.id, title: t.title, ico: t.ico, desc: t.desc, level: '', n: 0 }));
+  const cat = roadmapCat();
   const html = `
   <div class="sec-head" style="margin-top:8px">
-    <div><h2>المسارات — <span id="mcTrackCount">${(window.TRACK_CATALOG || CURRICULUM || []).length || 21}</span> مسار</h2><p>من الصفر للاحتراف. كل مسار فيه دروس بتفتح بالترتيب، وكل مسار مبني على اللي قبله.</p></div>
+    <div><h2>المسارات — <span id="mcTrackCount">${cat.length}</span> مسار</h2><p>من الصفر للاحتراف. كل مسار فيه دروس بتفتح بالترتيب، وكل مسار مبني على اللي قبله.</p></div>
     <span class="pill">${CORE().filter((l) => S.done[l.id]).length} / ${CURRICULUM.filter((t) => !t.hidden).reduce((a, t) => a + lessonTotal(t), 0)} درس مكتمل</span>
   </div>
   <div class="path">
@@ -394,7 +420,7 @@ function renderRoadmap() {
       return `<div class="path-item ${full ? 'done' : ''}" style="${t ? 'cursor:pointer' : 'opacity:.6'}" ${t ? `onclick="location.hash='#/track/${c.id}'"` : ''}>
         <div class="path-num">${full ? '✓' : String(c.n || '').padStart(2, '0')}</div>
         <div>
-          <h4>${c.ico || ''} ${esc(c.title)} ${t ? '' : '<span class="badge-soon">قيد الإنشاء</span>'}
+          <h4>${c.ico || ''} ${mixTitle(c.title)} ${t ? '' : '<span class="badge-soon">قيد الإنشاء</span>'}
             ${c.level ? `<span class="pill" style="font-size:10.5px;padding:2px 8px">${c.level}</span>` : ''}</h4>
           <p>${esc(c.desc)}</p>
           ${t ? `<div class="bar" style="margin-top:9px;max-width:320px"><i style="width:${pct(d, total)}%"></i></div>` : '<p style="margin-top:6px;color:var(--dim);font-size:12px">المحتوى بيتنزل مسار ورا مسار — المسار ده لسه مش منشور.</p>'}
