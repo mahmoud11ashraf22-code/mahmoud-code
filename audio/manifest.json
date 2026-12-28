@@ -771,32 +771,32 @@
   },
   "sec-01": {
     "file": "audio/sec-01.ogg",
-    "duration_seconds": 140.7,
+    "duration_seconds": 326.6,
     "src": "audio/sec-01.ogg"
   },
   "sec-02": {
     "file": "audio/sec-02.ogg",
-    "duration_seconds": 129.2,
+    "duration_seconds": 302.0,
     "src": "audio/sec-02.ogg"
   },
   "sec-03": {
     "file": "audio/sec-03.ogg",
-    "duration_seconds": 128.9,
+    "duration_seconds": 314.0,
     "src": "audio/sec-03.ogg"
   },
   "sec-04": {
     "file": "audio/sec-04.ogg",
-    "duration_seconds": 123.2,
+    "duration_seconds": 316.8,
     "src": "audio/sec-04.ogg"
   },
   "sec-05": {
     "file": "audio/sec-05.ogg",
-    "duration_seconds": 128.2,
+    "duration_seconds": 310.2,
     "src": "audio/sec-05.ogg"
   },
   "security-review": {
     "file": "audio/security-review.ogg",
-    "duration_seconds": 125.3,
+    "duration_seconds": 310.4,
     "src": "audio/security-review.ogg"
   },
   "uiux-review": {
