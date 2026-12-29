@@ -34,6 +34,22 @@
     busy = false;
   }
 
+  /* الدروس اللي ليها تمرين كود — من الكوريكولم المحلي */
+  var practiceSet = null;
+  function hasPractice(id) {
+    if (!practiceSet) {
+      practiceSet = {};
+      try {
+        (window.CURRICULUM || []).forEach(function (t) {
+          (t.lessons || []).forEach(function (l) {
+            if (l && (l.task || (l.checks && l.checks.length))) practiceSet[l.id] = true;
+          });
+        });
+      } catch (e) { }
+    }
+    return !!practiceSet[id];
+  }
+
   function stateOf(id) {
     var p = prog && prog[id];
     if (p && p.status === 'completed') return ['مكتمل', '#4ade80', 'rgba(74,222,128,.16)'];
@@ -63,7 +79,7 @@
 
     a.innerHTML = '<section class="sec" style="padding-top:10px" id="mcTrack">' +
       '<div class="sec-head"><div><h1 style="margin:0;font-size:clamp(20px,5vw,28px)">' + esc(t.title || id) + '</h1>' +
-      '<p class="crumb" style="margin:6px 0 0">' + total + ' درس · ' + done + ' مكتمل · ' + pct + '%</p></div>' +
+      '<p class="crumb" style="margin:6px 0 0">' + total + ' درس · ' + done + ' مكتمل · ' + pct + '% · ✏️ ' + lessons.filter(function (l) { return hasPractice(l.id); }).length + ' درس فيه تمرين</p></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
       '<a class="btn btn-ghost btn-sm" href="#/courses">الكورسات</a>' +
       (owned ? '' : (price > 0
@@ -84,6 +100,7 @@
               '<span class="pill" style="background:' + s[2] + ';color:' + s[1] + '">' + s[0] + '</span>' +
               '<div style="flex:1;min-width:150px;font-size:14px">' + esc(l.title || l.id) + '<div class="crumb">' + (l.minutes || 6) + ' دقايق</div></div>' +
               (open ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(l.id) + '">افتح</a>' : '<span class="crumb">مقفول</span>') +
+              (open && hasPractice(l.id) ? '<a class="btn btn-ghost btn-sm" href="#/practice/' + esc(l.id) + '" title="اكتب الكود بنفسك واختبر نفسك">✏️ اتمرن</a>' : '') +
               '</div>';
           }).join('') + '</div>';
       }).join('') +
