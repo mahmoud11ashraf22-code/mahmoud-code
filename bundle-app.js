@@ -521,7 +521,8 @@ function renderTrack(id) {
       <h2>${esc(t.title)} — ${esc(t.subtitle)}</h2>
       <p>${esc(t.desc)}</p>
     </div>
-    <div style="text-align:center"><div style="font-size:26px;font-weight:900">${pct(d, lessonTotal(t))}%</div><div class="crumb">${d}/${lessonTotal(t)}</div></div>
+    <div style="text-align:center"><div style="font-size:26px;font-weight:900">${pct(d, lessonTotal(t))}%</div><div class="crumb">${d}/${lessonTotal(t)}</div>
+      <div class="crumb" style="margin-top:6px">✏️ ${t.lessons.filter(hasPractice).length} درس فيه تمرين</div></div>
   </div>
   <div class="grid g2">
     ${t.lessons.map((l, i) => {
@@ -1190,8 +1191,12 @@ async function runAndCheck(L, mode) {
   } else {
     v.className = 'verdict lose show';
     const fail = results.filter((r) => !r.ok).length;
-    v.innerHTML = `فيه ${fail} شرط محتاج تعديل. بص على الشرط الأحمر فوق، وعدّل الكود وجرب تاني.`;
-    S.tries[L.id] = (S.tries[L.id] || 0) + 1; save();
+    const tries = (S.tries[L.id] || 0) + 1;
+    v.innerHTML = `فيه ${fail} شرط محتاج تعديل. بص على الشرط الأحمر فوق، وعدّل الكود وجرب تاني.` +
+      (tries >= 3 && L.solution ? '<div style="margin-top:8px"><button class="btn btn-sm btn-ghost" id="solNow">مش عارف تعملها؟ شوف الحل</button></div>' : '');
+    S.tries[L.id] = tries; save();
+    const solBtn = document.getElementById('solNow');
+    if (solBtn) solBtn.onclick = () => { setCode(L.solution); toast('الحل اتحط في المحرر — اقراه سطر سطر وبعدين جرّب تكتبه لوحدك', 'ok'); };
     if (Data.online()) { const first = results.find((r) => !r.ok); if (first) Data.addMistake(L.id, (first.label + ' — ' + (first.msg || '')).slice(0, 380), getCode().slice(0, 4000)); }
     if (S.tries[L.id] >= 2) $('#btnHint').textContent = 'مساعدة 💡';
   }
