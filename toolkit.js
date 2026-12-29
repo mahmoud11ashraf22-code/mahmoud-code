@@ -292,8 +292,8 @@
   window.addEventListener('hashchange', schedule);
   function boot() {
     attachGlobals();
-    var app = document.getElementById('app');
-    if (app && window.MutationObserver) new MutationObserver(schedule).observe(app, { childList: true, subtree: true });
+    /* الراوتر بيستبدل عنصر #app نفسه، فالأوبزرفر على body (مش بيتستبدل) عشان البلوك يرجع لو الريندر مسحه */
+    if (document.body && window.MutationObserver) new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     renderSaved();
     schedule();
     onScroll();
