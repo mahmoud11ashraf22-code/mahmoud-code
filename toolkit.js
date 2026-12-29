@@ -181,7 +181,11 @@
     if (!h) return;
     var box = document.getElementById('mcToolsBox');
     if (!id) { if (box) box.remove(); return; }
-    if (box && box.dataset.lessonId === id) return;
+    if (box && box.dataset.lessonId === id) {
+      /* لو الريندر حطّه في #app قبل ما #mcScenes يتولد، ننقله للمكان الصح */
+      if (box.parentElement !== host()) place(box, host());
+      return;
+    }
     if (box) box.remove();
     var found = findLesson(id);
     var sec = document.createElement('section');
