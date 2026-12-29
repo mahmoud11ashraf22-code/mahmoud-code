@@ -400,7 +400,7 @@ window.Data = (function () {
 /* ===== lazy.js ===== */
 /* MAHMOUD CODE — module 19: on-demand route chunks (keeps first paint light) */
 (function () {
-  var V = '?v=mc17a7';
+  var V = '?v=mc17a8';
   var MAP = {
     codereview: ['reviewer.js'],
     card: ['extras2.js'], 'vs-ai': ['extras2.js'],
