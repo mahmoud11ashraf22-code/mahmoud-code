@@ -558,6 +558,7 @@ function blockHTML(b) {
 
 /* ---------- lesson ---------- */
 let CM = null, curLesson = null;
+function hasPractice(l) { return !!(l && (l.task || (l.checks && l.checks.length))); }
 function renderLesson(id) {
   const L = findLesson(id);
   if (!L) { location.hash = '#/'; return; }
@@ -568,6 +569,28 @@ function renderLesson(id) {
   const done = !!S.done[L.id];
   const mode = L.mode || 'js';
   const file = mode === 'html' ? 'index.html' : mode === 'js' ? 'script.js' : mode === 'python' ? 'main.py' : mode === 'sql' ? 'query.sql' : 'terminal';
+  if (!hasPractice(L)) {
+    /* درس شرح من غير تمرين كود — منعرضش محرر فاضي */
+    $('#app').innerHTML = `
+    <div class="lesson-head">
+      <span class="pill">${esc(L.trackTitle)}</span>
+      <span class="pill">⏱ ${L.minutes} دقايق</span>
+      ${done ? '<span class="pill ok">✓ مكتمل</span>' : '<span class="pill">جديد</span>'}
+      <a href="#/track/${L.track}" class="pill" style="margin-inline-start:auto">كل دروس ${esc(L.trackTitle)}</a>
+    </div>
+    <h1 class="lesson-title">${esc(L.title)}</h1>
+    <p class="lesson-goal">${esc(L.goal || '')}</p>
+    <div class="card prose">
+      ${(L.blocks || []).map(blockHTML).join('')}
+      <div class="callout tip" style="margin-top:16px"><span class="ci">▸</span><div><b>الدرس ده شرح.</b> مفيش تمرين كود مخصوص عليه — الشرح التفاعلي فيه المشاهد والصوت، ومساحة التجربة مفتوحة لو عايز تكتب كود.</div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <a class="btn btn-primary btn-sm" href="#/lesson/${esc(L.id)}">▶ الشرح التفاعلي</a>
+      ${next ? `<a class="btn btn-ghost btn-sm" href="#/lesson/${esc(next.id)}">التالي: ${esc(next.title)} ←</a>` : ''}
+      <a class="btn btn-ghost btn-sm" href="#/playground">مساحة التجربة</a>
+    </div>` + footer();
+    return;
+  }
   $('#app').innerHTML = `
   <div class="lesson-head">
     <span class="pill">${esc(L.trackTitle)}</span>
@@ -4264,7 +4287,7 @@ async function renderPortfolio(username) {
     var el = document.createElement('div');
     el.id = 'mcLessonsBar';
     el.innerHTML = '<button class="btn btn-ghost btn-sm" id="mcDrawerOpen">دروس المسار (' + (i + 1) + '/' + found.lessons.length + ')</button>' +
-      '<a class="btn btn-ghost btn-sm" href="#/practice/' + esc(current) + '" title="اكتب الكود بنفسك واختبر نفسك">✏️ اتمرن</a>' +
+      (hasPractice(found.lessons[i]) ? '<a class="btn btn-ghost btn-sm" href="#/practice/' + esc(current) + '" title="اكتب الكود بنفسك واختبر نفسك">✏️ اتمرن</a>' : '') +
       '<div style="flex:1"></div>' +
       (prev ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(prev.id) + '">السابق</a>' : '') +
       (next ? '<a class="btn btn-primary btn-sm" href="#/lesson/' + esc(next.id) + '">الدرس التالي</a>'
