@@ -1187,7 +1187,15 @@ async function runAndCheck(L, mode) {
     }
     /* اللينك بيتظبط في الحالتين: درس جديد أو درس متكرر — قبل كده كان بيموت لو الدرس متسجل خلاص */
     const g = $('#goNext');
-    if (g) g.onclick = (e) => { e.preventDefault(); const nx = ALL()[ALL().findIndex((l) => l.id === L.id) + 1]; location.hash = nx ? '#/lesson/' + nx.id : '#/exam'; };
+    if (g) g.onclick = (e) => {
+      e.preventDefault();
+      const list = ALL();
+      const nx = list[list.findIndex((l) => l.id === L.id) + 1];
+      if (!nx) { location.hash = '#/exam'; return; }
+      /* لو إحنا في التمرين: كمّل على تمرين الدرس اللي بعده لو ليه تمرين */
+      const inPractice = location.hash.indexOf('#/practice/') === 0;
+      location.hash = (inPractice && hasPractice(nx)) ? ('#/practice/' + nx.id) : ('#/lesson/' + nx.id);
+    };
   } else {
     v.className = 'verdict lose show';
     const fail = results.filter((r) => !r.ok).length;
