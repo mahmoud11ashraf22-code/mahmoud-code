@@ -1,0 +1,73 @@
+/* MAHMOUD CODE — ستايل أدوات المذاكرة (toolkit.js). إضافي بالكامل، بيتحمّل بعد upgrade.css. */
+:root{--mc-reading-size:16px}
+
+/* شريط تقدم القراءة */
+#mcProgress{position:fixed;top:0;right:0;left:0;height:3px;z-index:9999;background:linear-gradient(90deg,#6C2BD9,#2563EB);transform:scaleX(0);transform-origin:right;pointer-events:none;transition:transform .12s linear}
+
+/* زر للأعلى + زر دروسي */
+#mcTopBtn,#mcSavedBtn{position:fixed;left:18px;z-index:9998;border:1px solid var(--line-2,rgba(255,255,255,.16));background:var(--panel-solid,#12121f);color:var(--txt,#eceaf6);cursor:pointer;box-shadow:0 18px 44px -18px rgba(0,0,0,.55)}
+#mcTopBtn{bottom:18px;width:44px;height:44px;border-radius:50%;font-size:21px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+#mcTopBtn.mc-visible{opacity:1;visibility:visible;transform:none}
+#mcSavedBtn{bottom:72px;padding:10px 14px;border-radius:999px;font:700 13px inherit;line-height:1}
+#mcTopBtn:hover,#mcSavedBtn:hover{border-color:#a78bfa}
+#mcTopBtn:focus-visible,#mcSavedBtn:focus-visible,.mc-tools button:focus-visible,.mc-tools a:focus-visible,.mc-drawer button:focus-visible,.mc-drawer a:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+
+/* بلوك الأدوات جوه الدرس */
+.mc-tools{margin:16px 0;padding:clamp(14px,3vw,22px);font-size:var(--mc-reading-size);line-height:1.85}
+.mc-tools-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mc-tools-head h2{margin:2px 0 0;font-size:1.25em}
+.mc-eyebrow{font-size:11px;letter-spacing:.04em;color:#a78bfa;font-weight:800}
+
+.mc-notes{margin-top:15px;padding:14px;border:1px solid var(--line,rgba(255,255,255,.09));border-radius:14px;background:rgba(255,255,255,.025)}
+.mc-notes>label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}
+.mc-notes>label span:first-child{display:flex;flex-direction:column;gap:3px}
+.mc-notes>label b{font-size:15px}
+.mc-notes small{font-size:11px;color:var(--muted,#9a97b8)}
+#mcNoteStatus{font-size:11px;color:#86efac;white-space:nowrap}
+#mcNote{display:block;width:100%;min-height:108px;resize:vertical;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line-2,rgba(255,255,255,.16));border-radius:11px;background:rgba(0,0,0,.2);color:var(--txt,#eceaf6);font:inherit;line-height:1.8}
+#mcNote:focus,.mc-video-row input:focus{outline:2px solid rgba(167,139,250,.72);outline-offset:1px}
+.mc-note-footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+
+/* رابط الفيديو */
+.mc-video-entry{margin-top:15px;padding:14px;border:1px dashed var(--line-2,rgba(255,255,255,.2));border-radius:14px;background:rgba(255,255,255,.02)}
+.mc-video-entry>label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.mc-video-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mc-video-row input{flex:1 1 240px;min-width:0;padding:10px 12px;border:1px solid var(--line-2,rgba(255,255,255,.16));border-radius:10px;background:rgba(0,0,0,.22);color:var(--txt,#eceaf6);font:inherit}
+.mc-video-entry small{display:block;margin-top:7px;font-size:11px;color:var(--muted,#9a97b8)}
+
+.mc-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* درج الدروس المحفوظة */
+.mc-drawer[hidden]{display:none!important}
+.mc-drawer{position:fixed;inset:0;z-index:10000;display:flex;justify-content:flex-start}
+.mc-drawer-backdrop{position:absolute;inset:0;background:rgba(4,4,10,.68);backdrop-filter:blur(4px)}
+.mc-drawer-panel{position:relative;width:min(430px,92vw);height:100%;overflow:auto;display:flex;flex-direction:column;padding:20px;background:var(--bg2,#0b0918);border-inline-end:1px solid var(--line-2,rgba(255,255,255,.16));box-shadow:0 20px 70px rgba(0,0,0,.5)}
+.mc-drawer-panel:focus{outline:none}
+.mc-drawer-panel header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line,rgba(255,255,255,.09))}
+.mc-drawer-panel h2{margin:4px 0;font-size:20px}
+.mc-icon-btn{width:36px;height:36px;border:1px solid var(--line-2,rgba(255,255,255,.16));border-radius:10px;background:transparent;color:var(--txt,#eceaf6);font:inherit;font-size:20px;cursor:pointer}
+#mcSavedList{flex:1;padding:12px 0}
+.mc-saved-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}
+.mc-saved-item a{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--txt,#eceaf6);text-decoration:none}
+.mc-saved-item a:hover strong{color:#c4b5fd}
+.mc-saved-item small{color:var(--muted,#9a97b8)}
+.mc-empty-saved{text-align:center;padding:30px 12px;color:var(--muted,#9a97b8);line-height:1.8}
+.mc-empty-saved b{color:var(--txt,#eceaf6)}
+.mc-drawer-panel footer{display:flex;justify-content:space-between;gap:8px;padding-top:13px;border-top:1px solid var(--line,rgba(255,255,255,.09))}
+body.mc-drawer-open{overflow:hidden}
+
+@media(max-width:600px){
+  #mcSavedBtn{left:12px;bottom:72px;padding:9px 12px}
+  #mcTopBtn{left:14px;bottom:16px}
+  .mc-tools-head{align-items:center}
+  .mc-video-row>*{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  #mcProgress,#mcTopBtn{transition:none}
+}
+@media print{
+  #mcProgress,#mcTopBtn,#mcSavedBtn,.mc-toolbar,.mc-video-entry,.mc-drawer{display:none!important}
+  body{background:#fff!important;color:#111!important}
+  .mc-tools,.mc-notes{background:#fff!important;color:#111!important;border-color:#bbb!important}
+  #mcNote{color:#111!important;background:#fff!important}
+}
