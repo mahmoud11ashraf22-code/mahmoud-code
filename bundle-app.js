@@ -5849,6 +5849,7 @@ async function renderPortfolio(username) {
           '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
           '<div style="flex:1;min-width:160px;font-weight:700">أول درس في أساسيات البرمجة مجاني' + firstMins() + '</div>' +
           '<a class="btn btn-primary btn-sm" href="#/roadmap">اختار مسارك</a></div></div>') +
+      quickPracticeCard() +
       '<div class="sec-head" style="margin-top:20px"><div><h2 style="margin:0">المسارات</h2><p class="crumb" style="margin:4px 0 0">' + (apiTracks || ts.length) + ' مسار — من الصفر للاحتراف</p></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/roadmap">الكل</a></div>' +
       '<div class="h2-grid">' + shown.map(function (t) {
@@ -5866,6 +5867,32 @@ async function renderPortfolio(username) {
       more.map(function (s) { return '<a class="btn btn-ghost btn-sm" href="' + s[0] + '">' + s[1] + '</a>'; }).join('') +
       (staff() ? '<a class="btn btn-ghost btn-sm" href="#/admin">لوحة الإدارة</a>' : '') +
       '</div></details></section>';
+  }
+
+  /* كارت «تمرين سريع»: أول درس فيه تمرين ولسه مخلصتوش */
+  function quickPracticeCard() {
+    var pick = null;
+    try {
+      var lists = window.CURRICULUM || [];
+      var isDone = function (id) { return !!(prog && prog[id] && prog[id].status === 'completed'); };
+      var hasPr = function (l) { return !!(l && (l.task || (l.checks && l.checks.length))); };
+      for (var i = 0; i < lists.length && !pick; i++) {
+        var ls = lists[i].lessons || [];
+        for (var j = 0; j < ls.length; j++) { if (hasPr(ls[j]) && !isDone(ls[j].id)) { pick = { l: ls[j], t: lists[i] }; break; } }
+      }
+      if (!pick) {
+        for (var a = 0; a < lists.length && !pick; a++) {
+          var ls2 = lists[a].lessons || [];
+          for (var b = 0; b < ls2.length; b++) { if (hasPr(ls2[b])) { pick = { l: ls2[b], t: lists[a] }; break; } }
+        }
+      }
+    } catch (e) { }
+    if (!pick) return '';
+    return '<div class="card" style="margin-top:12px"><div class="crumb">تمرين سريع</div>' +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
+      '<div style="flex:1;min-width:160px"><div style="font-weight:800;font-size:15px">' + esc(pick.l.title || '') + '</div>' +
+      '<div class="crumb">' + mix(pick.t.title || '') + ' · تكتب الكود والمنصة تصحّحه في ثانية</div></div>' +
+      '<a class="btn btn-ghost btn-sm" href="#/practice/' + esc(pick.l.id) + '">✏️ اتمرن</a></div></div>';
   }
 
   async function render() {
