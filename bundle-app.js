@@ -530,10 +530,13 @@ function renderTrack(id) {
         <div class="path-num">${done ? '✓' : i + 1}</div>
         <div><h4>${esc(l.title)} ${l.kind === 'project' ? '<span class="badge-soon" style="background:rgba(46,230,168,.12);color:var(--green);border-color:rgba(46,230,168,.4)">مشروع</span>' : ''}</h4>
         <p>${esc(l.goal || '')}</p></div>
-        <div class="crumb">${l.minutes}د</div>
+        <div class="crumb" style="display:flex;gap:8px;align-items:center">${hasPractice(l) ? `<span data-practice="${esc(l.id)}" title="اتمرن على الدرس ده" style="cursor:pointer;font-size:15px">✏️</span>` : ''}<span>${l.minutes}د</span></div>
       </a>`;
     }).join('')}
   </div>` + footer();
+  $$('[data-practice]').forEach((b) => {
+    b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); location.hash = '#/practice/' + b.getAttribute('data-practice'); };
+  });
 }
 
 /* ---------- syntax highlight for prose code blocks ---------- */
@@ -606,6 +609,7 @@ function renderLesson(id) {
     <div class="card prose" id="lessonProse">
       ${(L.blocks || []).map(blockHTML).join('')}
       <div class="callout tip" style="margin-top:16px"><span class="ci">▸</span><div><b>المطلوب منك:</b> ${L.task}</div></div>
+      ${(L.checks || []).length ? `<div class="callout" style="margin-top:10px"><span class="ci">✓</span><div><b>هيتحقق منك على ${String((L.checks || []).length).replace(/[0-9]/g, (x) => '٠١٢٣٤٥٦٧٨٩'[Number(x)])} حاجات:</b><ul style="margin:6px 0 0;padding-inline-start:18px">${(L.checks || []).map((c) => `<li>${esc(c.label)}</li>`).join('')}</ul></div></div>` : ''}
     </div>
     <div class="editor-panel">
       <div class="editor-top">
