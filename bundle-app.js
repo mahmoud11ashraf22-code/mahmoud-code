@@ -641,11 +641,15 @@ function initEditor(L, mode, file) {
   try { ta.style.height = cmH + 'px'; ta.style.minHeight = cmH + 'px'; ta.style.width = '100%'; } catch (e) { }
   const cmMode = mode === 'html' ? 'htmlmixed' : mode === 'js' ? 'javascript' : mode === 'python' ? 'python' : mode === 'cpp' ? 'clike' : null;
   if (!window.CodeMirror) {
+    /* المحرر الاحتياطي قبل ما CodeMirror يوصل — بنفس ستايل المحرر الغامق */
+    try { ta.style.cssText = 'width:100%;background:#0a0a14;color:#e6e2ff;border:0;padding:14px;font-family:var(--mono);direction:ltr'; ta.style.height = cmH + 'px'; } catch (e) { }
+    ta.addEventListener('input', function () { S.code[L.id] = ta.value; save(); });
     /* CM loads on demand: mount into this same textarea when it lands, without re-rendering the page */
     var wantId = L.id;
     window.__mcMountCM = function () {
       if (!window.CodeMirror || CM) return;
-      if ((location.hash || '').indexOf('#/lesson/' + wantId) !== 0 && (location.hash || '').indexOf('#/playground') !== 0) return;
+      var hh = location.hash || '';
+      if (hh.indexOf('#/lesson/' + wantId) !== 0 && hh.indexOf('#/practice/' + wantId) !== 0 && hh.indexOf('#/playground') !== 0) return;
       if (!document.getElementById('editor')) return;
       try { initEditor(L, mode, file); } catch (e) { }
     };
