@@ -1200,13 +1200,17 @@ function checkHTML(L, code) {
         res = (L.checks || []).map((c) => {
           try {
             if (typeof c.fn === 'function') { const r = c.fn(ctx); return r === true ? { label: c.label, ok: true } : { label: c.label, ok: false, msg: typeof r === 'string' ? r : 'الشرط مش متحقق' }; }
-            /* فحص DOM: تعبير بسيط على الصفحة اللي الطالب كتبها */
-            if (c.dom) {
-              let v;
-              try { v = new Function('document', 'window', 'return (' + c.dom + ')')(f.contentDocument, f.contentWindow); }
-              catch (e) { return { label: c.label, ok: false, msg: 'الصفحة فيها خطأ فمش قادر أفحص: ' + (e.message || e) }; }
-              const ok = (typeof c.expect !== 'undefined') ? JSON.stringify(v) === JSON.stringify(c.expect) : v === true;
-              return { label: c.label, ok, msg: ok ? '' : ('النتيجة كانت ' + (typeof v === 'object' ? JSON.stringify(v) : String(v))) };
+            /* فحص DOM بمواصفات جاهزة (من غير eval — الـCSP بيمنعه) */
+            if (c.dom && typeof c.dom === 'object') {
+              const d = c.dom, doc = f.contentDocument;
+              let ok = false, why = 'الشرط مش متحقق';
+              try {
+                if (d.exists != null) { ok = !!doc.querySelector(d.exists); why = 'محتاج عنصر ' + d.exists; }
+                else if (d.count != null) { const n = doc.querySelectorAll(d.sel || '*').length; ok = n === d.count; why = 'لقيت ' + n + ' والمطلوب ' + d.count + ' من ' + (d.sel || '*'); }
+                else if (d.text != null) { const el = doc.querySelector(d.sel || '*'); const t = el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; ok = !!el && t === d.text; why = 'النص كان «' + t + '» والمطلوب «' + d.text + '»'; }
+                else if (d.attr != null) { const el = doc.querySelector(d.sel || '*'); const v = el ? el.getAttribute(d.attr) : null; ok = !!el && v === d.value; why = 'الخاصية ' + d.attr + ' كانت ' + v; }
+              } catch (e) { ok = false; why = 'مش قادر أفحص: ' + (e.message || e); }
+              return { label: c.label, ok, msg: ok ? '' : why };
             }
             /* فحص نصي على الكود (must / any / not) */
             if (c.must || c.any || c.not) {
