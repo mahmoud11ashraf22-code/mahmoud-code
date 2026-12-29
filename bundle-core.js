@@ -1,5 +1,45 @@
 /* MAHMOUD CODE bundle — bundle-core.js — 17 ملفات */
 
+/* MAHMOUD CODE — كاش قراءة عام (stale-while-revalidate) على مستوى fetch
+   الصفحات العامة (المسارات، الإحصاءات، الأسعار، الليدربورد) بتترسم فورًا من آخر نسخة محفوظة،
+   والنسخة الجديدة بتيجي في الخلفية. مفيش أي بيانات شخصية في الكاش. */
+(function () {
+  if (window.__mcFetchCache) return;
+  window.__mcFetchCache = 1;
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  var OK = { '/curriculum': 1, '/stats': 1, '/pricing': 1, '/leaderboard': 1, '/tracks': 1 };
+  var of = window.fetch ? window.fetch.bind(window) : null;
+  if (!of) return;
+  function keyOf(u) {
+    var p = u.slice(API.length), q = p.indexOf('?');
+    return q < 0 ? p : p.slice(0, q);
+  }
+  function save(k, r) {
+    try {
+      r.clone().json().then(function (j) { try { localStorage.setItem('mc.c2.' + k, JSON.stringify({ t: Date.now(), d: j })); } catch (e) { } }).catch(function () { });
+    } catch (e) { }
+  }
+  window.fetch = function (input, init) {
+    try {
+      var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+      var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (method === 'GET' && url.indexOf(API) === 0) {
+        var k = keyOf(url);
+        if (OK[k]) {
+          var c = null;
+          try { c = JSON.parse(localStorage.getItem('mc.c2.' + k) || 'null'); } catch (e) { c = null; }
+          if (c && c.d) {
+            if (Date.now() - (c.t || 0) > 60000) { of(input, init).then(function (r) { if (r && r.ok) save(k, r); }).catch(function () { }); }
+            return Promise.resolve(new Response(JSON.stringify(c.d), { status: 200, headers: { 'content-type': 'application/json' } }));
+          }
+          return of(input, init).then(function (r) { if (r && r.ok) save(k, r); return r; });
+        }
+      }
+    } catch (e) { }
+    return of(input, init);
+  };
+})();
+
 /* ===== payments.js ===== */
 /* MAHMOUD CODE — مفتاح واحد للدفع: /v1/pricing → payments_enabled
    لو false (أو الشبكة فشلت) كل حاجة ليها علاقة بالسعر/الاشتراك بتختفي من الواجهة. */
