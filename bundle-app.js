@@ -574,7 +574,8 @@ function renderLesson(id) {
     <span class="pill">⏱ ${L.minutes} دقايق</span>
     ${done ? '<span class="pill ok">✓ مكتمل</span>' : '<span class="pill">جديد</span>'}
     ${L.kind === 'project' ? '<span class="pill warn">مشروع</span>' : ''}
-    <a href="#/track/${L.track}" class="pill" style="margin-inline-start:auto">كل دروس ${esc(L.trackTitle)}</a>
+    <a href="#/lesson/${esc(L.id)}" class="pill" style="margin-inline-start:auto" title="المشاهد والشرح والصوت">▶ الشرح التفاعلي</a>
+    <a href="#/track/${L.track}" class="pill">كل دروس ${esc(L.trackTitle)}</a>
   </div>
   <h1 class="lesson-title">${esc(L.title)}</h1>
   <p class="lesson-goal">${esc(L.goal || '')}</p>
