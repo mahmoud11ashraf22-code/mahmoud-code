@@ -365,9 +365,16 @@ window.Data = (function () {
     var b = document.getElementById('lzRetry');
     if (b) b.onclick = function () { state[p] = ''; load(p); };
   }
+  function skeleton(p) {
+    var a = document.getElementById('app');
+    if (!a || a.dataset.mcPage === p) return;
+    if ((a.innerText || '').trim().length > 2) return;
+    a.innerHTML = '<div class="mc-skel" aria-busy="true" aria-label="بنجهّز الصفحة"><i></i><i></i><i></i><i></i><i></i></div>';
+  }
   function load(p) {
     if (!MAP[p] || state[p] === 'loading' || state[p] === 'done') return;
     state[p] = 'loading';
+    skeleton(p);
     var files = MAP[p].slice();
     (function next() {
       if (!files.length) {
@@ -990,7 +997,10 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
           if (isSignup) { localStorage.setItem('mc.onboard', 'pending'); localStorage.removeItem('mc.onboardAt'); sessionStorage.removeItem('mc.ref'); }
         } catch (e) {}
         document.body.classList.remove('mc-locked');
-        location.hash = isSignup ? '#/dashboard' : '#/';
+        var nx = '';
+        try { nx = sessionStorage.getItem('mc.next') || ''; sessionStorage.removeItem('mc.next'); } catch (e9) { }
+        if (!isSignup && !(nx && nx.indexOf('#/') === 0 && nx.indexOf('#/account') !== 0)) nx = '';
+        location.hash = nx || (isSignup ? '#/dashboard' : '#/');
         setTimeout(function () { location.reload(); }, 200);
         return;
       }
@@ -1039,7 +1049,11 @@ function refCode() { return (window.mcRefCode ? window.mcRefCode() : ""); }
   function gate() {
     if (tok() || publicRoute()) { document.body.classList.remove('mc-locked'); return; }
     document.body.classList.add('mc-locked');
-    if (!onAccount()) location.replace('#/account');
+    if (!onAccount()) {
+      /* الزائر اللي جاي على لينك درس/صفحة معينة نرجّعه لها بعد ما يسجّل دخول */
+      try { var h0 = location.hash || ''; if (h0 && h0 !== '#/' && h0 !== '#/home' && h0.indexOf('#/account') !== 0) sessionStorage.setItem('mc.next', h0); } catch (e8) { }
+      location.replace('#/account');
+    }
   }
 
   window.__mcAuthMount = maybeMount; function maybeMount() {

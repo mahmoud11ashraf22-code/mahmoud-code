@@ -12,11 +12,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=optional">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
-<script src="bundle-core.js?v=b10" defer></script>
+<script src="bundle-core.js?v=b11" defer></script>
 <script src="bundle-app.js?v=bn9" defer></script>
 <script src="bundle-x.js?v=bn8" defer></script>
 <script src="audio.js?v=2" defer></script>
 <script src="upgrade.js?v=up6" defer></script>
+<script src="search.js?v=s1" defer></script>
 
 <title>MAHMOUD CODE — ابدأ من الصفر… واصنع مستقبلك بالكود</title>
 <meta name="description" content="منصة عربية لتعلّم البرمجة من الصفر للاحتراف: HTML و CSS و JavaScript و Python والباك اند وقواعد البيانات و Git، بمحرر كود داخل الصفحة يصحح إجابتك فورًا.">
@@ -256,11 +257,50 @@ html[data-theme="dark"] #mcLanding{--L-txt:#eceaf6;--L-ink:#fff;--L-muted:#9a97b
   padding:clamp(22px,5vw,34px) 18px;background:linear-gradient(160deg,rgba(124,92,255,.16),rgba(34,225,255,.06))}
 .mcL-noscript{text-align:center;color:var(--L-muted);font-size:12.5px;margin:26px 0 0}
 
+/* ================= بحث سريع في الدروس ================= */
+.chip-search{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;font:inherit;font-size:12.5px;line-height:1}
+.chip-search:hover,.chip-search:focus-visible{color:#fff;border-color:rgba(124,92,255,.55);background:rgba(124,92,255,.16)}
+.chip-search .lbl{font-weight:700}
+@media(max-width:620px){.chip-search .lbl{display:none}}
+html.mc-guest .chip-search{display:none}
+html.mc-search-open{overflow:hidden}
+.mcSearch{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:min(12vh,110px) 14px 14px}
+.mcSearch[hidden]{display:none}
+.mcSearch-backdrop{position:absolute;inset:0;background:rgba(5,5,12,.72);backdrop-filter:blur(3px)}
+.mcSearch-panel{position:relative;width:100%;max-width:620px;max-height:76vh;display:flex;flex-direction:column;background:#12121f;border:1px solid rgba(124,92,255,.35);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
+.mcSearch-bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.mcSearch-ico{font-size:15px;opacity:.8}
+#mcSearchInput{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f1eefc;font:inherit;font-size:15px}
+#mcSearchInput::-webkit-search-cancel-button{display:none}
+.mcSearch-close{background:transparent;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.mcSearch-close:hover{color:#fff;background:rgba(255,255,255,.08)}
+.mcSearch-meta{padding:8px 14px;font-size:11.5px;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.05)}
+.mcSearch-list{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mcSearch-row{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:11px 14px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
+.mcSearch-row.on,.mcSearch-row:hover{background:rgba(124,92,255,.18)}
+.mcSearch-row-ico{width:26px;text-align:center;font-size:15px;flex:0 0 auto}
+.mcSearch-row-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.mcSearch-row-txt b{font-size:13.5px;font-weight:700;color:#f1eefc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcSearch-row-txt i{font-size:11.5px;color:var(--muted);font-style:normal}
+.mcSearch-tag{font-size:10.5px;color:#a78bfa;border:1px solid rgba(124,92,255,.4);border-radius:6px;padding:2px 6px;flex:0 0 auto}
+.mcSearch-empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:2}
+.mcSearch-empty a{color:#a78bfa;font-weight:700}
+
+/* هيكل تحميل خفيف للراوتس اللي بتتحمّل عند الطلب */
+.mc-skel{padding:26px 18px;max-width:900px;margin:0 auto}
+.mc-skel i{display:block;height:14px;border-radius:8px;background:rgba(255,255,255,.07);margin:10px 0;animation:skPulse 1.3s ease-in-out infinite}
+.mc-skel i:nth-child(1){width:46%;height:22px}
+.mc-skel i:nth-child(2){width:82%}
+.mc-skel i:nth-child(3){width:70%}
+.mc-skel i:nth-child(4){width:88%}
+.mc-skel i:nth-child(5){width:64%}
+@keyframes skPulse{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.mc-skel i{animation:none}}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#app">تخطَّ إلى المحتوى</a>
-<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");try{if(t){var p=null;try{var sp=t.split(".");if(sp.length>2){var b=sp[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4){b+="=";}p=JSON.parse(atob(b));}}catch(e3){p=null;}if(p&&p.exp&&(p.exp*1000)<Date.now()){try{localStorage.removeItem("mcode.token");}catch(e4){}try{localStorage.removeItem("ms_sess");}catch(e5){}t=null;}}}catch(e6){}try{document.documentElement.className=t?"mc-auth":"mc-guest";}catch(e0){}var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}if(!t){var mRoot=(h===""||h==="#"||h==="#/"||h==="#/home");if(!mRoot&&h.indexOf("#/reset")!==0&&h.indexOf("#/verify/")!==0&&h.indexOf("#/account")!==0){location.replace("#/account");return;}}var stf=false;try{var u=JSON.parse(localStorage.getItem("mcode.user")||"{}")||{};stf=(u.role==="admin"||u.role==="teacher");}catch(e2){}if(t&&(h==="#/"||h==="")){if(stf){location.replace("#/admin-hub");}}}catch(e){}})();</script>
+<script id="mc-gate">(function(){try{var t=localStorage.getItem("mcode.token");try{if(t){var p=null;try{var sp=t.split(".");if(sp.length>2){var b=sp[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4){b+="=";}p=JSON.parse(atob(b));}}catch(e3){p=null;}if(p&&p.exp&&(p.exp*1000)<Date.now()){try{localStorage.removeItem("mcode.token");}catch(e4){}try{localStorage.removeItem("ms_sess");}catch(e5){}t=null;}}}catch(e6){}try{document.documentElement.className=t?"mc-auth":"mc-guest";}catch(e0){}var h=location.hash||"#/";if(h.indexOf("#/reset")===0){location.replace("#/account/reset");return;}if(!t){var mRoot=(h===""||h==="#"||h==="#/"||h==="#/home");if(!mRoot&&h.indexOf("#/reset")!==0&&h.indexOf("#/verify/")!==0&&h.indexOf("#/account")!==0){try{sessionStorage.setItem("mc.next",h);}catch(e7){}location.replace("#/account");return;}}var stf=false;try{var u=JSON.parse(localStorage.getItem("mcode.user")||"{}")||{};stf=(u.role==="admin"||u.role==="teacher");}catch(e2){}if(t&&(h==="#/"||h==="")){if(stf){location.replace("#/admin-hub");}}}catch(e){}})();</script>
 <div class="bg-layer" aria-hidden="true">
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
@@ -286,6 +326,7 @@ html[data-theme="dark"] #mcLanding{--L-txt:#eceaf6;--L-ink:#fff;--L-muted:#9a97b
     <a href="#/certificate" data-nav="certificate">شهاداتي</a>
   </nav>
   <div class="topstats" id="topstats">
+    <button type="button" class="chip chip-search" id="searchBtn" title="ابحث في الدروس (Ctrl+K)" aria-label="ابحث في الدروس"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span class="lbl">بحث</span></button>
     <a href="#/notifications" data-bell="1" id="bellSlot" title="الإشعارات" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);text-decoration:none;font-size:15px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.2L4.2 16h15.6L18 12.2V9a6 6 0 0 0-6-6z"/><path d="M9.6 19a2.4 2.4 0 0 0 4.8 0"/></svg></a>
     <button class="chip chip-xp" id="chipXp" title="نقاط الخبرة"><span class="ico">⚡</span><b id="xpVal">0</b><span class="lbl">XP</span></button>
     <button class="chip chip-streak" id="chipStreak" title="ستريك الأيام"><span class="ico">🔥</span><b id="streakVal">0</b></button>
