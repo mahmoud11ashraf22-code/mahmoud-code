@@ -1063,14 +1063,6 @@ async function doRun(L, mode) {
           msg: ok ? '' : (missing.length ? 'ناقص في كودك: ' + missing.join(' / ') : 'شيل من كودك: ' + banned.join(' / '))
         };
       });
-    } else if (mode === 'cpp' || mode === 'text') {
-      /* C++ مش بيتنفّذ في المتصفح: بنفحص الكود نصيًا على اللي مطلوب */
-      results = (L.checks || []).map((c) => {
-        const missing = (c.must || []).filter((p) => !new RegExp(p, 'm').test(code));
-        const banned = (c.not || []).filter((p) => new RegExp(p, 'm').test(code));
-        const ok = missing.length === 0 && banned.length === 0;
-        return { label: c.label, ok, msg: ok ? '' : (missing.length ? ('ناقص في كودك: ' + missing.join(' / ')) : ('شيل من كودك: ' + banned.join(' / '))) };
-      });
     } else if (mode === 'sql') {
       clearConsole();
       const r = runSQL(code);
@@ -1121,6 +1113,14 @@ async function runAndCheck(L, mode) {
           ? new RegExp(c.expect.slice(3)).test(String(actual))
           : deepEq(actual === '__undefined__' ? undefined : safeParse(actual), c.expect);
         return { label: c.label, ok, msg: ok ? '' : `النتيجة كانت ${fmtVal(actual)} والمطلوب ${fmtVal(typeof c.expect === 'string' ? JSON.stringify(c.expect) : JSON.stringify(c.expect))}` };
+      });
+    } else if (mode === 'cpp' || mode === 'text') {
+      /* C++ مش بيتنفّذ في المتصفح: بنفحص الكود نصيًا على اللي مطلوب */
+      results = (L.checks || []).map((c) => {
+        const missing = (c.must || []).filter((p) => !new RegExp(p, 'm').test(code));
+        const banned = (c.not || []).filter((p) => new RegExp(p, 'm').test(code));
+        const ok = missing.length === 0 && banned.length === 0;
+        return { label: c.label, ok, msg: ok ? '' : (missing.length ? ('ناقص في كودك: ' + missing.join(' / ')) : ('شيل من كودك: ' + banned.join(' / '))) };
       });
     } else if (mode === 'sql') {
       const r = runSQL(code);
