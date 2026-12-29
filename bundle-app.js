@@ -5848,6 +5848,7 @@ async function renderPortfolio(username) {
       '<div class="stat" style="flex:1;min-width:90px"><b>' + done + '</b><span>درس خلصته</span></div>' +
       '<div class="stat" style="flex:1;min-width:90px"><b>' + xp + '</b><span>XP</span></div>' +
       '<div class="stat" style="flex:1;min-width:90px"><b>' + streak + '</b><span>يوم ستريك</span></div>' +
+      '<div class="stat" style="flex:1;min-width:90px"><b>' + practiceCount() + '</b><span>تمرين كود</span></div>' +
       '</div></div>' +
       (allDone
         ? '<div class="card" style="margin-top:12px"><div class="crumb">خلصت كل الدروس</div>' +
@@ -5909,6 +5910,17 @@ async function renderPortfolio(username) {
       '<div style="flex:1;min-width:160px"><div style="font-weight:800;font-size:15px">' + esc(pick.l.title || '') + '</div>' +
       '<div class="crumb">' + mix(pick.t.title || '') + ' · تكتب الكود والمنصة تصحّحه في ثانية</div></div>' +
       '<a class="btn btn-ghost btn-sm" href="#/practice/' + esc(pick.l.id) + '">✏️ اتمرن</a></div></div>';
+  }
+
+  /* عدد الدروس اللي فيها تمرين كود — رقم حقيقي من المنهج */
+  function practiceCount() {
+    var n = 0;
+    try {
+      (window.CURRICULUM || []).forEach(function (t) {
+        (t.lessons || []).forEach(function (l) { if (l && (l.task || (l.checks && l.checks.length))) n++; });
+      });
+    } catch (e) { }
+    return n;
   }
 
   async function render() {
