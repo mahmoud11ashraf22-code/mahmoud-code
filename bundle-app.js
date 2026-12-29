@@ -1198,8 +1198,26 @@ function checkHTML(L, code) {
       try {
         const ctx = htmlCtx(f.contentDocument, code);
         res = (L.checks || []).map((c) => {
-          try { const r = c.fn(ctx); return r === true ? { label: c.label, ok: true } : { label: c.label, ok: false, msg: typeof r === 'string' ? r : 'الشرط مش متحقق' }; }
-          catch (e) { return { label: c.label, ok: false, msg: 'حصل خطأ في الصفحة: ' + (e.message || e) }; }
+          try {
+            if (typeof c.fn === 'function') { const r = c.fn(ctx); return r === true ? { label: c.label, ok: true } : { label: c.label, ok: false, msg: typeof r === 'string' ? r : 'الشرط مش متحقق' }; }
+            /* فحص DOM: تعبير بسيط على الصفحة اللي الطالب كتبها */
+            if (c.dom) {
+              let v;
+              try { v = new Function('document', 'window', 'return (' + c.dom + ')')(f.contentDocument, f.contentWindow); }
+              catch (e) { return { label: c.label, ok: false, msg: 'الصفحة فيها خطأ فمش قادر أفحص: ' + (e.message || e) }; }
+              const ok = (typeof c.expect !== 'undefined') ? JSON.stringify(v) === JSON.stringify(c.expect) : v === true;
+              return { label: c.label, ok, msg: ok ? '' : ('النتيجة كانت ' + (typeof v === 'object' ? JSON.stringify(v) : String(v))) };
+            }
+            /* فحص نصي على الكود (must / any / not) */
+            if (c.must || c.any || c.not) {
+              const missing = (c.must || []).filter((p) => !new RegExp(p, 'im').test(code));
+              const anyOk = !c.any || c.any.some((p) => new RegExp(p, 'im').test(code));
+              const banned = (c.not || []).filter((p) => new RegExp(p, 'im').test(code));
+              const ok = missing.length === 0 && anyOk && banned.length === 0;
+              return { label: c.label, ok, msg: ok ? '' : (missing.length ? ('ناقص: ' + missing.join(' / ')) : (banned.length ? ('شيل: ' + banned.join(' / ')) : 'الشرط مش متحقق')) };
+            }
+            return { label: c.label, ok: false, msg: 'الفحص مش معرّف للدرس ده' };
+          } catch (e) { return { label: c.label, ok: false, msg: 'حصل خطأ في الصفحة: ' + (e.message || e) }; }
         });
       } catch (e) { res = [{ label: 'الصفحة اشتغلت', ok: false, msg: 'مش قادر أقرا الصفحة: ' + (e.message || e) }]; }
       f.remove(); resolve(res);
