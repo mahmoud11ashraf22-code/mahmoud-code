@@ -1209,6 +1209,14 @@ function checkHTML(L, code) {
                 else if (d.count != null) { const n = doc.querySelectorAll(d.sel || '*').length; ok = n === d.count; why = 'لقيت ' + n + ' والمطلوب ' + d.count + ' من ' + (d.sel || '*'); }
                 else if (d.text != null) { const el = doc.querySelector(d.sel || '*'); const t = el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; ok = !!el && t === d.text; why = 'النص كان «' + t + '» والمطلوب «' + d.text + '»'; }
                 else if (d.attr != null) { const el = doc.querySelector(d.sel || '*'); const v = el ? el.getAttribute(d.attr) : null; ok = !!el && v === d.value; why = 'الخاصية ' + d.attr + ' كانت ' + v; }
+                else if (d.style != null) {
+                  const el = doc.querySelector(d.sel || '*');
+                  const cs = el ? f.contentWindow.getComputedStyle(el) : null;
+                  const v = cs ? String(cs.getPropertyValue(d.style)).trim().toLowerCase() : '';
+                  const want = String(d.value == null ? '' : d.value).trim().toLowerCase();
+                  ok = !!el && (d.includes ? v.indexOf(want) > -1 : v === want);
+                  why = 'الستايل ' + d.style + ' كان «' + v + '» والمطلوب «' + want + '»';
+                }
               } catch (e) { ok = false; why = 'مش قادر أفحص: ' + (e.message || e); }
               return { label: c.label, ok, msg: ok ? '' : why };
             }
