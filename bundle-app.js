@@ -267,6 +267,7 @@ function route() {
   if (page === 'account') { if (!Data.online() && window.__mcAuthMount) { window.__mcAuthMount(); return; } return renderAccount(); }
   if (page === 'verify') return renderVerify(arg);
   if (page === 'track') return renderTrack(arg);
+  if (page === 'practice') { try { $('#app').style.minHeight = ''; } catch (e) { } return renderLesson(arg); }
   if (page === 'lesson') {
     if (window.__mcScenesPlayer) {
       const A = $('#app');
@@ -4258,6 +4259,7 @@ async function renderPortfolio(username) {
     var el = document.createElement('div');
     el.id = 'mcLessonsBar';
     el.innerHTML = '<button class="btn btn-ghost btn-sm" id="mcDrawerOpen">دروس المسار (' + (i + 1) + '/' + found.lessons.length + ')</button>' +
+      '<a class="btn btn-ghost btn-sm" href="#/practice/' + esc(current) + '" title="اكتب الكود بنفسك واختبر نفسك">✏️ اتمرن</a>' +
       '<div style="flex:1"></div>' +
       (prev ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(prev.id) + '">السابق</a>' : '') +
       (next ? '<a class="btn btn-primary btn-sm" href="#/lesson/' + esc(next.id) + '">الدرس التالي</a>'
