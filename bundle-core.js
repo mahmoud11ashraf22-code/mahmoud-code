@@ -44,8 +44,50 @@ window.Data = (function () {
   let state = load();
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } };
 
+  /* كاش خفيف للقراءة العامة: الصفحة بتترسم فورًا من آخر نسخة، والتحديث بيحصل في الخلفية.
+     بيغطي بس المسارات العامة (مش بيانات الطالب) — عشان مفيش داتا حد تبان لحد تاني. */
+  const CACHE_V = 'c2';
+  const CACHE_OK = { '/curriculum': 1, '/stats': 1, '/pricing': 1, '/leaderboard': 1, '/tracks': 1 };
+  function cKey(path) { return 'mc.' + CACHE_V + '.' + path; }
+  function cGet(path) {
+    try {
+      const raw = localStorage.getItem(cKey(path));
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (!o || !o.t) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function cPut(path, data) {
+    try { localStorage.setItem(cKey(path), JSON.stringify({ t: Date.now(), d: data })); } catch (e) { }
+  }
+  function cacheable(path, opts) {
+    if (!CACHE_OK[path]) return false;
+    if ((opts && opts.method && opts.method !== 'GET') || (opts && opts.body)) return false;
+    if (token) { /* المسجل بياخد نسخة الكاش برضه، لكن البيانات دي مش شخصية */ }
+    return true;
+  }
+  const inflight = {};
+  function refresh(path) {
+    if (inflight[path]) return inflight[path];
+    inflight[path] = fetch(BASE + '/v1' + path, { headers: Object.assign({ 'content-type': 'application/json' }, token ? { authorization: 'Bearer ' + token } : {}) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.ok !== false) cPut(path, j); delete inflight[path]; return j; })
+      .catch(function () { delete inflight[path]; return null; });
+    return inflight[path];
+  }
   async function call(path, opts = {}) {
     if (!path || path === '/') throw new Error('missing api path');
+    if (cacheable(path, opts)) {
+      const hit = cGet(path);
+      if (hit) {
+        const age = Date.now() - hit.t;
+        if (age > 60 * 1000) refresh(path);   /* أقدم من دقيقة → حدّث في الخلفية */
+        return hit.d;
+      }
+      const fresh = await refresh(path);
+      if (fresh) return fresh;
+    }
     const res = await fetch(BASE + '/v1' + path, {
       method: opts.method || 'GET',
       headers: Object.assign({ 'content-type': 'application/json' }, token ? { authorization: 'Bearer ' + token } : {}, opts.headers || {}),
@@ -365,6 +407,13 @@ window.Data = (function () {
     var b = document.getElementById('lzRetry');
     if (b) b.onclick = function () { state[p] = ''; load(p); };
   }
+  /* تحميل مسبق للصفحات اللي بتتحمّل عند الطلب أول ما الماوس يعدّي على لينك بتاعها */
+  document.addEventListener('mouseover', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#/"]') : null;
+    if (!a) return;
+    var p = (a.getAttribute('href') || '').slice(2).split('?')[0].split('/')[0];
+    if (MAP[p] && state[p] !== 'done' && state[p] !== 'loading') load(p);
+  }, { passive: true });
   function skeleton(p) {
     var a = document.getElementById('app');
     if (!a || a.dataset.mcPage === p) return;
