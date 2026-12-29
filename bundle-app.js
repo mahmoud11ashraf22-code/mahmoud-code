@@ -1214,8 +1214,8 @@ function checkHTML(L, code) {
                   const cs = el ? f.contentWindow.getComputedStyle(el) : null;
                   const v = cs ? String(cs.getPropertyValue(d.style)).trim().toLowerCase() : '';
                   const want = String(d.value == null ? '' : d.value).trim().toLowerCase();
-                  ok = !!el && (d.includes ? v.indexOf(want) > -1 : v === want);
-                  why = 'الستايل ' + d.style + ' كان «' + v + '» والمطلوب «' + want + '»';
+                  if (d.parts != null) { const n = v ? v.trim().split(/\s+/).length : 0; ok = !!el && n === d.parts; why = 'عدد القيم كان ' + n + ' والمطلوب ' + d.parts; }
+                  else { ok = !!el && (d.includes ? v.indexOf(want) > -1 : v === want); why = 'الستايل ' + d.style + ' كان «' + v + '» والمطلوب «' + want + '»'; }
                 }
               } catch (e) { ok = false; why = 'مش قادر أفحص: ' + (e.message || e); }
               return { label: c.label, ok, msg: ok ? '' : why };
