@@ -86,6 +86,8 @@
     var app = document.getElementById('app');
     if (!app) return;
     app.querySelectorAll('pre').forEach(function (pre) {
+      /* سطور محرر CodeMirror مش بلوكات كود — منحطش فيها زرار نسخ */
+      if (pre.closest('.CodeMirror') || pre.classList.contains('CodeMirror-line') || pre.closest('.cm-editor')) return;
       if (pre.querySelector('.mc-copy')) return;
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'btn btn-ghost btn-sm mc-copy'; btn.textContent = 'نسخ الكود';
