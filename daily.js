@@ -63,7 +63,7 @@
         '<span class="pill" style="white-space:nowrap">+' + (c.points || 0) + ' XP</span></div>' +
       (c.description ? '<div class="crumb" style="line-height:1.7">' + esc(c.description) + '</div>' : '') +
       '<div style="height:8px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:' + pct + '%;background:' + col + '"></i></div>' +
-      '<div class="crumb">' + have + ' / ' + need + '</div>' +
+      '<div class="crumb">' + Math.min(have, need) + ' / ' + need + (have >= need ? ' ✓ خلصته' : '') + '</div>' +
       (((c.criteria || {}).target_ref) ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + esc(c.criteria.target_ref) + '">افتح الدرس</a>' : '') +
       (claimed ? '<span class="crumb" style="color:#4ade80">استلمت النقاط ✓</span>'
         : done ? '<button class="btn btn-primary btn-sm" data-claim="' + esc(c.id) + '" data-xp="' + (c.points || 0) + '" data-api="' + (isApi ? 1 : 0) + '">استلم ' + (c.points || 0) + ' XP</button>'
