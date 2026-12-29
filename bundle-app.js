@@ -1200,7 +1200,11 @@ async function runAndCheck(L, mode) {
     v.className = 'verdict lose show';
     const fail = results.filter((r) => !r.ok).length;
     const tries = (S.tries[L.id] || 0) + 1;
+    const inPractice = location.hash.indexOf('#/practice/') === 0;
     v.innerHTML = `فيه ${fail} شرط محتاج تعديل. بص على الشرط الأحمر فوق، وعدّل الكود وجرب تاني.` +
+      `<div style="margin-top:6px;font-size:12.5px;opacity:.85">المحاولة رقم ${tries}` +
+      (inPractice ? ' · <a href="#/lesson/' + esc(L.id) + '" style="color:#fff;text-decoration:underline">راجع الشرح</a>' : '') +
+      '</div>' +
       (tries >= 3 && L.solution ? '<div style="margin-top:8px"><button class="btn btn-sm btn-ghost" id="solNow">مش عارف تعملها؟ شوف الحل</button></div>' : '');
     S.tries[L.id] = tries; save();
     const solBtn = document.getElementById('solNow');
