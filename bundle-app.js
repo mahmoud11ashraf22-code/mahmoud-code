@@ -1177,7 +1177,8 @@ async function runAndCheck(L, mode) {
       if (Data.online()) Data.complete(L.id, results.filter((r) => r.ok).length, results.length).then((r) => {
         if (!r) return;
         /* XP is a server ledger: take the server total when it comes back so the chip never drifts */
-        if (r.user && typeof r.user.xp === 'number') { S.xp = r.user.xp; save(); paintStats(); }
+        /* رقم السيرفر مرجعي، بس منخليش الـXP المحلي يرجع لورا (كان بيمسح XP الدرس اللي لسه اتاخد) */
+        if (r.user && typeof r.user.xp === 'number' && r.user.xp > (S.xp || 0)) { S.xp = r.user.xp; save(); paintStats(); }
         if (r.xp_awarded) toast('+' + r.xp_awarded + ' XP على السيرفر', 'ok');
       }).catch(() => { });
       addXp(L.xp || 25, window.innerWidth / 2, window.innerHeight * 0.4);
