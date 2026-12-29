@@ -1875,6 +1875,17 @@ function renderAccount() {
       </div>
     </div>
   </div>
+  ${(() => {
+    /* تمارين جربتها ولسه مخلصتهاش — عشان ترجع لها بسرعة */
+    const stuck = ALL().filter((l) => S.tries[l.id] && !S.done[l.id]).sort((a, b) => S.tries[b.id] - S.tries[a.id]).slice(0, 6);
+    if (!stuck.length) return '';
+    return `<div class="card" style="margin-top:14px">
+      <div class="crumb">تمارين محتاجة مراجعة</div>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 10px">جربتها ومخلصتهاش — ارجع لها لما تكون فاضي الذهن.</p>
+      <div class="grid" style="gap:8px">
+        ${stuck.map((l) => `<a class="btn btn-ghost btn-sm" style="justify-content:space-between;text-align:start" href="#/practice/${esc(l.id)}"><span>${esc(l.title)}</span><span class="crumb">${S.tries[l.id]} محاولة · ${esc(l.trackTitle)}</span></a>`).join('')}
+      </div></div>`;
+  })()}
   <div class="card" id="accInvite" style="margin-top:14px">
     <div style="display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap">
       <div><h3 style="margin:0;font-size:17px">دعوة الأصدقاء واحصل على خصمك</h3>
