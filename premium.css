@@ -823,7 +823,7 @@ body .mcauth-e{font-size:12px}
   html:not([data-theme="dark"]) .tbl tbody tr:hover td{background:rgba(22,24,48,.03)}
   html:not([data-theme="dark"]) .cert{background:radial-gradient(120% 120% at 0% 0%,#ffffff,#f4f2ff 70%);border-color:rgba(169,116,26,.35);box-shadow:0 30px 70px -50px rgba(24,26,60,.5)}
   html:not([data-theme="dark"]) .cert::before{border-color:rgba(22,24,48,.12)}
-  html:not([data-theme="dark"]) .cert .cname{background:linear-gradient(100deg,#4a31b8,#6d4aff,#0b7f9e);-webkit-background-clip:text;background-clip:text}
+  html:not([data-theme="dark"]) .cert .cname{background:linear-gradient(100deg,#4a31b8,#6d4aff,#0a6f8b);-webkit-background-clip:text;background-clip:text}
   html:not([data-theme="dark"]) .cert .cmeta b{color:#14162a}
   html:not([data-theme="dark"]) .xp-burst{color:#a9741a}
   html:not([data-theme="dark"]) .eyebrow{color:#4a31b8;background:rgba(91,63,214,.08);border-color:rgba(91,63,214,.22)}
@@ -831,7 +831,7 @@ body .mcauth-e{font-size:12px}
   html:not([data-theme="dark"]) .path-num{background:rgba(91,63,214,.09);color:#4a31b8;border-color:rgba(91,63,214,.20)}
   html:not([data-theme="dark"]) .bar{background:rgba(22,24,48,.08)}
   html:not([data-theme="dark"]) .stat b{color:#14162a}
-  html:not([data-theme="dark"]) .hero h1 .grad{background:linear-gradient(96deg,#4a31b8,#6d4aff 45%,#0b7f9e);-webkit-background-clip:text;background-clip:text}
+  html:not([data-theme="dark"]) .hero h1 .grad{background:linear-gradient(96deg,#4a31b8,#6d4aff 45%,#0a6f8b);-webkit-background-clip:text;background-clip:text}
   html:not([data-theme="dark"]) .mcauth-logo{color:#14162a}
   html:not([data-theme="dark"]) .mcauth-tabs{background:rgba(22,24,48,.05)}
   html:not([data-theme="dark"]) .brand-text em{color:#4a31b8}
@@ -897,7 +897,7 @@ html[data-theme="light"] .prose h3,html.theme-light .prose h3,html[data-theme="l
   html:not([data-theme="dark"]) .tutor-text{color:#14162a}
   html:not([data-theme="dark"]) .pr-price{color:#4a31b8}
   html:not([data-theme="dark"]) .pr-name span{color:var(--mc-muted)}
-  html:not([data-theme="dark"]) .price-card .price-num{background:linear-gradient(90deg,#4a31b8,#0b7f9e);-webkit-background-clip:text;background-clip:text}
+  html:not([data-theme="dark"]) .price-card .price-num{background:linear-gradient(90deg,#4a31b8,#0a6f8b);-webkit-background-clip:text;background-clip:text}
   html:not([data-theme="dark"]) .wallet-box{background:#fff;border-color:rgba(91,63,214,.35)}
   html:not([data-theme="dark"]) .pay-row,html:not([data-theme="dark"]) .price-row{border-top-color:rgba(22,24,48,.08)}
   html:not([data-theme="dark"]) .tutor-text{background:linear-gradient(160deg,#ffffff,#f6f4ff);border-color:var(--mc-line)}
@@ -930,7 +930,7 @@ html[data-theme="light"] .tutor-text,html.theme-light .tutor-text{background:lin
   html:not([data-theme="dark"]) [style*="color:#c9b8ff"],
   html:not([data-theme="dark"]) [style*="color:#e9e5ff"]{color:#4a31b8!important}
   html:not([data-theme="dark"]) [style*="color:#a78bfa"]{color:#5b3fd6!important}
-  html:not([data-theme="dark"]) [style*="color:#22e1ff"]{color:#0b7f9e!important}
+  html:not([data-theme="dark"]) [style*="color:#22e1ff"]{color:#0a6f8b!important}
   html:not([data-theme="dark"]) [style*="color:#4ade80"]{color:#0a7a58!important}
   html:not([data-theme="dark"]) [style*="color:#fbbf24"]{color:#8a5e10!important}
   html:not([data-theme="dark"]) [style*="color:#f87171"]{color:#b02a3c!important}
@@ -1038,3 +1038,77 @@ h1,h2,.lesson-title,.hero h1{text-wrap:balance}
   .topbar .topstats{grid-area:stats;flex-wrap:wrap;overflow:visible;justify-content:flex-end;gap:6px}
   .topbar .topstats .chip-user b{max-width:76px}
 }
+
+/* ==========================================================================
+   pm4 (مسودة — مش منشورة)
+   1) هيدر الموبايل في مكان واحد: بلوك واحد يحكم ≤900px و≤560px، وأعلى
+      أولوية من تعريف app.css ومن البلوكات الأقدم هنا.
+   2) كروت الشبكة بارتفاع واحد وفوتر ملزوق تحت.
+   ========================================================================== */
+
+@media (max-width:900px){
+  body .topbar{
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-areas:"brand menu" "stats stats";
+    align-items:center;
+    gap:8px 10px;
+    padding:9px 14px 10px;
+  }
+  body .topbar .brand{grid-area:brand;min-width:0}
+  body .topbar .brand-text{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body .topbar .menu-btn{grid-area:menu;margin:0;width:40px;height:40px}
+  body .topbar .topstats{
+    grid-area:stats;margin:0;gap:6px;
+    flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    justify-content:flex-start;padding-bottom:1px;scrollbar-width:none;
+  }
+  body .topbar .topstats::-webkit-scrollbar{display:none}
+  body .topbar .topstats .chip{min-height:34px;padding:5px 10px;font-size:12px}
+  body .topbar .topstats .btn-sm{min-height:34px;padding:6px 12px;font-size:12.5px}
+  body .topbar:has(#loginBtn[style*="none"]){
+    grid-template-columns:auto 1fr auto;
+    grid-template-areas:"brand stats menu";
+    gap:8px;
+  }
+  body .topbar:has(#loginBtn[style*="none"]) .topstats{justify-content:flex-end}
+}
+
+@media (max-width:560px){
+  body .topbar{gap:8px 10px;padding:9px 12px 10px}
+  body .topbar .topstats{flex-wrap:wrap;overflow:visible;justify-content:flex-end}
+  body .topbar .topstats .chip-user b{max-width:76px}
+  body .topbar .topstats .chip .lbl{display:none}
+}
+
+/* كروت الشبكة: ارتفاع واحد وفوتر ملزوق تحت */
+.grid > .card,.grid > .track,.grid > .stat{height:100%}
+.grid > .card{display:flex;flex-direction:column}
+.grid > .card > :last-child{margin-bottom:0}
+.track .track-foot{margin-top:auto}
+
+/* ==========================================================================
+   pm4 — استكمال بنود السبك اللي ينفع تتعمل CSS بس (مسودة، مش منشورة)
+   (٢) صور/أيقونات جوه البطاقات · (٣) طول سطر مريح للنصوص الطويلة
+   (٩) حالات فاضية موحدة · (٧) محاذاة الأيقونات الصغيرة
+   ========================================================================== */
+
+/* (٢) البطاقات: أي صورة جوه كارت تلتزم بالعرض وتاخد نفس الحواف */
+.card > img,.card figure img{max-width:100%;height:auto;display:block;border-radius:var(--mc-r-sm)}
+.card figure{margin:0}
+.track-ico img,.stat img,.medal img{width:22px;height:22px;object-fit:contain;border-radius:6px}
+.card > img[style*="width:100%"]{border-radius:var(--mc-r-sm)}
+
+/* (٣) النصوص الطويلة: عرض سطر مريح للعين */
+.prose p,.prose li,.card p,.card li,.sec-head p{max-width:68ch}
+.prose p,.card p{line-height:1.95}
+
+/* (٩) الحالات الفاضية: نفس الشكل في كل الصفحات */
+.card[style*="text-align:center"]{padding:26px 18px}
+.card[style*="text-align:center"] h3{font-size:17px;margin:6px 0 8px;letter-spacing:-.2px}
+.card[style*="text-align:center"] p{max-width:52ch;margin-inline:auto;font-size:13.5px}
+.card[style*="text-align:center"] .btn{margin-top:6px}
+
+/* (٧) الأيقونات الصغيرة: نفس الحجم والمحاذاة (توحيد الأنماط نفسها محتاج ماركب) */
+.chip .ico,.pill .ico,.medal .mi,.step .sn{font-size:1em;line-height:1;vertical-align:-.1em}
+.card .ico,.card .mi{display:inline-block;vertical-align:-.1em}

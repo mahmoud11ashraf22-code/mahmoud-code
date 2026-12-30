@@ -49,7 +49,7 @@ button{font-family:inherit}
 .mainnav a{padding:8px 13px;border-radius:10px;font-size:14px;font-weight:700;color:var(--muted);transition:.18s}
 .mainnav a:hover{color:#fff;background:rgba(255,255,255,.06)}
 .mainnav a.active{color:#fff;background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(34,225,255,.14));box-shadow:inset 0 0 0 1px rgba(124,92,255,.4)}
-.topstats{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}
+.topstats{display:flex;gap:8px;margin-inline-start:auto}
 .chip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
   background:rgba(255,255,255,.04);color:var(--txt);font-size:13px;font-weight:700;cursor:pointer;transition:.18s}
 .chip:hover{border-color:var(--line-2);background:rgba(255,255,255,.08)}
@@ -62,17 +62,6 @@ button{font-family:inherit}
 
 .app{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,38px) clamp(14px,3vw,34px) 90px}
 /* موبايل ضيّق: اللوجو ما يتغطاش بالشرائح — الشرائح تلفّ سطر لوحدها أو تصغر */
-@media(max-width:560px){
-  /* سطرين: اللوجو وزرار القائمة فوق، والشرائح تحت بعرض كامل — مفيش تغطية للوجو */
-  .topbar{gap:8px;padding:10px 12px}
-  .brand{flex:1 1 auto}
-  .menu-btn{margin-inline-start:0}
-  .topstats{flex:1 1 100%;order:3;margin:0;justify-content:flex-end;gap:6px}
-  .topstats .chip{padding:6px 9px}
-  .topstats .chip .lbl{display:none}
-  .topstats .chip-user b{max-width:76px}
-  .brand-text{font-size:14px}
-}
 @media(max-width:900px){
   .mainnav{position:fixed;inset:64px 10px auto 10px;flex-direction:column;padding:10px;border-radius:16px;z-index:60;
     background:rgba(12,12,22,.98);border:1px solid var(--line);box-shadow:var(--shadow);display:none}
