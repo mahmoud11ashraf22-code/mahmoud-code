@@ -1112,3 +1112,16 @@ h1,h2,.lesson-title,.hero h1{text-wrap:balance}
 /* (٧) الأيقونات الصغيرة: نفس الحجم والمحاذاة (توحيد الأنماط نفسها محتاج ماركب) */
 .chip .ico,.pill .ico,.medal .mi,.step .sn{font-size:1em;line-height:1;vertical-align:-.1em}
 .card .ico,.card .mi{display:inline-block;vertical-align:-.1em}
+
+/* ==========================================================================
+   pm4.1 — عناصر جديدة طلعت من الباندلات بعد النشر (مسودة)
+   .mc-eyebrow و <summary> كانوا بلون بنفسجي فاتح على كانفس فاتح (2.53 و1.65).
+   ========================================================================== */
+@media (prefers-color-scheme: light){
+  html:not([data-theme="dark"]) .mc-eyebrow{color:#4a31b8}
+  html:not([data-theme="dark"]) #mcHome2 summary,
+  html:not([data-theme="dark"]) summary{color:#4a31b8}
+  html:not([data-theme="dark"]) summary:hover{color:#3a2596}
+}
+html[data-theme="light"] .mc-eyebrow,html.theme-light .mc-eyebrow,
+html[data-theme="light"] summary,html.theme-light summary{color:#4a31b8}
