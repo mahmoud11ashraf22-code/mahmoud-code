@@ -22,18 +22,35 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  var AR_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[ \t]+[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
-  /* الكود اللاتيني جوه النص العربي بيتقلب — نعزل كل مقطع */
+  var LTR_RUN = /[A-Za-z][A-Za-z0-9_$@#.\-:;()\[\]{}<>=+\/*%!&|'"?, ]*[A-Za-z0-9_$@#)}\]\].;:?!]/g;
+  /* الكود اللاتيني جوه النص العربي بيتقلب — نعزل كل مقطع LTR في bdi، والكود بين ` ` يظهر شيب */
   function iso(txt) {
     var s = String(txt == null ? '' : txt);
-    var out = '', last = 0, m;
-    AR_RUN.lastIndex = 0;
-    while ((m = AR_RUN.exec(s))) {
-      out += esc(s.slice(last, m.index));
-      out += '<bdi dir="rtl">' + esc(m[0]) + '</bdi>';
+    var segs = [], last = 0, m;
+    var CODE = /`([^`]+)`/g;
+    CODE.lastIndex = 0;
+    while ((m = CODE.exec(s))) {
+      if (m.index > last) segs.push([0, s.slice(last, m.index)]);
+      segs.push([1, m[1]]);
       last = m.index + m[0].length;
     }
-    out += esc(s.slice(last));
+    if (last < s.length) segs.push([0, s.slice(last)]);
+    if (!segs.length) segs = [[0, s]];
+    var out = '';
+    segs.forEach(function (sg) {
+      if (sg[0]) { out += '<code class="mcIc" dir="ltr">' + esc(sg[1]) + '</code>'; return; }
+      var t = sg[1], o = '', l = 0, mm;
+      LTR_RUN.lastIndex = 0;
+      while ((mm = LTR_RUN.exec(t))) {
+        var run = mm[0].replace(/[.;:?!,\s]+$/, '');
+        if (!run) continue;
+        o += esc(t.slice(l, mm.index)) + '<bdi class="ltr" dir="ltr">' + esc(run) + '</bdi>';
+        l = mm.index + run.length;
+        LTR_RUN.lastIndex = l;
+      }
+      o += esc(t.slice(l));
+      out += o;
+    });
     return out;
   }
   function hash() { return (location.hash || '#/').slice(2); }
@@ -202,9 +219,11 @@
 
   function splitSentences(t) {
     var out = [], cur = '';
-    var s = String(t || '');
+    var s = String(t || ''), inCode = false;
     for (var i = 0; i < s.length; i++) {
       cur += s[i];
+      if (s[i] === '`') { inCode = !inCode; continue; }
+      if (inCode) continue;
       if (/[.!؟?…]/.test(s[i])) {
         var rest = s.slice(i + 1);
         if (!rest.trim().length || /^\s/.test(rest)) { out.push(cur.trim()); cur = ''; }
@@ -384,6 +403,8 @@
       '.mcTurn .spk{border:0;background:transparent;color:var(--mc-dim,var(--dim));cursor:pointer;font-size:12px;padding:2px 4px}',
       '.mcSent{transition:background .18s;border-radius:5px;padding:0 1px;cursor:pointer}',
       '.mcSent.cur{background:rgba(124,92,255,.24);box-shadow:inset 0 -2px 0 rgba(124,92,255,.55)}',
+      '.mcIc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.3);border-radius:6px;padding:0 5px;direction:ltr;unicode-bidi:isolate;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}',
+      'bdi.ltr{unicode-bidi:isolate}', 
       '.mcSent:hover{background:rgba(124,92,255,.13)}',
       '.mcBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--mc-line,var(--line))}',
       '.mcBtn{border:1px solid var(--mc-line,var(--line));background:var(--mc-fill,rgba(255,255,255,.06));color:var(--mc-txt,var(--txt));border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:5px}',
