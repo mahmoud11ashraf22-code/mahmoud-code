@@ -554,6 +554,28 @@
     }).join('') + '</div>';
   }
 
+  /* آخر درس في مستواه جوه المسار؟ يظهر زر اختبار المستوى */
+  function levelCta() {
+    var d = st.d, L = lesson();
+    if (!d || !L) return '';
+    var lv = L.level || 1, ids = [], pos = -1;
+    for (var id in d.lessons) { if ((d.lessons[id].level || 1) === lv) ids.push(id); }
+    if (ids.length < 2) return '';
+    var cur = (CUR || []).filter(function (t) { return t.id === st.track; })[0];
+    var order = (cur && cur.lessons || []).map(function (l) { return l.id; });
+    var lastInLevel = ids[ids.length - 1];
+    if (order.length) {
+      var lastPos = -1, last = lastInLevel;
+      ids.forEach(function (id) { var i = order.indexOf(id); if (i > lastPos) { lastPos = i; last = id; } });
+      lastInLevel = last;
+    }
+    if (st.id !== lastInLevel) return '';
+    return '<div class="mcCard" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+      '<div style="flex:1;min-width:180px"><div style="font-size:14px;font-weight:800">خلصت دروس المستوى ' + lv + ' — ' + LEVEL_NAMES[lv - 1] + '</div>' +
+      '<div class="mcNote" style="margin-top:2px">اختبار المستوى 8 أسئلة، والنجاح من 80% بيفتح شارة المستوى و10 ماسات.</div></div>' +
+      '<a class="mcBtn p" href="#/level-exam/' + esc(st.track) + '/' + lv + '">اختبار المستوى ' + lv + '</a></div>';
+  }
+
   function headerHtml() {
     var L = lesson() || {}, lv = (L.level || 1);
     var cur = CUR || [];
@@ -634,6 +656,7 @@
             '<button class="mcBtn p" id="mcDone">' + (st.done ? 'الدرس اتسجل ✓' : 'خلصت الدرس') + '</button>' +
             '<span class="mcNote" id="mcDoneMsg" style="margin:0"></span>' +
           '</div>' +
+          levelCta() +
         '</div>' +
       '</div></div>' + playerHtml();
 

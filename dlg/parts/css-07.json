@@ -1,0 +1,55 @@
+{
+  "level": 3,
+  "title": "Grid: شبكة حقيقية",
+  "goal": "تبني تخطيط بأعمدة وصفوف",
+  "hook": ["Flexbox بيرتب في اتجاه واحد، Grid بيرتب في اتجاهين.", "لما تحتاج أعمدة وصفوف مع بعض، Grid هو الحل."],
+  "dlg": [
+    ["x", "عايز تخطيط: شريط فوق، محتوى في النص وقائمة على الجنب، وتذييل تحت. تعمل إيه؟"],
+    ["s", "Flexbox؟"],
+    ["x", "ينفع، بس Grid أنضف: تحدد صفوف وأعمدة مرة واحدة، وكل جزء ياخد مكانه بالاسم."],
+    ["s", "بيتكتب إزاي؟"],
+    ["x", "display: grid، وبعدها grid-template-columns (أعمدة) وgrid-template-rows (صفوف). الوحدة fr بتوزع المساحة."],
+    ["s", "والمسافات؟"],
+    ["x", "gap، زي flex بالظبط. وتقدر تحدد مسافة مختلفة بين الصفوف والأعمدة: gap: 14px 20px."],
+    ["s", "والعناصر بتتوزع لوحدها؟"],
+    ["x", "أيوه، لو مش حددت أماكن، Grid بيحطهم بالترتيب. وتقدر تحدد مكان عنصر بـ grid-column: 1 / 3."],
+    ["s", "والتجاوب؟"],
+    ["x", "grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) — الأعمدة تتكيف مع العرض من غير media queries."],
+    ["s", "فهمت. Grid للتخطيط الكبير، Flex للصفوف الصغيرة."],
+    ["x", "وده الاستخدام العملي الصح للاتنين مع بعض."]
+  ],
+  "terms": [
+    ["display: grid", "حاوية شبكة بأعمدة وصفوف."],
+    ["fr", "وحدة كسر المساحة المتاحة."],
+    ["repeat()", "اختصار لتكرار الأعمدة."],
+    ["minmax()", "حد أدنى وأقصى للعمود."],
+    ["auto-fit", "يحذف الأعمدة الفاضية ويتكيف مع العرض."]
+  ],
+  "ex": [
+    {"t": "شبكة تخطيط", "lang": "css", "code": ".layout {\n  display: grid;\n  grid-template-columns: 240px 1fr;\n  grid-template-rows: auto 1fr auto;\n  gap: 14px;\n}"},
+    {"t": "شبكة كروت تتكيف", "lang": "css", "code": ".cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n  gap: 14px;\n}"}
+  ],
+  "steps": [
+    {"t": "اعمل شبكة بعمودين.", "lang": "css", "code": ".layout { display:grid; grid-template-columns: 240px 1fr; gap:14px; }"},
+    {"t": "خلي الكروت تتكيف من غير media queries.", "lang": "css", "code": ".cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); }"},
+    {"t": "حدد مكان عنصر على عمودين.", "lang": "css", "code": ".wide { grid-column: 1 / 3; }"}
+  ],
+  "errs": [
+    {"bad": "Grid لكل حاجة", "why": "بيزيد التعقيد من غير داعي لصف واحد.", "fix": "Flex للصفوف البسيطة."},
+    {"bad": "أعمدة بعرض ثابت بالبكسل", "why": "بتتكسر على الشاشات الصغيرة.", "fix": "fr أو minmax."},
+    {"bad": "نسيان gap", "why": "العناصر ملزوقة.", "fix": "gap على الحاوية."}
+  ],
+  "chal": {"q": "شبكة كروت تتكيف لوحدها؟", "opts": ["repeat(auto-fit, minmax(220px,1fr))", "عرض ثابت 25%", "float", "table"], "a": 0, "why": "auto-fit + minmax بتتكيف مع العرض.", "gems": 5},
+  "sum": [
+    "Grid للاتجاهين، Flex لاتجاه واحد.",
+    "fr بتوزع المساحة، repeat() للاختصار.",
+    "minmax + auto-fit = تجاوب من غير media queries.",
+    "gap للمسافات بين الأعمدة والصفوف.",
+    "grid-column لتحديد مكان عنصر."
+  ],
+  "quiz": [
+    {"q": "وحدة المساحة في Grid؟", "opts": ["fr", "px", "%", "em"], "a": 0, "why": "fr كسر من المساحة."},
+    {"q": "Grid ولا Flex لصف أزرار؟", "opts": ["Flex", "Grid", "Table", "Float"], "a": 0, "why": "صف واحد = Flex أبسط."},
+    {"q": "auto-fit بتعمل إيه؟", "opts": ["بتكيّف عدد الأعمدة مع العرض", "بتلوّن الأعمدة", "بتخفي الأعمدة", "بتحدد الارتفاع"], "a": 0, "why": "بتشيل الأعمدة الفاضية."}
+  ]
+}
