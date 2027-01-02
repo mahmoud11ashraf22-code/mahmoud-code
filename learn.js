@@ -22,7 +22,7 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-  var LTR_RUN = /[A-Za-z][A-Za-z0-9_$@#.\-:;()\[\]{}<>=+\/*%!&|'"?, ]*[A-Za-z0-9_$@#)}\]\].;:?!]/g;
+  var LTR_RUN = /[A-Za-z][A-Za-z0-9_$@#.\-:;()\[\]{}<>=+\/*%!&|'"?, ]*[A-Za-z0-9_$@#)}\]\].;:?!'"]/g;
   var CODEY = /[(){}[\]=<>]|::|;\s*$|\b(int|double|float|char|bool|void|string|vector|const|return|for|while|if|else|def|print|let|var|function|class|import|from|async|await|true|false|null|True|False|None|std)\b/;
   function latDigits(t) {
     return String(t).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
