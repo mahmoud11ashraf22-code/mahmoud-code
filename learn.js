@@ -23,7 +23,12 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   var LTR_RUN = /[A-Za-z][A-Za-z0-9_$@#.\-:;()\[\]{}<>=+\/*%!&|'"?, ]*[A-Za-z0-9_$@#)}\]\].;:?!]/g;
-  /* الكود اللاتيني جوه النص العربي بيتقلب — نعزل كل مقطع LTR في bdi، والكود بين ` ` يظهر شيب */
+  var CODEY = /[(){}[\]=<>]|::|;\s*$|\b(int|double|float|char|bool|void|string|vector|const|return|for|while|if|else|def|print|let|var|function|class|import|from|async|await|true|false|null|True|False|None|std)\b/;
+  function latDigits(t) {
+    return String(t).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
+  }
+  /* الكود اللاتيني جوه النص العربي بيتقلب — نعزل كل مقطع: كود بين ` ` أو أي مقطع شبيه بالكود يبقى شيب، والكلام اللاتيني العادي bdi */
   function iso(txt) {
     var s = String(txt == null ? '' : txt);
     var segs = [], last = 0, m;
@@ -38,13 +43,16 @@
     if (!segs.length) segs = [[0, s]];
     var out = '';
     segs.forEach(function (sg) {
-      if (sg[0]) { out += '<code class="mcIc" dir="ltr">' + esc(sg[1]) + '</code>'; return; }
+      if (sg[0]) { out += '<code class="mcIc" dir="ltr">' + esc(latDigits(sg[1])) + '</code>'; return; }
       var t = sg[1], o = '', l = 0, mm;
       LTR_RUN.lastIndex = 0;
       while ((mm = LTR_RUN.exec(t))) {
-        var run = mm[0].replace(/[.;:?!,\s]+$/, '');
+        var run = mm[0].replace(/[.:?!,\s]+$/, '');
         if (!run) continue;
-        o += esc(t.slice(l, mm.index)) + '<bdi class="ltr" dir="ltr">' + esc(run) + '</bdi>';
+        var inner = esc(latDigits(run));
+        o += esc(t.slice(l, mm.index)) + (CODEY.test(run)
+          ? '<code class="mcIc" dir="ltr">' + inner + '</code>'
+          : '<bdi class="ltr" dir="ltr">' + inner + '</bdi>');
         l = mm.index + run.length;
         LTR_RUN.lastIndex = l;
       }
@@ -412,7 +420,7 @@
       '.mcTurn .spk{border:0;background:transparent;color:var(--mc-dim,var(--dim));cursor:pointer;font-size:12px;padding:2px 4px}',
       '.mcSent{transition:background .18s;border-radius:5px;padding:0 1px;cursor:pointer}',
       '.mcSent.cur{background:rgba(124,92,255,.24);box-shadow:inset 0 -2px 0 rgba(124,92,255,.55)}',
-      '.mcIc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.3);border-radius:6px;padding:0 5px;direction:ltr;unicode-bidi:isolate;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}',
+      '.mcIc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.3);border-radius:6px;padding:0 5px;direction:ltr;unicode-bidi:isolate;white-space:pre-wrap;overflow-wrap:break-word;color:inherit;font-variant-numeric:lining-nums tabular-nums;display:inline-block;vertical-align:baseline;max-width:100%}',
       'bdi.ltr{unicode-bidi:isolate}', 
       '.mcSent:hover{background:rgba(124,92,255,.13)}',
       '.mcBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--mc-line,var(--line))}',
