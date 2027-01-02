@@ -616,7 +616,9 @@
     for (var id in d.lessons) { if ((d.lessons[id].level || 1) === lv) ids.push(id); }
     var cur = (CUR || []).filter(function (t) { return t.id === st.track; })[0];
     var order = (cur && cur.lessons || []).map(function (l) { return l.id; });
-    var isLastOfTrack = !!(order.length && order[order.length - 1] === st.id);
+    var keys = Object.keys(d.lessons || {});
+    var tail = order.length ? order[order.length - 1] : keys[keys.length - 1];
+    var isLastOfTrack = (st.id === tail);
     if (ids.length < 2 && !isLastOfTrack) return '';
     var lastInLevel = ids[ids.length - 1];
     if (order.length) {
@@ -624,10 +626,12 @@
       ids.forEach(function (id) { var i = order.indexOf(id); if (i > lastPos) { lastPos = i; last = id; } });
       lastInLevel = last;
     }
-    if (st.id !== lastInLevel) return '';
+    if (st.id !== lastInLevel && !isLastOfTrack) return '';
+    var qn = Math.min(8, examQuestions(st.track, lv).length);
+    if (!qn) return '';
     return '<div class="mcCard" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
       '<div style="flex:1;min-width:180px"><div style="font-size:14px;font-weight:800">خلصت دروس المستوى ' + lv + ' — ' + LEVEL_NAMES[lv - 1] + '</div>' +
-      '<div class="mcNote" style="margin-top:2px">اختبار المستوى 8 أسئلة، والنجاح من 80% بيفتح شارة المستوى و10 ماسات.</div></div>' +
+      '<div class="mcNote" style="margin-top:2px">اختبار المستوى ' + qn + ' أسئلة، والنجاح من 80% بيفتح شارة المستوى و10 ماسات.</div></div>' +
       '<a class="mcBtn p" href="#/level-exam/' + esc(st.track) + '/' + lv + '">اختبار المستوى ' + lv + '</a></div>';
   }
 
@@ -835,11 +839,16 @@
   /* ---------- صفحة اختبار المستوى ---------- */
   function examQuestions(track, level) {
     var d = DATA[track]; if (!d) return [];
-    var pool = [];
+    var pool = [], rest = [];
     for (var id in d.lessons) {
-      var L = d.lessons[id];
-      if ((L.level || 1) !== level) continue;
-      (L.quiz || []).forEach(function (q, i) { pool.push({ id: id, i: i, q: q }); });
+      var L = d.lessons[id], lv = L.level || 1;
+      var bag = (lv === level) ? pool : rest;
+      (L.quiz || []).forEach(function (q, i) { bag.push({ id: id, i: i, q: q, lv: lv }); });
+    }
+    /* اختبار المستوى لازم يبقى 8 أسئلة: لو أسئلة المستوى أقل، نكمّل من أقرب المستويات */
+    if (pool.length < 8) {
+      rest.sort(function (a, b) { return Math.abs((a.lv || 1) - level) - Math.abs((b.lv || 1) - level); });
+      for (var k = 0; k < rest.length && pool.length < 8; k++) pool.push(rest[k]);
     }
     return pool;
   }
