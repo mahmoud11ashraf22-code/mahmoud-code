@@ -1,0 +1,231 @@
+{
+ "level": 2,
+ "title": "add و commit",
+ "goal": "تضيف تعديلات للمنطقة المؤقتة وتعمل commit برسالة واضحة، وتفهم الفرق بين الاثنين.",
+ "hook": [
+  "الـcommit هو اللقطة اللي بتحفظ شغلك للأبد.",
+  "وقبلها فيه خطوة الناس بتنساها: add.",
+  "الفهم الصح للخطوتين بيخلي تاريخك نظيف وقابل للرجوع."
+ ],
+ "dlg": [
+  [
+   "s",
+   "ليه خطوتين: add وcommit؟"
+  ],
+  [
+   "x",
+   "add بتنقل التعديلات للمنطقة المؤقتة (staging)، وcommit بتحفظ اللي في المنطقة دي في التاريخ. الفصل ده بيخليك تختار إيه يدخل اللقطة."
+  ],
+  [
+   "s",
+   "أضيف كل حاجة مرة واحدة؟"
+  ],
+  [
+   "x",
+   "git add . بتضيف كل التعديلات. مقبولة في مشروع صغير، لكن في مشروع حقيقي الأفضل تضيف ملف أو مجموعة مرتبطة عشان اللقطة تبقى مفهومة."
+  ],
+  [
+   "s",
+   "أرجع عن add إزاي؟"
+  ],
+  [
+   "x",
+   "git restore --staged file بيشيله من المنطقة المؤقتة ويسيب تعديلاتك كما هي. آمن."
+  ],
+  [
+   "s",
+   "الرسالة بتاعة commit تكتبها إزاي؟"
+  ],
+  [
+   "x",
+   "قصيرة وبصيغة الأمر: «add task form» أو «fix login redirect». الرسالة «update» أو «changes» بتبقى بلا معنى بعد شهر."
+  ],
+  [
+   "s",
+   "أعمل commit برسالة في نفس الأمر؟"
+  ],
+  [
+   "x",
+   "git commit -m \"add task form\". ولو محتاج تشرح أكتر، استخدم -m مرتين أو افتح المحرر."
+  ],
+  [
+   "s",
+   "أشوف التاريخ إزاي؟"
+  ],
+  [
+   "x",
+   "git log --oneline. كل سطر commit بمعرّف قصير ورسالة. وgit show لعرض تفاصيل commit واحد."
+  ],
+  [
+   "s",
+   "أعدل آخر commit؟"
+  ],
+  [
+   "x",
+   "لو لسه مرفعتوش: git commit --amend. متعملش amend على commit حد تاني شغال عليه، لأنه بيغير التاريخ."
+  ],
+  [
+   "s",
+   "لو نسيت ملف في اللقطة؟"
+  ],
+  [
+   "x",
+   "ضيفه بـadd وبعدها git commit --amend --no-edit، أو اعمل commit جديد. الاتنين صح، والاختيار بيعتمد على نظافة التاريخ اللي عايزها."
+  ],
+  [
+   "s",
+   "أشهر غلط؟"
+  ],
+  [
+   "x",
+   "commit برسالة عامة، أو commit ضخم فيه عشر تغييرات مختلفة، أو نسيان add فبيبقى الـcommit فاضي."
+  ],
+  [
+   "s",
+   "خلاص، هعمل أول commit."
+  ],
+  [
+   "x",
+   "أضف ملف، اعمل commit برسالة واضحة، وشوفه في git log. اللقطة الأولى دي هي أساس كل حاجة بعدها."
+  ]
+ ],
+ "terms": [
+  [
+   "staging area",
+   "منطقة التحضير قبل الـcommit"
+  ],
+  [
+   "commit",
+   "لقطة محفوظة في التاريخ"
+  ],
+  [
+   "commit message",
+   "وصف مختصر للتغيير"
+  ],
+  [
+   "git log",
+   "عرض تاريخ الـcommits"
+  ],
+  [
+   "amend",
+   "تعديل آخر commit"
+  ]
+ ],
+ "ex": [
+  {
+   "t": "أول commit",
+   "lang": "bash",
+   "code": "git add README.md\ngit commit -m \"add project readme\"",
+   "out": "[main 1a2b3c4] add project readme — 1 file changed"
+  },
+  {
+   "t": "مراجعة التاريخ",
+   "lang": "bash",
+   "code": "git log --oneline",
+   "out": "1a2b3c4 add project readme"
+  },
+  {
+   "t": "إلغاء التحضير",
+   "lang": "bash",
+   "code": "git restore --staged README.md\ngit status",
+   "out": "التعديل رجع لغير محضّر، والمحتوى كما هو"
+  }
+ ],
+ "steps": [
+  {
+   "t": "أضف ملف واحد للمنطقة المؤقتة.",
+   "lang": "bash",
+   "code": "git add README.md\ngit status",
+   "out": "Changes to be committed: README.md"
+  },
+  {
+   "t": "اعمل commit برسالة واضحة.",
+   "lang": "bash",
+   "code": "git commit -m \"add readme\"",
+   "out": "commit اتعمل برسالة واضحة"
+  },
+  {
+   "t": "شوف السجل.",
+   "lang": "bash",
+   "code": "git log --oneline",
+   "out": "سطر واحد بالـcommit"
+  },
+  {
+   "t": "عدّل الملف واعمل commit تاني.",
+   "lang": "bash",
+   "code": "echo \"سطر\" >> README.md\ngit add README.md\ngit commit -m \"add intro line\"",
+   "out": "commit جديد في السجل"
+  }
+ ],
+ "errs": [
+  {
+   "bad": "git commit -m \"update\"",
+   "why": "رسالة بلا معنى، ومش هتعرف التغيير بعد شهر.",
+   "fix": "اكتب التغيير: \"add task form\""
+  },
+  {
+   "bad": "نسيان git add قبل commit",
+   "why": "الـcommit بيطلع فاضي أو ناقص.",
+   "fix": "add الأول ثم commit"
+  },
+  {
+   "bad": "commit فيه عشر تغييرات مختلفة",
+   "why": "صعب المراجعة والرجوع.",
+   "fix": "قسّم لتغييرات صغيرة مترابطة"
+  }
+ ],
+ "chal": {
+  "q": "إيه وظيفة git add؟",
+  "opts": [
+   "بتحفظ في التاريخ",
+   "بتحضّر التعديلات للـcommit",
+   "بترفع على GitHub",
+   "بتمسح الملف"
+  ],
+  "a": 1,
+  "why": "add بتحضر، والـcommit هو اللي بيحفظ.",
+  "gems": 4
+ },
+ "sum": [
+  "add بتحضّر، وcommit بتحفظ في التاريخ.",
+  "الرسالة قصيرة وبصيغة الأمر وبتوصف التغيير.",
+  "git log --oneline لمراجعة التاريخ.",
+  "restore --staged بترجع التحضير بدون فقدان التعديل.",
+  "amend لتعديل آخر commit قبل الرفع."
+ ],
+ "quiz": [
+  {
+   "q": "إيه الفرق بين add وcommit؟",
+   "opts": [
+    "مفيش",
+    "add تحضير وcommit حفظ",
+    "commit تحضير",
+    "add رفع"
+   ],
+   "a": 1,
+   "why": "التحضير قبل الحفظ خطوة منفصلة."
+  },
+  {
+   "q": "إيه أفضل رسالة commit؟",
+   "opts": [
+    "update",
+    "changes",
+    "add task form validation",
+    "done"
+   ],
+   "a": 2,
+   "why": "بتوصف التغيير بدقة."
+  },
+  {
+   "q": "إزاي تشيل ملف من التحضير؟",
+   "opts": [
+    "git delete",
+    "git restore --staged",
+    "git remove",
+    "git undo"
+   ],
+   "a": 1,
+   "why": "restore --staged بترجع التحضير فقط."
+  }
+ ]
+}
