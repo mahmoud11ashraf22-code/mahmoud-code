@@ -52,6 +52,39 @@
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error('http'); e.status = r.status; throw e; } return j; }); });
   }
 
+  /* أيقونات SVG بدل الإيموجي: بعض الأجهزة وموديولات الموقع بتحوّل الإيموجي لمربعات فاضية */
+  var ICONS = {
+    gem: '<path d="M6 3h12l3 6-9 12L3 9l3-6z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+    book: '<path d="M4 4h9a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4z"/><path d="M16 7h4v13H8"/>',
+    code: '<path d="M9 7 4 12l5 5M15 7l5 5-5 5"/>',
+    flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',
+    warn: '<path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9v5M12 17h.01"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 13v5M8 21h8M10 18h4"/>',
+    pin: '<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    quiz: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'
+  };
+  function ico(name, size) {
+    var d = ICONS[name] || ICONS.code;
+    var sz = size || 16;
+    return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em">' + d + '</svg>';
+  }
+
+  var EMO2ICO = { '\uD83C\uDF99': 'mic', '\uD83D\uDCD6': 'book', '\uD83D\uDCBB': 'code', '\uD83E\uDDEA': 'flask', '\u26A0': 'warn', '\uD83C\uDFC6': 'trophy', '\uD83D\uDCCC': 'pin', '\uD83D\uDCDD': 'quiz', '\uD83D\uDC8E': 'gem' };
+  /* الموقع فيه موديول بيحوّل الإيموجي لأيقونات فاضية — بنستبدله بـ SVG قبل ما يلمسه */
+  function fixIcons(root) {
+    if (!root) return;
+    var els = root.querySelectorAll('.ic, .av');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var t = (el.textContent || '').replace(/\uFE0F/g, '').trim();
+      if (!t || t.length > 3) continue;
+      var key = EMO2ICO[t] || EMO2ICO[t.charAt(0)] || (t.indexOf('\uD83C\uDF99') === 0 ? 'mic' : '');
+      if (key) { el.innerHTML = ico(key, el.classList.contains('av') ? 15 : 16); }
+    }
+  }
+
   /* ---------- الماسات: سجل على السيرفر مربوط بالحساب ---------- */
   var GEMS = { total: 0, entries: [], loaded: false, offline: false };
   function gCacheKey() { return 'mc.gems.cache.' + userKey(); }
@@ -67,8 +100,8 @@
   function gTotal() { return GEMS.total; }
   function gEntries() { return GEMS.entries; }
   function paintGems() {
-    var chip = document.getElementById('mcGemChip');
-    if (chip) chip.textContent = '💎 ' + GEMS.total;
+    var v = document.getElementById('mcGemVal');
+    if (v) v.textContent = String(GEMS.total);
   }
   /* الماسات القديمة اللي اتسجلت على الجهاز قبل ما السيرفر يبقى فيه سجل: تترفع مرة واحدة */
   function migrateLocalLedger() {
@@ -339,7 +372,7 @@
       '.mcTurns{max-height:min(56vh,500px);overflow:auto;padding:4px 2px;scroll-behavior:smooth}',
       '@media(max-width:560px){.mcTurns{max-height:min(62vh,560px)}.mcTurn .bub{font-size:15px}}',
       '.mcTurn{display:flex;gap:9px;margin:0 0 12px;align-items:flex-start}',
-      '.mcTurn .av{flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px}',
+      '.mcTurn .av{flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1}',
       '.mcTurn .bub{border-radius:14px;padding:10px 13px;font-size:14.6px;line-height:1.9;max-width:100%;min-width:0}',
       '.mcTurn.x .av{background:rgba(108,43,217,.16);border:1px solid rgba(124,92,255,.42)}',
       '.mcTurn.x .bub{background:rgba(124,92,255,.10);border:1px solid rgba(124,92,255,.26);border-start-start-radius:5px}',
@@ -426,7 +459,7 @@
         return '<span class="mcSent" data-i="' + i + '" data-s="' + j + '">' + iso(p) + ' </span>';
       }).join('');
       return '<div class="mcTurn ' + who + (i === st.l ? ' on' : '') + '" data-i="' + i + '">' +
-        '<div class="av">' + (who === 'x' ? '🧑‍💻' : '🙋‍♂️') + '</div>' +
+        '<div class="av" title="' + (who === 'x' ? 'المبرمج الخبير' : 'الطالب المبتدئ') + '">' + (who === 'x' ? 'خ' : 'ط') + '</div>' +
         '<div class="bub"><div class="nm">' + (who === 'x' ? 'المبرمج الخبير' : 'الطالب المبتدئ') +
         '<button class="spk" data-spk="' + i + '" title="اسمع من هنا">🔊</button></div>' + body + '</div></div>';
     }).join('');
@@ -534,7 +567,7 @@
       '<h1>' + iso(L.title || '') + '</h1>' +
       '<div class="mcMeta">' +
       '<span class="mcTag lv">المستوى ' + lv + ' · ' + LEVEL_NAMES[lv - 1] + '</span>' +
-      '<span class="mcTag gem" id="mcGemChip">💎 ' + gTotal() + '</span>' +
+      '<span class="mcTag gem" id="mcGemChip">' + ico('gem', 13) + ' <b id="mcGemVal">' + gTotal() + '</b></span>' +
       (L.goal ? '<span class="mcTag">' + iso(L.goal) + '</span>' : '') +
       '</div></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
@@ -581,7 +614,7 @@
       '<div class="mcGrid">' +
         '<div>' +
           '<div class="mcCard">' +
-            '<h3><span class="ic">🎙️</span>حوار الدرس <span class="mcTag" style="margin-inline-start:auto">' + ((L.dlg || []).length) + ' جملة</span></h3>' +
+            '<h3><span class="ic">' + ico('mic') + '</span>حوار الدرس <span class="mcTag" style="margin-inline-start:auto">' + ((L.dlg || []).length) + ' جملة</span></h3>' +
             '<div class="mcTurns" id="mcDlgTurns">' + turnsHtml() + '</div>' +
             '<div class="mcBar">' +
               '<button class="mcBtn p" id="mcPlay2">' + (st.playing ? '⏸ وقّف' : '▶ شغّل الشرح') + '</button>' +
@@ -605,6 +638,7 @@
       '</div></div>' + playerHtml();
 
     wire();
+    fixIcons(box);
     highlight(st.l, st.sent);
   }
 
