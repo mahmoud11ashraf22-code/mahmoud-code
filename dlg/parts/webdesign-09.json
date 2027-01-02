@@ -1,0 +1,203 @@
+{
+ "level": 4,
+ "title": "SQL من الصفر",
+ "goal": "تكتب استعلامات SELECT وINSERT وUPDATE وتحسب مجاميع.",
+ "hook": [
+  "SQL لغة بتقول للقاعدة عايز إيه، مش إزاي تجيبه.",
+  "أربع أوامر بتغطي معظم الشغل اليومي.",
+  "وهنا هنكتبهم على جدول حقيقي."
+ ],
+ "dlg": [
+  [
+   "s",
+   "أبدأ بأنهي أمر؟"
+  ],
+  [
+   "x",
+   "SELECT. بتحدد الأعمدة والجدول والشرط: SELECT name FROM users WHERE active = 1."
+  ],
+  [
+   "s",
+   "والفلترة؟"
+  ],
+  [
+   "x",
+   "WHERE للصفوف، ORDER BY للترتيب، LIMIT للعدد. وزيادة: WHERE age >= 18 AND city = 'Assiut'."
+  ],
+  [
+   "s",
+   "والمجاميع؟"
+  ],
+  [
+   "x",
+   "COUNT وSUM وAVG مع GROUP BY. مثال: عدد الطلبات لكل مستخدم: GROUP BY user_id."
+  ],
+  [
+   "s",
+   "وفلترة المجاميع؟"
+  ],
+  [
+   "x",
+   "HAVING مش WHERE. WHERE بيفلتر الصفوف قبل التجميع، وHAVING بعده."
+  ],
+  [
+   "s",
+   "والإضافة والتعديل؟"
+  ],
+  [
+   "x",
+   "INSERT INTO … VALUES، وUPDATE … SET … WHERE. ولو نسيت WHERE في UPDATE، هتعدّل كل الصفوف."
+  ],
+  [
+   "s",
+   "إزاي أربط جدولين؟"
+  ],
+  [
+   "x",
+   "JOIN … ON. INNER بيرجّع المطابق بس، وLEFT بيرجّع كل صفوف اليسار ولو مفيش مطابقة."
+  ],
+  [
+   "s",
+   "وأشهر غلط؟"
+  ],
+  [
+   "x",
+   "نسيان WHERE في UPDATE أو DELETE، والاعتماد على ترتيب بدون ORDER BY، وحقن SQL من نص متجمّع يدويًا."
+  ]
+ ],
+ "terms": [
+  [
+   "SELECT",
+   "اختيار"
+  ],
+  [
+   "WHERE",
+   "شرط"
+  ],
+  [
+   "JOIN",
+   "ربط"
+  ],
+  [
+   "HAVING",
+   "فلترة مجاميع"
+  ]
+ ],
+ "ex": [
+  {
+   "t": "قراءة بشرط",
+   "lang": "sql",
+   "code": "SELECT name, city FROM users WHERE active = 1 ORDER BY name LIMIT 10;",
+   "out": "10 مستخدمين نشطين"
+  },
+  {
+   "t": "تجميع",
+   "lang": "sql",
+   "code": "SELECT user_id, COUNT(*) AS orders FROM orders GROUP BY user_id HAVING COUNT(*) > 2;",
+   "out": "مستخدمين بأكتر من طلبين"
+  },
+  {
+   "t": "تحديث محدد",
+   "lang": "sql",
+   "code": "UPDATE tasks SET done = 1 WHERE id = 7;",
+   "out": "صف واحد بس اتغيّر"
+  }
+ ],
+ "steps": [
+  {
+   "t": "اكتب SELECT بأعمدة محددة.",
+   "lang": "sql",
+   "code": "SELECT id, title FROM tasks",
+   "out": "نتيجة مركّزة"
+  },
+  {
+   "t": "أضف شرط وترتيب.",
+   "lang": "sql",
+   "code": "WHERE done = 0 ORDER BY id DESC",
+   "out": "مهام غير مكتملة"
+  },
+  {
+   "t": "احسب عدد لكل مجموعة.",
+   "lang": "sql",
+   "code": "GROUP BY user_id",
+   "out": "مجموعة لكل مستخدم"
+  },
+  {
+   "t": "نفّذ UPDATE مع WHERE وجرّب من غيره في نسخة.",
+   "lang": "sql",
+   "code": "UPDATE … WHERE id = 7",
+   "out": "صف واحد"
+  }
+ ],
+ "errs": [
+  {
+   "bad": "UPDATE بدون WHERE",
+   "why": "كل الجدول بيتغيّر.",
+   "fix": "WHERE دائمًا"
+  },
+  {
+   "bad": "فلترة مجموع بـWHERE",
+   "why": "خطأ منطقي.",
+   "fix": "HAVING"
+  },
+  {
+   "bad": "تجميع نص الاستعلام يدويًا",
+   "why": "حقن SQL.",
+   "fix": "استعلامات مُعاملة"
+  }
+ ],
+ "chal": {
+  "q": "إيه الفرق بين WHERE وHAVING؟",
+  "opts": [
+   "مفيش فرق",
+   "WHERE قبل التجميع وHAVING بعده",
+   "HAVING أسرع",
+   "WHERE للمجاميع"
+  ],
+  "a": 1,
+  "why": "ده الفرق الجوهري بينهم.",
+  "gems": 7
+ },
+ "sum": [
+  "SELECT بتحدد الأعمدة والشرط.",
+  "WHERE للصفوف وORDER BY للترتيب.",
+  "GROUP BY مع COUNT وSUM للمجاميع.",
+  "HAVING بيفلتر بعد التجميع.",
+  "WHERE إجباري مع UPDATE وDELETE."
+ ],
+ "quiz": [
+  {
+   "q": "إيه أخطر خطأ في UPDATE؟",
+   "opts": [
+    "نسيان WHERE",
+    "كتابة أعمدة كتير",
+    "استخدام ORDER BY",
+    "استخدام LIMIT"
+   ],
+   "a": 0,
+   "why": "بدون WHERE بتعدّل كل الصفوف."
+  },
+  {
+   "q": "إيه وظيفة JOIN؟",
+   "opts": [
+    "ربط جدولين",
+    "حذف صف",
+    "ترتيب النتائج",
+    "نسخ الجدول"
+   ],
+   "a": 0,
+   "why": "JOIN بيربط صفوف الجداول بشرط."
+  },
+  {
+   "q": "إزاي تمنع حقن SQL؟",
+   "opts": [
+    "استعلامات مُعاملة",
+    "حروف كبيرة",
+    "تعليقات",
+    "نسخ احتياطي"
+   ],
+   "a": 0,
+   "why": "القيم بتتمرر كمعاملات مش كنص."
+  }
+ ]
+}
