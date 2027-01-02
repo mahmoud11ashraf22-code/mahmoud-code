@@ -267,19 +267,21 @@
       'body.mc-dlg-mode #app{display:none!important}',
       'body.mc-dlg-mode #mcDlg{display:block}',
       'body.mc-dlg-mode{padding-bottom:86px}',
-      '.mcWrap{max-width:1120px;margin:0 auto;padding:18px clamp(12px,3vw,26px) 40px}',
+      '.mcWrap{max-width:940px;margin:0 auto;padding:18px clamp(12px,3vw,26px) 40px}',
       '.mcHead{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}',
       '.mcHead h1{font-size:clamp(19px,3.4vw,26px);margin:0;line-height:1.35}',
       '.mcMeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}',
-      '.mcTag{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted)}',
+      '.mcTag{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mcTag.lv{color:#c9b8ff;border-color:rgba(167,139,250,.5);background:rgba(124,92,255,.14)}',
       '.mcTag.gem{color:#ffe9a3;border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.1)}',
       '.mcGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}',
+      '.mcSide{margin-top:14px}',
       '@media(min-width:980px){.mcGrid.two{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}.mcSticky{position:sticky;top:74px}}',
       '.mcCard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}',
       '.mcCard h3{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;gap:8px}',
       '.mcCard h3 .ic{font-size:16px}',
-      '.mcTurns{max-height:min(62vh,560px);overflow:auto;padding:4px 2px;scroll-behavior:smooth}',
+      '.mcTurns{max-height:min(58vh,520px);overflow:auto;padding:4px 2px;scroll-behavior:smooth}',
+      '@media(max-width:560px){.mcTurns{max-height:min(64vh,600px)}.mcTurn .bub{font-size:15px}}',
       '.mcTurn{display:flex;gap:9px;margin:0 0 12px;align-items:flex-start}',
       '.mcTurn .av{flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px}',
       '.mcTurn .bub{border-radius:14px;padding:10px 13px;font-size:14.6px;line-height:1.85;max-width:100%;min-width:0}',
@@ -520,7 +522,7 @@
       return;
     }
     box.innerHTML = '<div class="mcWrap">' + headerHtml() +
-      '<div class="mcGrid two">' +
+      '<div class="mcGrid">' +
         '<div>' +
           '<div class="mcCard">' +
             '<h3><span class="ic">🎙️</span>حوار الدرس <span class="mcTag" style="margin-inline-start:auto">' + ((L.dlg || []).length) + ' جملة</span></h3>' +
@@ -532,18 +534,16 @@
               '<span class="mcNote" style="margin:0">' + esc(st.voiceMsg || '') + '</span>' +
             '</div>' +
           '</div>' +
+          '<div class="mcCard mcSide" id="mc-terms"><h3><span class="ic">📖</span>شرح المصطلحات الجديدة</h3>' +
+            ((L.terms || []).length ? (L.terms).map(function (t) {
+              return '<div class="mcTerm"><b>' + esc(t[0]) + '</b><div>' + iso(t[1]) + '</div></div>';
+            }).join('') : '<p style="color:var(--muted);margin:0">مفيش مصطلحات جديدة في الدرس ده.</p>') +
+          '</div>' +
           secChips() +
           exHtml() + stepsHtml() + errsHtml() + chalHtml() + sumHtml() + quizHtml() +
           '<div class="mcCard" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
             '<button class="mcBtn p" id="mcDone">' + (st.done ? 'الدرس اتسجل ✓' : 'خلصت الدرس') + '</button>' +
             '<span class="mcNote" id="mcDoneMsg" style="margin:0"></span>' +
-          '</div>' +
-        '</div>' +
-        '<div class="mcSticky">' +
-          '<div class="mcCard" id="mc-terms"><h3><span class="ic">📖</span>شرح المصطلحات الجديدة</h3>' +
-            ((L.terms || []).length ? (L.terms).map(function (t) {
-              return '<div class="mcTerm"><b>' + esc(t[0]) + '</b><div>' + iso(t[1]) + '</div></div>';
-            }).join('') : '<p style="color:var(--muted);margin:0">مفيش مصطلحات جديدة في الدرس ده.</p>') +
           '</div>' +
         '</div>' +
       '</div></div>' + playerHtml();
@@ -813,6 +813,18 @@
   } catch (e) { }
   setInterval(function () { injectAchievements(); }, 1200);
   setTimeout(route, 150);
+  /* بعض التنقلات بتحصل من غير حدث hashchange (replaceState) — فنتابع العنوان كل فترة قصيرة */
+  setInterval(function () {
+    var h = hash();
+    var m = /^lesson\/([a-z0-9_-]+)/i.exec(h);
+    var me = /^level-exam\//i.test(h);
+    if (!m && !me) return;
+    if (!IDX) { loadIndex(); return; }
+    if (m) {
+      var id = m[1].toLowerCase();
+      if (isMine(id) && (st.id !== id || !document.getElementById('mcDlgTurns'))) route();
+    } else if (!document.querySelector('.mcWrap')) route();
+  }, 900);
   window.MCLearn = {
     gemsTotal: gTotal, gemsEntries: gEntries, levels: LEVEL_NAMES,
     open: function (id) { location.hash = '#/lesson/' + id; }
