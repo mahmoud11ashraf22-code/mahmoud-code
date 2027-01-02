@@ -1,0 +1,53 @@
+{
+  "level": 5,
+  "title": "مشروع: قائمة مهام",
+  "goal": "تبني تطبيق كامل بالجافاسكربت",
+  "hook": ["دلوقتي هتجمع المتغيرات والدوال والمصفوفات والأحداث في تطبيق واحد.", "قائمة مهام صغيرة، بس بتغطي كل حاجة اتعلمتها."],
+  "dlg": [
+    ["x", "المشروع: تكتب مهمة وتضيفها لقائمة، وتقدر تشيلها. هتبدأ بإيه؟"],
+    ["s", "بالهيكل HTML؟"],
+    ["x", "أيوه: input وزر إضافة وul للقائمة. وبعدها JS: مصفوفة tasks، ودالة render بترسم القائمة."],
+    ["s", "ليه مصفوفة ومش DOM بس؟"],
+    ["x", "لأن البيانات هي الحقيقة، والـDOM عرض. لو غيّرت البيانات واستدعيت render، الشاشة تبقى مطابقة دايمًا."],
+    ["s", "وإزاي أشيل مهمة؟"],
+    ["x", "كل عنصر في القائمة ياخد زر حذف، والزر ياخد index بتاعه، والحذف يعمل splice ثم render."],
+    ["s", "والتفويض؟"],
+    ["x", "ممكن تحط مستمع واحد على ul وتشوف e.target. أنضف من مستمع لكل زر."],
+    ["s", "والحفظ؟"],
+    ["x", "localStorage.setItem('tasks', JSON.stringify(tasks)) عند كل تغيير، وJSON.parse عند الفتح."],
+    ["s", "فهمت. بيانات ثم عرض."],
+    ["x", "وراجع: إضافة فاضية مش مقبولة، والحذف بيمسح عنصر واحد بس."]
+  ],
+  "terms": [
+    ["render", "دالة بترسم البيانات في الشاشة."],
+    ["state", "البيانات الحالية للتطبيق."],
+    ["localStorage", "تخزين دائم في المتصفح."],
+    ["JSON.stringify", "تحويل بيانات لنص للحفظ."]
+  ],
+  "ex": [
+    {"t": "جوهر التطبيق", "lang": "js", "code": "let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');\nfunction render() {\n  list.innerHTML = '';\n  tasks.forEach((t, i) => {\n    const li = document.createElement('li');\n    li.textContent = t + ' ';\n    const b = document.createElement('button');\n    b.textContent = 'حذف';\n    b.onclick = () => { tasks.splice(i, 1); save(); render(); };\n    li.append(b);\n    list.append(li);\n  });\n}\nfunction save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }"}
+  ],
+  "steps": [
+    {"t": "اعمل الهيكل: input وزر وul.", "lang": "html", "code": "<input id=\"task\" placeholder=\"مهمة جديدة\"><button id=\"add\">إضافة</button><ul id=\"list\"></ul>"},
+    {"t": "اكتب مصفوفة tasks ودالة render.", "lang": "js", "code": "let tasks = [];\nfunction render(){ list.innerHTML=''; tasks.forEach(t => { const li=document.createElement('li'); li.textContent=t; list.append(li); }); }"},
+    {"t": "اربط زر الإضافة بالحدث.", "lang": "js", "code": "add.onclick = () => { const v = task.value.trim(); if (!v) return; tasks.push(v); task.value=''; render(); };"}
+  ],
+  "errs": [
+    {"bad": "إضافة مهمة فاضية", "why": "قائمة مليانة عناصر فارغة.", "fix": "trim وتحقّق قبل الإضافة."},
+    {"bad": "حذف بالـ index من غير render", "why": "الشاشة مش بتتحدث.", "fix": "render بعد أي تغيير."},
+    {"bad": "تعديل DOM مباشرة بدون مصفوفة", "why": "البيانات والشاشة يختلفوا.", "fix": "البيانات هي المصدر."}
+  ],
+  "chal": {"q": "إيه أهم مبدأ في التطبيق؟", "opts": ["البيانات هي المصدر والشاشة عرض ليها", "الشاشة هي المصدر", "استخدام innerHTML دايماً", "حفظ في متغيرات"], "a": 0, "why": "تغيير البيانات ثم render بيضمن الاتساق.", "gems": 8},
+  "sum": [
+    "المصفوفة هي الحالة، والـDOM عرض.",
+    "render بترسم من جديد بعد كل تغيير.",
+    "الحذف بـ splice.",
+    "localStorage للحفظ الدائم.",
+    "تحقق من المدخلات الفاضية."
+  ],
+  "quiz": [
+    {"q": "إيه المصدر الحقيقي للبيانات؟", "opts": ["المصفوفة", "الـ DOM", "الـ HTML", "الـ CSS"], "a": 0, "why": "المصفوفة هي الحالة."},
+    {"q": "حذف عنصر من مصفوفة؟", "opts": ["splice", "push", "pop", "filter"], "a": 0, "why": "splice بتعدّل في المكان."},
+    {"q": "حفظ دائم؟", "opts": ["localStorage", "متغير", "console.log", "alert"], "a": 0, "why": "localStorage بيفضل بعد الإغلاق."}
+  ]
+}

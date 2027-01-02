@@ -1,0 +1,54 @@
+{
+  "level": 5,
+  "title": "غير المتزامن (async)",
+  "goal": "تتعامل مع عمليات بتاخد وقت",
+  "hook": ["النت مش فوري، والكود لازم يستنى من غير ما يوقف الصفحة.", "هنا بيبدأ الفرق بين كود بسيط وكود حقيقي."],
+  "dlg": [
+    ["x", "عايز تجيب بيانات من API. الطلب بياخد ثانية. إيه اللي بيحصل للصفحة في الثانية دي؟"],
+    ["s", "بتوقف؟"],
+    ["x", "لو الكود متزامن، أيوه. عشان كده بنستخدم async/await: الطلب يشتغل في الخلفية والصفحة تفضل شغالة."],
+    ["s", "وبيتكتب إزاي؟"],
+    ["x", "دالة async، وجواها await fetch(url). fetch بترجع Promise، وawait بتستنى النتيجة."],
+    ["s", "وPromise دي إيه؟"],
+    ["x", "كائن بيمثل نتيجة مستقبلية: إما تنجح (resolve) أو تفشل (reject). await بيستنى الحسم."],
+    ["s", "وأتعامل مع الفشل؟"],
+    ["x", "try/catch حوالين الـ await. ومتنساش تتأكد من r.ok قبل ما تقرا البيانات."],
+    ["s", "وأحوّلها JSON؟"],
+    ["x", "const data = await r.json(). الخطوة دي كمان async، فلازم await."],
+    ["s", "فهمت. async وawait وtry/catch."],
+    ["x", "جرّب تجيب قائمة وتطبع أول عنصر."]
+  ],
+  "terms": [
+    ["Promise", "نتيجة مستقبلية تنجح أو تفشل."],
+    ["async", "كلمة بتخلي الدالة ترجع Promise."],
+    ["await", "بتستنى حسم الـPromise جوه دالة async."],
+    ["fetch", "دالة طلب شبكة بترجع Promise."],
+    ["try/catch", "للتعامل مع فشل الطلب."]
+  ],
+  "ex": [
+    {"t": "طلب API", "lang": "js", "code": "async function load() {\n  try {\n    const r = await fetch('https://example.com/api/items');\n    if (!r.ok) throw new Error('HTTP ' + r.status);\n    const data = await r.json();\n    console.log(data);\n  } catch (e) {\n    console.log('فشل الطلب: ' + e.message);\n  }\n}"}
+  ],
+  "steps": [
+    {"t": "اكتب دالة async فيها await fetch.", "lang": "js", "code": "async function load(){ const r = await fetch('https://example.com'); return r.status; }"},
+    {"t": "حوّل الرد لـ JSON.", "lang": "js", "code": "const data = await r.json();"},
+    {"t": "حوّط بـ try/catch.", "lang": "js", "code": "try { await load(); } catch(e) { console.log(e.message); }"}
+  ],
+  "errs": [
+    {"bad": "await بره دالة async", "why": "SyntaxError.", "fix": "حط await جوه async."},
+    {"bad": "نسيان await قبل r.json()", "why": "بيتعامل مع Promise كنص.", "fix": "await r.json()."},
+    {"bad": "تجاهل r.ok", "why": "خطأ 404 بيتعامل كنجاح.", "fix": "اتأكد من r.ok."}
+  ],
+  "chal": {"q": "إيه اللي بيستنى نتيجة الطلب؟", "opts": ["await", "return", "console.log", "try"], "a": 0, "why": "await بتستنى الـPromise.", "gems": 6},
+  "sum": [
+    "async/await بتخلي الكود يبان متزامن.",
+    "fetch بترجع Promise.",
+    "await للرد وawait تانية لـ json.",
+    "try/catch للفشل.",
+    "اتأكد من r.ok."
+  ],
+  "quiz": [
+    {"q": "fetch بترجع إيه؟", "opts": ["Promise", "نص", "رقم", "null"], "a": 0, "why": "Promise."},
+    {"q": "await ينفع فين؟", "opts": ["جوه دالة async", "في أي مكان", "في CSS", "بره الدالة"], "a": 0, "why": "جوه async فقط."},
+    {"q": "ليه r.ok؟", "opts": ["تتأكد إن الرد ناجح", "تغيّر الرابط", "تسرّع الطلب", "تحوّل JSON"], "a": 0, "why": "404 مش استثناء تلقائي."}
+  ]
+}

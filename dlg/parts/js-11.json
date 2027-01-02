@@ -1,0 +1,55 @@
+{
+  "level": 4,
+  "title": "الأحداث (Events)",
+  "goal": "ترد على تصرفات المستخدم",
+  "hook": ["الصفحة الحقيقية بترد على اللي بيحصل: ضغطة، كتابة، تمرير.", "الأحداث هي اللي بتخلي الصفحة حية."],
+  "dlg": [
+    ["x", "عايز الزر يعمل حاجة لما يتداس. إزاي؟"],
+    ["s", "addEventListener؟"],
+    ["x", "أيوه: btn.addEventListener('click', () => { ... }). بتربط الحدث بدالة بتتنفذ لما يحصل."],
+    ["s", "وإيه أشهر الأحداث؟"],
+    ["x", "click للضغط، input للكتابة، submit لإرسال فورم، keydown للكيبورد، load لتحميل الصفحة."],
+    ["s", "وفي الفورم؟"],
+    ["x", "لازم e.preventDefault() في submit عشان الصفحة ما تعملش Refresh، وبعدها تقرا القيم."],
+    ["s", "وإزاي أقرا قيمة حقل؟"],
+    ["x", "input.value. لو checkbox: input.checked."],
+    ["s", "وفيه حاجة اسمها تفويض الأحداث؟"],
+    ["x", "أيوه: تحط مستمع واحد على الأب بدل مستمع لكل ابن، وتشوف e.target. مفيد للقوائم الكبيرة."],
+    ["s", "فهمت. حدث + دالة."],
+    ["x", "جرّب تعمل زر يزوّد عدّاد على الشاشة."]
+  ],
+  "terms": [
+    ["addEventListener", "بيربط حدث بدالة."],
+    ["event object", "كائن فيه تفاصيل الحدث."],
+    ["preventDefault", "بيمنع السلوك الافتراضي."],
+    ["value / checked", "قيمة الحقل / حالة الاختيار."],
+    ["event delegation", "مستمع واحد على الأب."]
+  ],
+  "ex": [
+    {"t": "زر بعدّاد", "lang": "js", "code": "let n = 0;\nconst out = document.getElementById('out');\ndocument.getElementById('btn').addEventListener('click', () => {\n  n++;\n  out.textContent = n;\n});"},
+    {"t": "فورم بدون Refresh", "lang": "js", "code": "form.addEventListener('submit', (e) => {\n  e.preventDefault();\n  console.log(input.value);\n});"}
+  ],
+  "steps": [
+    {"t": "اربط زر بدالة تطبع رسالة.", "lang": "js", "code": "btn.addEventListener('click', () => console.log('اتداس'));"},
+    {"t": "اعمل عدّاد يزيد بالضغط.", "lang": "js", "code": "let n=0; btn.addEventListener('click', ()=>{ n++; out.textContent=n; });"},
+    {"t": "امنع Refresh في الفورم.", "lang": "js", "code": "form.addEventListener('submit', e => e.preventDefault());"}
+  ],
+  "errs": [
+    {"bad": "onclick=\"...\" في HTML لكل حاجة", "why": "بيخلط الكود بالتصميم.", "fix": "addEventListener في JS."},
+    {"bad": "نسيان preventDefault", "why": "الصفحة بتعمل Refresh وتفقد الحالة.", "fix": "e.preventDefault()."},
+    {"bad": "قراءة input.value قبل ما تحط مستمع input", "why": "القيمة مش محدثة.", "fix": "اقرا وقت الحدث."}
+  ],
+  "chal": {"q": "إيه اللي بيمنع Refresh الفورم؟", "opts": ["e.preventDefault()", "return false بس", "console.log", "addEventListener"], "a": 0, "why": "preventDefault بتمنع السلوك الافتراضي.", "gems": 5},
+  "sum": [
+    "addEventListener بيربط حدث بدالة.",
+    "click وinput وsubmit وkeydown أشهرها.",
+    "preventDefault للفورم.",
+    "value وchecked لقراءة الحقول.",
+    "التفويض لمستمع واحد على الأب."
+  ],
+  "quiz": [
+    {"q": "ربط حدث؟", "opts": ["addEventListener", "createElement", "querySelector", "console.log"], "a": 0, "why": "addEventListener."},
+    {"q": "منع Refresh؟", "opts": ["preventDefault", "stopPropagation", "return", "alert"], "a": 0, "why": "بتمنع السلوك الافتراضي."},
+    {"q": "قيمة حقل نصي؟", "opts": ["input.value", "input.text", "input.inner", "input.data"], "a": 0, "why": "value."}
+  ]
+}

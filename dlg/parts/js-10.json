@@ -1,0 +1,55 @@
+{
+  "level": 4,
+  "title": "التعامل مع DOM",
+  "goal": "تغيّر الصفحة بالكود",
+  "hook": ["لحد دلوقتي الكود بيشتغل لوحده، دلوقتي هيلمس الصفحة.", "DOM هو الجسر بين JavaScript وHTML."],
+  "dlg": [
+    ["x", "عايز تغيّر عنوان الصفحة بالكود. إزاي؟"],
+    ["s", "أجيب العنصر الأول؟"],
+    ["x", "أيوه: document.getElementById('title') أو document.querySelector('.title'). بعدها تغيّر textContent أو innerHTML."],
+    ["s", "والفرق بين الاتنين؟"],
+    ["x", "textContent بيحط نص عادي. innerHTML بيفسّر HTML جواه — مفيد بس خطر لو النص جاي من المستخدم."],
+    ["s", "وأغيّر الستايل؟"],
+    ["x", "element.style.color = 'red' أو الأفضل: element.classList.add('active') وتعمل الستايل في CSS."],
+    ["s", "وأعمل عنصر جديد؟"],
+    ["x", "document.createElement('li') ثم تظبطه وتضيفه: parent.appendChild(el) أو append."],
+    ["s", "ولو العنصر مش موجود؟"],
+    ["x", "querySelector بيرجع null، فأي قراءة بعده بتكسر. اتأكد إنه مش null قبل ما تستخدمه."],
+    ["s", "فهمت. أختار، أعدّل، أضيف."],
+    ["x", "جرّب تغيّر عنوان h1 وتضيف عنصر لقائمة."]
+  ],
+  "terms": [
+    ["DOM", "شجرة العناصر اللي المتصفح بناها من HTML."],
+    ["querySelector", "بيرجع أول عنصر مطابق للمحدد."],
+    ["textContent", "نص العنصر كنص عادي."],
+    ["classList", "إضافة/إزالة كلاسات."],
+    ["createElement", "إنشاء عنصر جديد."]
+  ],
+  "ex": [
+    {"t": "تعديل عنصر", "lang": "js", "code": "const h = document.querySelector('h1');\nh.textContent = 'عنوان جديد';\nh.classList.add('active');"},
+    {"t": "إضافة عنصر", "lang": "js", "code": "const li = document.createElement('li');\nli.textContent = 'درس جديد';\ndocument.querySelector('ul').appendChild(li);"}
+  ],
+  "steps": [
+    {"t": "غيّر نص عنوان موجود.", "lang": "js", "code": "document.querySelector('h1').textContent = 'مرحباً';"},
+    {"t": "ضيف كلاس لعنصر.", "lang": "js", "code": "document.querySelector('.card').classList.add('done');"},
+    {"t": "أضف عنصر جديد لقائمة.", "lang": "js", "code": "const li=document.createElement('li'); li.textContent='جديد'; document.querySelector('ul').append(li);"}
+  ],
+  "errs": [
+    {"bad": "innerHTML بنص من المستخدم", "why": "ثغرة XSS ممكن تنفّذ كود.", "fix": "textContent للنص."},
+    {"bad": "استخدام عنصر من غير تحقق null", "why": "TypeError ووقف السكربت.", "fix": "if (el) ..."},
+    {"bad": "تغيير الستايل مباشرة في كل مكان", "why": "صعب الصيانة.", "fix": "classList + CSS."}
+  ],
+  "chal": {"q": "أأمن طريقة تحط نص مستخدم في الصفحة؟", "opts": ["textContent", "innerHTML", "outerHTML", "document.write"], "a": 0, "why": "textContent مش بيفسّر HTML.", "gems": 5},
+  "sum": [
+    "DOM شجرة العناصر.",
+    "querySelector أسهل اختيار.",
+    "textContent آمن، innerHTML خطر.",
+    "classList للتنسيق.",
+    "createElement + append للإضافة."
+  ],
+  "quiz": [
+    {"q": "بيرجع أول عنصر مطابق؟", "opts": ["querySelector", "getElementsByTagName", "createElement", "append"], "a": 0, "why": "querySelector."},
+    {"q": "أأمن للنص؟", "opts": ["textContent", "innerHTML", "outerHTML", "eval"], "a": 0, "why": "مش بيفسّر HTML."},
+    {"q": "querySelector مش لاقي عنصر يرجع؟", "opts": ["null", "undefined", "false", "0"], "a": 0, "why": "null."}
+  ]
+}
