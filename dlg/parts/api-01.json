@@ -1,0 +1,239 @@
+{
+ "level": 3,
+ "title": "fetch و async",
+ "goal": "تستخدم fetch مع async/await، وتفهم ليه الكود مش بيستنى، وإزاي تتعامل مع الـPromise.",
+ "hook": [
+  "كل طلب شبكة بياخد وقت، وJavaScript مش بتستنى حد.",
+  "لو مفهمتش ده، هتلاقي قيم فاضية وأخطاء غريبة.",
+  "وهنا هنفهم async/await بالطريقة اللي بتخلي الكود يتقري زي سطر عادي."
+ ],
+ "dlg": [
+  [
+   "s",
+   "إيه الـPromise؟"
+  ],
+  [
+   "x",
+   "كائن بيمثل نتيجة هتجي بعدين: إما نجاح بقيمة أو فشل بخطأ. fetch بترجع Promise، مش البيانات نفسها."
+  ],
+  [
+   "s",
+   "يعني لو كتبت const d = fetch(url) مش هجيب البيانات؟"
+  ],
+  [
+   "x",
+   "هتجيب Promise. البيانات جوه، ومحتاج await أو .then. من غير كده هتطبع كائن Promise وخلاص."
+  ],
+  [
+   "s",
+   "وawait بتعمل إيه؟"
+  ],
+  [
+   "x",
+   "بتوقف الدالة الحالية لحد ما الـPromise تتحل، وترجع القيمة. ومهم جدًا: بتوقف الدالة دي بس، مش الصفحة كلها."
+  ],
+  [
+   "s",
+   "فين ينفع أكتب await؟"
+  ],
+  [
+   "x",
+   "جوه دالة async بس، أو في المستوى الأعلى في بيئات حديثة. الدالة اللي فيها await لازم تكون async."
+  ],
+  [
+   "s",
+   "أخطاء الطلب بتتمسك إزاي؟"
+  ],
+  [
+   "x",
+   "fetch مش بترمي خطأ على 404 أو 500. لازم تفحص r.ok بنفسك. الشبكة لو فشلت، هنا بس بتطلع استثناء."
+  ],
+  [
+   "s",
+   "ده غريب."
+  ],
+  [
+   "x",
+   "هو كده، والسبب تاريخي. عشان كده أي كود fetch محترم لازم يبدأ بفحص ok قبل التحليل."
+  ],
+  [
+   "s",
+   "أحوّل الرد JSON؟"
+  ],
+  [
+   "x",
+   "await r.json(). وهي كمان Promise، فمحتاجة await. ولو الرد مش JSON، بترمي خطأ، فحطها في try."
+  ],
+  [
+   "s",
+   "أبعت بيانات إزاي؟"
+  ],
+  [
+   "x",
+   "fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }). الجسم لازم يكون نص."
+  ],
+  [
+   "s",
+   "أطلب حاجتين مع بعض؟"
+  ],
+  [
+   "x",
+   "Promise.all([a(), b()]) بتستنى الاتنين بالتوازي. أما await ورا بعض فبيخلّيهم تسلسل أبطأ."
+  ],
+  [
+   "s",
+   "أشهر غلط؟"
+  ],
+  [
+   "x",
+   "نسيان await، فبتشتغل على Promise بدل البيانات. أو نسخ fetch في حلقة، وده ببطّئ كل حاجة."
+  ],
+  [
+   "s",
+   "خلاص، هجرب fetch."
+  ],
+  [
+   "x",
+   "اعمل طلب، اطبع الحالة، وحوّل الرد. وجرّب تحذف await وتشوف الفرق بعينك — الفهم هيجي من التجربة دي."
+  ]
+ ],
+ "terms": [
+  [
+   "Promise",
+   "كائن بيمثل نتيجة مستقبلية"
+  ],
+  [
+   "async",
+   "بتخلي الدالة ترجع Promise وتسمح بـawait"
+  ],
+  [
+   "await",
+   "بينتظر الـPromise ويرجع قيمتها"
+  ],
+  [
+   "r.ok",
+   "خاصية بتقول إن الحالة بين 200 و299"
+  ],
+  [
+   "Promise.all",
+   "تنفيذ طلبات متوازية وانتظارها معًا"
+  ]
+ ],
+ "ex": [
+  {
+   "t": "طلب كامل",
+   "lang": "js",
+   "code": "async function load() {\n  const r = await fetch(\"/api/tasks\");\n  if (!r.ok) throw new Error(\"HTTP \" + r.status);\n  const data = await r.json();\n  return data;\n}",
+   "out": "بيرجع البيانات أو بيرمي خطأ"
+  },
+  {
+   "t": "إرسال بيانات",
+   "lang": "js",
+   "code": "await fetch(\"/api/tasks\", {\n  method: \"POST\",\n  headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ title: \"ذاكر\" }),\n});",
+   "out": "السيرفر بيستقبل JSON"
+  },
+  {
+   "t": "متوازي مقابل تسلسلي",
+   "lang": "js",
+   "code": "// تسلسلي: أبطأ\nconst a = await getA();\nconst b = await getB();\n\n// متوازي: أسرع\nconst [x, y] = await Promise.all([getA(), getB()]);",
+   "out": "الاتنين بيرجعوا نفس النتيجة بوقت مختلف"
+  }
+ ],
+ "steps": [
+  {
+   "t": "اطبع نتيجة fetch من غير await.",
+   "lang": "js",
+   "code": "const d = fetch(\"/api/tasks\");\nconsole.log(d);",
+   "out": "Promise {<pending>} مش البيانات"
+  },
+  {
+   "t": "أضف await وافحص الحالة.",
+   "lang": "js",
+   "code": "const r = await fetch(\"/api/tasks\");\nconsole.log(r.status, r.ok);",
+   "out": "200 true"
+  },
+  {
+   "t": "حوّل الرد لـJSON.",
+   "lang": "js",
+   "code": "const data = await r.json();\nconsole.log(data);",
+   "out": "كائن البيانات"
+  },
+  {
+   "t": "جرّب مسار غير موجود.",
+   "lang": "js",
+   "code": "const r = await fetch(\"/api/nope\");\nconsole.log(r.ok);",
+   "out": "false مع إن مفيش استثناء"
+  }
+ ],
+ "errs": [
+  {
+   "bad": "const data = fetch(url).json()",
+   "why": "fetch بترجع Promise، وPromise ملهاش json.",
+   "fix": "const r = await fetch(url); const data = await r.json();"
+  },
+  {
+   "bad": "الاعتماد على try/catch بس لالتقاط 404",
+   "why": "fetch مش بترمي خطأ على أكواد 4xx و5xx.",
+   "fix": "افحص r.ok"
+  },
+  {
+   "bad": "await جوه دالة غير async",
+   "why": "SyntaxError.",
+   "fix": "أضف async قبل اسم الدالة"
+  }
+ ],
+ "chal": {
+  "q": "إيه اللي بيرجعه fetch قبل await؟",
+  "opts": [
+   "البيانات",
+   "Promise",
+   "نص JSON",
+   "null"
+  ],
+  "a": 1,
+  "why": "fetch بترجع Promise، والقيمة بتيجي بعد await.",
+  "gems": 5
+ },
+ "sum": [
+  "fetch بترجع Promise، والقيمة بتيجي بـawait.",
+  "await بيوقف الدالة بس، مش الصفحة.",
+  "fetch مش بترمي خطأ على 4xx و5xx، افحص r.ok.",
+  "r.json() كمان Promise ومحتاجة await.",
+  "Promise.all للطلبات المتوازية."
+ ],
+ "quiz": [
+  {
+   "q": "فين ينفع تكتب await؟",
+   "opts": [
+    "في أي مكان",
+    "جوه دالة async",
+    "جوه حلقة بس",
+    "في CSS"
+   ],
+   "a": 1,
+   "why": "await مسموح جوه دالة async."
+  },
+  {
+   "q": "إيه اللي بيحصل لو الرد 404 من غير فحص ok؟",
+   "opts": [
+    "استثناء تلقائي",
+    "بتكمل كأنها نجاح",
+    "بيوقف الصفحة",
+    "بيتمسح الطلب"
+   ],
+   "a": 1,
+   "why": "fetch مش بترمي خطأ على حالات HTTP غير الناجحة."
+  },
+  {
+   "q": "إيه أسرع: await متسلسل ولا Promise.all؟",
+   "opts": [
+    "متسلسل",
+    "Promise.all",
+    "نفس الوقت",
+    "مفيش فرق"
+   ],
+   "a": 1,
+   "why": "التوازي بيوفر وقت الانتظار."
+  }
+ ]
+}
