@@ -1,0 +1,820 @@
+/* MAHMOUD CODE — محرك الشرح بالحوار بين شخصيتين (خبير + طالب) مع صوتين، ماسات، ومستويات.
+   المحتوى في dlg/<track>.json، والفهرس في dlg/index.json. التقدم/XP على السيرفر زي ما هو. */
+(function () {
+  'use strict';
+  var API = 'https://mahmoud-code-api.mahmoud11ashraf2.workers.dev/v1';
+  var LEVEL_NAMES = ['مبتدئ', 'مبتدئ متقدم', 'متوسط', 'متوسط متقدم', 'متقدم', 'محترف'];
+  var IDX = null, CUR = null, DATA = {};
+  var st = {
+    id: '', track: '', d: null, l: 0, sent: 0, playing: false, visual: false, rate: 1, vol: 1,
+    vA: null, vB: null, voiceMsg: '', timer: null, quiz: {}, chal: false, steps: {}, done: false, err: ''
+  };
+
+  /* ---------- أدوات ---------- */
+  function tok() { try { return localStorage.getItem('mcode.token') || ''; } catch (e) { return ''; } }
+  function userKey() {
+    try {
+      var u = JSON.parse(localStorage.getItem('mcode.user') || 'null');
+      if (u && (u.id || u.phone || u.username)) return String(u.id || u.phone || u.username);
+    } catch (e) { }
+    return tok() ? 'u' + tok().slice(-10) : 'guest';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  var AR_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[ \t]+[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
+  /* الكود اللاتيني جوه النص العربي بيتقلب — نعزل كل مقطع */
+  function iso(txt) {
+    var s = String(txt == null ? '' : txt);
+    var out = '', last = 0, m;
+    AR_RUN.lastIndex = 0;
+    while ((m = AR_RUN.exec(s))) {
+      out += esc(s.slice(last, m.index));
+      out += '<bdi dir="rtl">' + esc(m[0]) + '</bdi>';
+      last = m.index + m[0].length;
+    }
+    out += esc(s.slice(last));
+    return out;
+  }
+  function hash() { return (location.hash || '#/').slice(2); }
+  function app() { return document.getElementById('app'); }
+  function mount() {
+    var n = document.getElementById('mcDlg');
+    if (!n) { n = document.createElement('div'); n.id = 'mcDlg'; document.body.appendChild(n); }
+    return n;
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    return fetch(API + path, {
+      method: opts.method || 'GET',
+      headers: Object.assign({ 'content-type': 'application/json' }, tok() ? { authorization: 'Bearer ' + tok() } : {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error('http'); e.status = r.status; throw e; } return j; }); });
+  }
+
+  /* ---------- الماسات ---------- */
+  function gKey() { return 'mc.gems.v1.' + userKey(); }
+  function gState() { try { return JSON.parse(localStorage.getItem(gKey()) || '{"e":{}}'); } catch (e) { return { e: {} }; } }
+  function gTotal() { var g = gState(), t = 0; for (var k in g.e) t += (g.e[k].n || 0); return t; }
+  function gAward(id, n, src) {
+    if (!id || !n) return 0;
+    var g = gState();
+    if (g.e[id]) return 0;
+    g.e[id] = { n: n, src: src || '', t: Date.now() };
+    try { localStorage.setItem(gKey(), JSON.stringify(g)); } catch (e) { }
+    burst(n);
+    return n;
+  }
+  function gEntries() {
+    var g = gState(), out = [];
+    for (var k in g.e) out.push({ id: k, n: g.e[k].n, src: g.e[k].src, t: g.e[k].t });
+    return out.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+  }
+  function burst(n) {
+    try {
+      var box = document.createElement('div');
+      box.className = 'mcGemsBurst';
+      box.innerHTML = '<span>+' + n + ' 💎</span>';
+      document.body.appendChild(box);
+      var nEl = 0;
+      for (var i = 0; i < 14; i++) {
+        var d = document.createElement('i');
+        d.style.left = (40 + Math.random() * 20) + '%';
+        d.style.animationDelay = (Math.random() * .25) + 's';
+        d.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+        box.appendChild(d);
+      }
+      setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1900);
+      var chip = document.getElementById('mcGemChip');
+      if (chip) chip.textContent = '💎 ' + gTotal();
+    } catch (e) { }
+  }
+
+  /* ---------- الأصوات ---------- */
+  var MALEV = /(naayf|shakir|tarik|hamza|ali|khalid|khaled|majed|yasser|maged|basel|omar|hadi|male|رجل)/i;
+  var FEMALEV = /(hoda|laila|layla|salma|zeina|amany|amani|sara|maryam|hala|iman|female|امرأة)/i;
+  function allVoices() { try { return window.speechSynthesis.getVoices() || []; } catch (e) { return []; } }
+  function pickVoices() {
+    var vs = allVoices().filter(function (v) { return /^ar/i.test(v.lang || ''); });
+    if (!vs.length) {
+      st.vA = st.vB = null;
+      st.voiceMsg = 'جهازك مفيهوش صوت عربي — الشرح بيتقري كتابة، وتقدر تسمعه لو ضفت صوت عربي من إعدادات الجهاز.';
+      return;
+    }
+    var male = vs.filter(function (v) { return MALEV.test(v.name || ''); });
+    var female = vs.filter(function (v) { return FEMALEV.test(v.name || ''); });
+    var a = male[0] || vs[0];
+    var b = null;
+    for (var i = 0; i < vs.length; i++) { if (vs[i] !== a) { b = vs[i]; break; } }
+    if (female.length && female[0] !== a) b = female[0];
+    st.vA = a; st.vB = b;
+    st.voiceMsg = b ? 'صوت الخبير والطالب مختلفين على جهازك.' : 'جهازك فيه صوت عربي واحد — بنفرّق بين الشخصيتين بنبرة وسرعة مختلفة.';
+  }
+  function speechOK() { return !!window.speechSynthesis && !!st.vA; }
+
+  function splitSentences(t) {
+    var out = [], cur = '';
+    var s = String(t || '');
+    for (var i = 0; i < s.length; i++) {
+      cur += s[i];
+      if (/[.!؟?…]/.test(s[i])) {
+        var rest = s.slice(i + 1);
+        if (!rest.trim().length || /^\s/.test(rest)) { out.push(cur.trim()); cur = ''; }
+      }
+      if (cur.length > 220 && /[\s،,]/.test(s[i])) { out.push(cur.trim()); cur = ''; }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out.length ? out : [s];
+  }
+
+  function clearTimer() { if (st.timer) { clearTimeout(st.timer); st.timer = null; } }
+  function stopSpeech() {
+    st.playing = false; st.visual = false; clearTimer();
+    try { window.speechSynthesis.cancel(); } catch (e) { }
+    paintPlayer();
+  }
+
+  /* يشغّل من (st.l, st.sent) ويكمّل لآخر الحوار */
+  function playFrom(line, sent) {
+    var d = st.d; if (!d) return;
+    var turns = d.dlg || [];
+    if (line >= turns.length) { stopSpeech(); return; }
+    st.l = Math.max(0, line); st.sent = sent || 0;
+    st.playing = true;
+    clearTimer();
+    if (!speechOK()) { st.visual = true; speakVisual(); return; }
+    st.visual = false;
+    say();
+  }
+  function say() {
+    if (!st.playing) return;
+    var turns = st.d.dlg || [];
+    if (st.l >= turns.length) { stopSpeech(); return; }
+    var turn = turns[st.l] || ['x', ''];
+    var parts = splitSentences(turn[1]);
+    if (st.sent >= parts.length) { st.l++; st.sent = 0; say(); return; }
+    var text = parts[st.sent];
+    var u = new SpeechSynthesisUtterance(text);
+    var isX = turn[0] === 'x';
+    var v = isX ? st.vA : (st.vB || st.vA);
+    u.voice = v; u.lang = (v && v.lang) || 'ar-EG';
+    u.rate = Math.max(.5, Math.min(1.6, st.rate * (isX ? .97 : 1.03)));
+    u.pitch = (st.vA && st.vB) ? (isX ? .95 : 1.12) : (isX ? .75 : 1.35);
+    u.volume = st.vol;
+    highlight(st.l, st.sent);
+    u.onend = function () { if (!st.playing) return; st.sent++; say(); };
+    u.onerror = function (e) {
+      if (!st.playing) return;
+      if (e && /interrupted|canceled/.test(e.error || '')) return;
+      st.visual = true; speakVisual();
+    };
+    try { window.speechSynthesis.speak(u); } catch (e) { st.visual = true; speakVisual(); }
+  }
+  function speakVisual() {
+    if (!st.playing) return;
+    var turns = st.d.dlg || [];
+    if (st.l >= turns.length) { stopSpeech(); return; }
+    var turn = turns[st.l] || ['x', ''];
+    var parts = splitSentences(turn[1]);
+    if (st.sent >= parts.length) { st.l++; st.sent = 0; speakVisual(); return; }
+    highlight(st.l, st.sent);
+    var ms = Math.max(1600, Math.min(9000, parts[st.sent].length * 62));
+    clearTimer();
+    st.timer = setTimeout(function () { if (!st.playing) return; st.sent++; speakVisual(); }, ms);
+  }
+  function highlight(l, s) {
+    st.l = l; st.sent = s || 0;
+    var box = document.getElementById('mcDlgTurns');
+    if (box) {
+      box.querySelectorAll('.mcTurn').forEach(function (el) {
+        el.classList.toggle('on', Number(el.dataset.i) === l);
+      });
+      box.querySelectorAll('.mcSent').forEach(function (el) {
+        var on = Number(el.dataset.i) === l && Number(el.dataset.s) === s;
+        el.classList.toggle('cur', on);
+      });
+      var cur = box.querySelector('.mcTurn.on');
+      if (cur && box.parentNode) {
+        var top = cur.offsetTop - box.parentNode.offsetTop;
+        var sc = box.parentNode;
+        if (top < sc.scrollTop || top > sc.scrollTop + sc.clientHeight - 120) {
+          try { sc.scrollTo({ top: Math.max(0, top - 80), behavior: 'smooth' }); } catch (e) { sc.scrollTop = top - 80; }
+        }
+      }
+    }
+    paintPlayer();
+    savePos();
+  }
+
+  /* ---------- التقدم ---------- */
+  function posKey() { return 'mc.dlg.v1.' + st.id + '.' + userKey(); }
+  function loadPos() {
+    try {
+      var p = JSON.parse(localStorage.getItem(posKey()) || '{}');
+      st.l = p.l || 0; st.quiz = p.quiz || {}; st.chal = !!p.chal; st.steps = p.steps || {}; st.done = !!p.done;
+    } catch (e) { st.l = 0; st.quiz = {}; st.chal = false; st.steps = {}; st.done = false; }
+  }
+  function savePos() {
+    if (!st.id) return;
+    try { localStorage.setItem(posKey(), JSON.stringify({ l: st.l, quiz: st.quiz, chal: st.chal, steps: st.steps, done: st.done, at: Date.now() })); } catch (e) { }
+  }
+  var started = {};
+  function postStart() {
+    if (!tok() || started[st.id]) return;
+    started[st.id] = 1;
+    api('/me/progress', { method: 'POST', body: { lesson_id: st.id, status: 'started' } }).catch(function () { });
+  }
+  function postDone() {
+    if (!tok()) return Promise.resolve(null);
+    var L = lesson(), q = (L && L.quiz) || [];
+    var pass = 0; q.forEach(function (x, i) { if (st.quiz[i] === x.a) pass++; });
+    var total = q.length + (L && L.chal ? 1 : 0);
+    var got = pass + (st.chal ? 1 : 0);
+    return api('/me/progress', { method: 'POST', body: { lesson_id: st.id, status: 'completed', checks_passed: got, checks_total: total } });
+  }
+
+  /* ---------- التحميل ---------- */
+  function loadIndex() {
+    if (IDX) return Promise.resolve(IDX);
+    return fetch('dlg/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { tracks: {} }; })
+      .then(function (j) { IDX = j && j.tracks ? j : { tracks: {} }; return IDX; })
+      .catch(function () { IDX = { tracks: {} }; return IDX; });
+  }
+  function loadCur() {
+    if (CUR) return Promise.resolve(CUR);
+    return fetch(API + '/curriculum').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { CUR = (j && j.tracks) || []; return CUR; }).catch(function () { CUR = []; return CUR; });
+  }
+  function findTrack(id) {
+    var t = IDX && IDX.tracks ? IDX.tracks : {};
+    for (var k in t) if ((t[k] || []).indexOf(id) >= 0) return k;
+    return '';
+  }
+  function loadTrack(tr) {
+    if (DATA[tr]) return Promise.resolve(DATA[tr]);
+    return fetch('dlg/' + tr + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { DATA[tr] = j; return j; }).catch(function () { return null; });
+  }
+  function lesson() { return st.d && st.d.lessons ? st.d.lessons[st.id] : null; }
+
+  /* ---------- واجهة ---------- */
+  function css() {
+    if (document.getElementById('mcDlgCss')) return;
+    var s = document.createElement('style');
+    s.id = 'mcDlgCss';
+    s.textContent = [
+      '#mcDlg{display:none}',
+      'body.mc-dlg-mode #app{display:none!important}',
+      'body.mc-dlg-mode #mcDlg{display:block}',
+      'body.mc-dlg-mode{padding-bottom:86px}',
+      '.mcWrap{max-width:1120px;margin:0 auto;padding:18px clamp(12px,3vw,26px) 40px}',
+      '.mcHead{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}',
+      '.mcHead h1{font-size:clamp(19px,3.4vw,26px);margin:0;line-height:1.35}',
+      '.mcMeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}',
+      '.mcTag{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted)}',
+      '.mcTag.lv{color:#c9b8ff;border-color:rgba(167,139,250,.5);background:rgba(124,92,255,.14)}',
+      '.mcTag.gem{color:#ffe9a3;border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.1)}',
+      '.mcGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}',
+      '@media(min-width:980px){.mcGrid.two{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start}.mcSticky{position:sticky;top:74px}}',
+      '.mcCard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}',
+      '.mcCard h3{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;gap:8px}',
+      '.mcCard h3 .ic{font-size:16px}',
+      '.mcTurns{max-height:min(62vh,560px);overflow:auto;padding:4px 2px;scroll-behavior:smooth}',
+      '.mcTurn{display:flex;gap:9px;margin:0 0 12px;align-items:flex-start}',
+      '.mcTurn .av{flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px}',
+      '.mcTurn .bub{border-radius:14px;padding:10px 13px;font-size:14.6px;line-height:1.85;max-width:100%;min-width:0}',
+      '.mcTurn.x .av{background:linear-gradient(135deg,rgba(108,43,217,.5),rgba(37,99,235,.45));border:1px solid rgba(167,139,250,.45)}',
+      '.mcTurn.x .bub{background:rgba(124,92,255,.13);border:1px solid rgba(124,92,255,.3);border-start-start-radius:5px}',
+      '.mcTurn.s{flex-direction:row-reverse}',
+      '.mcTurn.s .av{background:rgba(250,204,21,.16);border:1px solid rgba(250,204,21,.4)}',
+      '.mcTurn.s .bub{background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.28);border-start-end-radius:5px}',
+      '.mcTurn .nm{font-size:11px;font-weight:800;color:var(--dim);margin-bottom:3px;display:flex;gap:8px;align-items:center}',
+      '.mcTurn.on .bub{box-shadow:0 0 0 1px rgba(34,225,255,.5),0 8px 30px -14px rgba(34,225,255,.5)}',
+      '.mcTurn .spk{border:0;background:transparent;color:var(--dim);cursor:pointer;font-size:12px;padding:2px 4px}',
+      '.mcSent{transition:background .18s,color .18s;border-radius:5px;padding:0 1px}',
+      '.mcSent.cur{background:rgba(34,225,255,.22);color:#fff}',
+      '.mcSent:hover{background:rgba(255,255,255,.07);cursor:pointer}',
+      '.mcBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}',
+      '.mcBtn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;transition:.16s}',
+      '.mcBtn:hover{background:rgba(255,255,255,.11)}',
+      '.mcBtn.p{background:linear-gradient(135deg,var(--violet),var(--blue));border-color:transparent;color:#fff}',
+      '.mcBtn.p:hover{filter:brightness(1.1)}',
+      '.mcBtn:disabled{opacity:.5;cursor:default}',
+      '.mcRange{width:96px;accent-color:var(--violet-2)}',
+      '.mcSel{background:#0d0d18;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px}',
+      '.mcNote{font-size:12px;color:var(--dim);margin-top:6px}',
+      '.mcCode{direction:ltr;text-align:left;background:#06060d;border:1px solid var(--line);border-radius:12px;padding:0;margin:8px 0 0;overflow:auto;font-family:var(--mono);font-size:12.6px;line-height:1.75}',
+      '.mcCode .ln{display:block;padding:1px 10px;white-space:pre;transition:background .2s,opacity .2s}',
+      '.mcCode .ln .no{display:inline-block;width:26px;color:#4b4a63;user-select:none}',
+      '.mcCode .ln.hl{background:rgba(34,225,255,.13)}',
+      '.mcCode .ln.dim{opacity:.28}',
+      '.mcCode .ln.add{background:rgba(46,230,168,.14)}',
+      '.mcCode .ln.del{background:rgba(255,84,112,.14)}',
+      '.mcCodeHead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}',
+      '.mcCodeHead .f{font-size:11.5px;color:var(--dim);font-family:var(--mono);direction:ltr}',
+      '.mcTerm{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}',
+      '.mcTerm b{color:#d9ccff;font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-size:13px}',
+      '.mcStep{padding:10px 0;border-top:1px solid var(--line)}',
+      '.mcStep .t{font-size:14px;margin-bottom:6px}',
+      '.mcStep .t b{color:var(--amber)}',
+      '.mcErr{padding:9px 0;border-top:1px solid var(--line);font-size:14px}',
+      '.mcErr .bad{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.3);border-radius:8px;padding:1px 7px;font-size:12.5px}',
+      '.mcOpt{display:block;width:100%;text-align:start;margin:0 0 7px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);border-radius:11px;padding:10px 12px;font-size:14px;cursor:pointer}',
+      '.mcOpt:hover{border-color:var(--line-2)}',
+      '.mcOpt.ok{border-color:rgba(46,230,168,.6);background:rgba(46,230,168,.13)}',
+      '.mcOpt.no{border-color:rgba(255,84,112,.6);background:rgba(255,84,112,.1)}',
+      '.mcOut{font-size:13px;margin-top:6px}',
+      '.mcStepsNav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}',
+      '.mcStepsNav a{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}',
+      '.mcStepsNav a:hover{color:#fff;border-color:var(--line-2)}',
+      '.mcPlayer{position:fixed;inset-inline:0;bottom:0;z-index:60;background:rgba(8,7,16,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:9px clamp(12px,3vw,24px);display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '.mcPlayer .pg{flex:1;min-width:90px;height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}',
+      '.mcPlayer .pg i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet-2))}',
+      '.mcPlayer .who{font-size:11.5px;color:var(--dim);min-width:70px}',
+      '.mcGemsBurst{position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:9999;pointer-events:none;font-size:26px;font-weight:900;color:#ffe9a3;text-shadow:0 6px 30px rgba(250,204,21,.6);animation:mcPop 1.7s ease forwards}',
+      '.mcGemsBurst i{position:absolute;top:6px;width:7px;height:7px;background:#FACC15;border-radius:2px;animation:mcFall 1.5s ease-in forwards}',
+      '@keyframes mcPop{0%{opacity:0;transform:translateX(-50%) scale(.7)}18%{opacity:1;transform:translateX(-50%) scale(1.08)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-26px) scale(1)}}',
+      '@keyframes mcFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(90px) rotate(240deg)}}',
+      '.mcLock{font-size:12.5px;color:var(--muted);background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.3);border-radius:11px;padding:9px 11px;margin-top:8px}',
+      '.mcTa{width:100%;min-height:110px;background:#06060d;color:#e6e6f0;border:1px solid var(--line);border-radius:11px;padding:10px;font-family:var(--mono);font-size:12.8px;direction:ltr;text-align:left}',
+      '.mcEditor{display:flex;flex-direction:column;gap:8px}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+
+  /* ---------- رسم الدرس ---------- */
+  function secChips() {
+    var rows = [['dlg', 'الحوار'], ['terms', 'المصطلحات'], ['ex', 'أمثلة كود'], ['steps', 'تطبيق عملي'], ['errs', 'أخطاء شائعة'], ['chal', 'تحدي'], ['sum', 'ملخص'], ['quiz', 'اختبار']];
+    var L = lesson() || {};
+    return '<div class="mcStepsNav">' + rows.filter(function (r) {
+      var k = r[0];
+      if (k === 'terms') return (L.terms || []).length;
+      if (k === 'ex') return (L.ex || []).length;
+      if (k === 'steps') return (L.steps || []).length;
+      if (k === 'errs') return (L.errs || []).length;
+      if (k === 'chal') return !!L.chal;
+      if (k === 'sum') return (L.sum || []).length;
+      if (k === 'quiz') return (L.quiz || []).length;
+      return true;
+    }).map(function (r) { return '<a href="#mc-' + r[0] + '">' + r[1] + '</a>'; }).join('') + '</div>';
+  }
+
+  function turnsHtml() {
+    var L = lesson(), turns = (L && L.dlg) || [];
+    return turns.map(function (t, i) {
+      var who = t[0] === 's' ? 's' : 'x';
+      var parts = splitSentences(t[1]);
+      var body = parts.map(function (p, j) {
+        return '<span class="mcSent" data-i="' + i + '" data-s="' + j + '">' + iso(p) + ' </span>';
+      }).join('');
+      return '<div class="mcTurn ' + who + (i === st.l ? ' on' : '') + '" data-i="' + i + '">' +
+        '<div class="av">' + (who === 'x' ? '🧑‍💻' : '🙋‍♂️') + '</div>' +
+        '<div class="bub"><div class="nm">' + (who === 'x' ? 'المبرمج الخبير' : 'الطالب المبتدئ') +
+        '<button class="spk" data-spk="' + i + '" title="اسمع من هنا">🔊</button></div>' + body + '</div></div>';
+    }).join('');
+  }
+
+  function codeHtml(code, file, hl, reveal) {
+    var lines = String(code || '').split('\n');
+    return '<div class="mcCode" data-code>' + lines.map(function (ln, i) {
+      var cls = 'ln';
+      if (hl && hl.indexOf(i + 1) >= 0) cls += ' hl';
+      if (reveal && i + 1 > reveal) cls += ' dim';
+      return '<span class="' + cls + '"><span class="no">' + (i + 1) + '</span>' + esc(ln) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function exHtml() {
+    var L = lesson(), ex = (L && L.ex) || [];
+    if (!ex.length) return '';
+    return '<div class="mcCard" id="mc-ex"><h3><span class="ic">💻</span>أمثلة برمجية حقيقية</h3>' + ex.map(function (e, i) {
+      var hl = e.hl || null;
+      return '<div style="margin-bottom:14px">' +
+        '<div style="font-size:13.5px;font-weight:800;margin-bottom:2px">' + iso(e.t || '') + '</div>' +
+        '<div class="mcCodeHead"><span class="f">' + esc(e.lang || '') + '</span>' +
+        '<button class="mcBtn" data-copy="' + i + '">نسخ الكود</button></div>' +
+        codeHtml(e.code, e.file, hl, e.reveal) +
+        (e.out ? '<div class="mcNote">الناتج: <code dir="ltr" style="unicode-bidi:isolate">' + esc(e.out) + '</code></div>' : '') +
+        '</div>';
+    }).join('') + '</div>';
+  }
+
+  function stepsHtml() {
+    var L = lesson(), ss = (L && L.steps) || [];
+    if (!ss.length) return '';
+    return '<div class="mcCard" id="mc-steps"><h3><span class="ic">🧪</span>تطبيق عملي خطوة بخطوة</h3>' + ss.map(function (s, i) {
+      var done = !!st.steps[i];
+      return '<div class="mcStep"><div class="t"><b>خطوة ' + (i + 1) + '.</b> ' + iso(s.t || '') + '</div>' +
+        (s.code ? codeHtml(s.code, s.file) : '') +
+        (s.out ? '<div class="mcNote">المفروض يطلع: <code dir="ltr" style="unicode-bidi:isolate">' + esc(s.out) + '</code></div>' : '') +
+        '<div class="mcBar"><button class="mcBtn ' + (done ? '' : 'p') + '" data-step="' + i + '"' + (done ? ' disabled' : '') + '>' + (done ? 'اتعمل ✓' : 'نفّذت الخطوة') + '</button>' +
+        (s.lang === 'js' ? '<button class="mcBtn" data-run="' + i + '">شغّل الكود</button>' : '') + '</div>' +
+        (s.lang === 'js' ? '<pre class="mcCode" id="mcRunOut' + i + '" dir="ltr" style="padding:8px 10px;min-height:34px;font-size:12.4px"><span class="no" style="width:auto;color:#5a5872">الناتج هيظهر هنا</span></pre>' : '') +
+        '</div>';
+    }).join('') + '</div>';
+  }
+
+  function errsHtml() {
+    var L = lesson(), es = (L && L.errs) || [];
+    if (!es.length) return '';
+    return '<div class="mcCard" id="mc-errs"><h3><span class="ic">⚠️</span>أخطاء شائعة</h3>' + es.map(function (e) {
+      return '<div class="mcErr"><div><span class="bad">' + esc(e.bad || '') + '</span></div>' +
+        '<div style="margin-top:5px">' + iso(e.why || '') + '</div>' +
+        '<div style="color:var(--muted);margin-top:4px">الصح: ' + iso(e.fix || '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function chalHtml() {
+    var L = lesson(), c = L && L.chal;
+    if (!c) return '';
+    return '<div class="mcCard" id="mc-chal"><h3><span class="ic">🏆</span>تحدي صغير</h3>' +
+      '<div style="font-size:14.5px;font-weight:700;margin-bottom:10px">' + iso(c.q || '') + '</div>' +
+      '<div id="mcChalBox">' + (c.opts || []).map(function (o, i) {
+        return '<button class="mcOpt" data-chal="' + i + '">' + iso(o) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="mcOut" id="mcChalOut"></div></div>';
+  }
+
+  function sumHtml() {
+    var L = lesson(), s = (L && L.sum) || [];
+    if (!s.length) return '';
+    return '<div class="mcCard" id="mc-sum"><h3><span class="ic">📌</span>ملخص الدرس</h3><ul style="margin:0;padding-inline-start:20px;font-size:14px;line-height:1.95">' +
+      s.map(function (x) { return '<li>' + iso(x) + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  function quizHtml() {
+    var L = lesson(), q = (L && L.quiz) || [];
+    if (!q.length) return '';
+    return '<div class="mcCard" id="mc-quiz"><h3><span class="ic">📝</span>اختبار قصير</h3>' + q.map(function (x, i) {
+      var chosen = st.quiz[i];
+      var answered = chosen !== undefined;
+      return '<div style="margin-bottom:16px" data-q="' + i + '">' +
+        '<div style="font-size:14.5px;font-weight:700;margin-bottom:8px">' + (i + 1) + '. ' + iso(x.q || '') + '</div>' +
+        (x.opts || []).map(function (o, k) {
+          var cls = 'mcOpt';
+          if (answered) {
+            if (k === x.a) cls += ' ok';
+            else if (k === chosen) cls += ' no';
+          }
+          return '<button class="' + cls + '" data-q="' + i + '" data-o="' + k + '"' + (answered ? ' disabled' : '') + '>' + iso(o) + '</button>';
+        }).join('') +
+        '<div class="mcOut">' + (answered ? (chosen === x.a ? '<span style="color:#4ade80">صح ✓</span> ' : '<span style="color:#f87171">الإجابة الصح: ' + iso(x.opts[x.a]) + '</span> ') + (x.why ? '<span style="color:var(--muted)">' + iso(x.why) + '</span>' : '') : '') + '</div>' +
+        '</div>';
+    }).join('') + '</div>';
+  }
+
+  function headerHtml() {
+    var L = lesson() || {}, lv = (L.level || 1);
+    var cur = CUR || [];
+    var tr = null;
+    for (var i = 0; i < cur.length; i++) if (cur[i].id === st.track) tr = cur[i];
+    var idx = -1, ls = (tr && tr.lessons) || [];
+    for (var j = 0; j < ls.length; j++) if (ls[j].id === st.id) idx = j;
+    var prev = idx > 0 ? ls[idx - 1] : null, next = (idx >= 0 && idx < ls.length - 1) ? ls[idx + 1] : null;
+    return '<div class="mcHead"><div style="flex:1;min-width:220px">' +
+      '<div style="font-size:12px;color:var(--dim);margin-bottom:4px"><a href="#/track/' + esc(st.track) + '" style="color:var(--cyan)">' + esc((tr && tr.title) || st.track) + '</a> / الدرس ' + (idx + 1) + '</div>' +
+      '<h1>' + iso(L.title || '') + '</h1>' +
+      '<div class="mcMeta">' +
+      '<span class="mcTag lv">المستوى ' + lv + ' · ' + LEVEL_NAMES[lv - 1] + '</span>' +
+      '<span class="mcTag gem" id="mcGemChip">💎 ' + gTotal() + '</span>' +
+      (L.goal ? '<span class="mcTag">' + iso(L.goal) + '</span>' : '') +
+      '</div></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      '<a class="mcBtn" href="#/track/' + esc(st.track) + '">المسار</a>' +
+      (prev ? '<a class="mcBtn" href="#/lesson/' + esc(prev.id) + '">السابق</a>' : '') +
+      (next ? '<a class="mcBtn" href="#/lesson/' + esc(next.id) + '">التالي</a>' : '') +
+      '</div></div>';
+  }
+
+  function playerHtml() {
+    var L = lesson(), turns = (L && L.dlg) || [];
+    var pct = turns.length ? Math.round(((st.l + (st.playing ? .5 : 0)) / turns.length) * 100) : 0;
+    var who = st.playing ? (turns[st.l] && turns[st.l][0] === 's' ? 'الطالب' : 'الخبير') : '';
+    return '<div class="mcPlayer" id="mcPlayer">' +
+      '<button class="mcBtn p" id="mcPlay">' + (st.playing ? '⏸ وقّف' : '▶ شغّل الشرح') + '</button>' +
+      '<button class="mcBtn" id="mcRep" title="أعد الجملة">↺ الجملة</button>' +
+      '<div class="pg"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="who">' + (who ? 'بيتكلم: ' + who : '') + '</span>' +
+      '<select class="mcSel" id="mcRate" title="سرعة الكلام">' +
+      [.75, .9, 1, 1.15, 1.3].map(function (r) { return '<option value="' + r + '"' + (Math.abs(r - st.rate) < .01 ? ' selected' : '') + '>' + r + '×</option>'; }).join('') +
+      '</select>' +
+      '<input class="mcRange" id="mcVol" type="range" min="0" max="1" step="0.05" value="' + st.vol + '" title="الصوت">' +
+      '</div>';
+  }
+
+  function paintPlayer() {
+    var L = lesson(), turns = (L && L.dlg) || [];
+    var el = document.getElementById('mcPlay');
+    if (el) el.textContent = st.playing ? '⏸ وقّف' : (st.l > 0 ? '▶ كمّل الشرح' : '▶ شغّل الشرح');
+    var pg = document.querySelector('#mcPlayer .pg i');
+    if (pg) pg.style.width = (turns.length ? Math.round((st.l / turns.length) * 100) : 0) + '%';
+    var who = document.querySelector('#mcPlayer .who');
+    if (who) who.textContent = st.playing ? ('بيتكلم: ' + (turns[st.l] && turns[st.l][0] === 's' ? 'الطالب' : 'الخبير')) : '';
+  }
+
+  function draw() {
+    var L = lesson();
+    var box = mount();
+    if (!L) {
+      box.innerHTML = '<div class="mcWrap"><div class="mcCard">الدرس ده لسه بالنظام القديم — هيظهر بالحوار قريب.</div></div>';
+      return;
+    }
+    box.innerHTML = '<div class="mcWrap">' + headerHtml() +
+      '<div class="mcGrid two">' +
+        '<div>' +
+          '<div class="mcCard">' +
+            '<h3><span class="ic">🎙️</span>حوار الدرس <span class="mcTag" style="margin-inline-start:auto">' + ((L.dlg || []).length) + ' جملة</span></h3>' +
+            '<div class="mcTurns" id="mcDlgTurns">' + turnsHtml() + '</div>' +
+            '<div class="mcBar">' +
+              '<button class="mcBtn p" id="mcPlay2">' + (st.playing ? '⏸ وقّف' : '▶ شغّل الشرح') + '</button>' +
+              '<button class="mcBtn" id="mcFromStart">من الأول</button>' +
+              '<button class="mcBtn" id="mcShowAll">اعرض الكلام كله</button>' +
+              '<span class="mcNote" style="margin:0">' + esc(st.voiceMsg || '') + '</span>' +
+            '</div>' +
+          '</div>' +
+          secChips() +
+          exHtml() + stepsHtml() + errsHtml() + chalHtml() + sumHtml() + quizHtml() +
+          '<div class="mcCard" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+            '<button class="mcBtn p" id="mcDone">' + (st.done ? 'الدرس اتسجل ✓' : 'خلصت الدرس') + '</button>' +
+            '<span class="mcNote" id="mcDoneMsg" style="margin:0"></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mcSticky">' +
+          '<div class="mcCard" id="mc-terms"><h3><span class="ic">📖</span>شرح المصطلحات الجديدة</h3>' +
+            ((L.terms || []).length ? (L.terms).map(function (t) {
+              return '<div class="mcTerm"><b>' + esc(t[0]) + '</b><div>' + iso(t[1]) + '</div></div>';
+            }).join('') : '<p style="color:var(--muted);margin:0">مفيش مصطلحات جديدة في الدرس ده.</p>') +
+          '</div>' +
+        '</div>' +
+      '</div></div>' + playerHtml();
+
+    wire();
+    highlight(st.l, st.sent);
+  }
+
+  function wire() {
+    var box = document.getElementById('mcDlg');
+    if (!box) return;
+    function play(btn) { if (st.playing) stopSpeech(); else { if (st.l >= ((lesson() || {}).dlg || []).length) { st.l = 0; st.sent = 0; } playFrom(st.l, st.sent); } }
+    var b1 = box.querySelector('#mcPlay2'), b2 = box.querySelector('#mcPlay');
+    if (b1) b1.onclick = function () { play(); };
+    if (b2) b2.onclick = function () { play(); };
+    var fs = box.querySelector('#mcFromStart');
+    if (fs) fs.onclick = function () { stopSpeech(); st.l = 0; st.sent = 0; highlight(0, 0); playFrom(0, 0); };
+    var rep = box.querySelector('#mcRep');
+    if (rep) rep.onclick = function () { var l = st.l, s = st.sent; stopSpeech(); st.l = l; st.sent = s; playFrom(l, s); };
+    var rate = box.querySelector('#mcRate');
+    if (rate) rate.onchange = function () { st.rate = Number(rate.value); if (st.playing) { var l = st.l, s = st.sent; stopSpeech(); st.l = l; st.sent = s; playFrom(l, s); } };
+    var vol = box.querySelector('#mcVol');
+    if (vol) vol.oninput = function () { st.vol = Number(vol.value); };
+    var sa = box.querySelector('#mcShowAll');
+    if (sa) sa.onclick = function () { st.l = ((lesson() || {}).dlg || []).length - 1; highlight(st.l, 0); };
+    box.querySelectorAll('[data-spk]').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); var i = Number(b.dataset.spk); stopSpeech(); highlight(i, 0); playFrom(i, 0); };
+    });
+    box.querySelectorAll('.mcSent').forEach(function (el) {
+      el.onclick = function () { var i = Number(el.dataset.i), s = Number(el.dataset.s); stopSpeech(); highlight(i, s); playFrom(i, s); };
+    });
+    box.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.onclick = function () {
+        var L = lesson(), e = (L.ex || [])[Number(b.dataset.copy)] || {};
+        try { navigator.clipboard.writeText(e.code || ''); b.textContent = 'اتنسخ ✓'; setTimeout(function () { b.textContent = 'نسخ الكود'; }, 1400); } catch (err) { }
+      };
+    });
+    box.querySelectorAll('[data-step]').forEach(function (b) {
+      b.onclick = function () {
+        var i = Number(b.dataset.step);
+        st.steps[i] = true; savePos();
+        b.disabled = true; b.textContent = 'اتعمل ✓';
+        gAward('l:' + st.id + ':st' + i, 1, 'تطبيق عملي — خطوة ' + (i + 1));
+      };
+    });
+    box.querySelectorAll('[data-run]').forEach(function (b) {
+      b.onclick = function () { runStep(Number(b.dataset.run), b); };
+    });
+    box.querySelectorAll('[data-chal]').forEach(function (b) {
+      b.onclick = function () {
+        var L = lesson(), c = L.chal, k = Number(b.dataset.chal);
+        if (st.chal) return;
+        var out = document.getElementById('mcChalOut');
+        if (k === c.a) {
+          st.chal = true; savePos();
+          out.innerHTML = '<span style="color:#4ade80">صح ✓</span> ' + iso(c.why || '');
+          gAward('l:' + st.id + ':chal', c.gems || 4, 'تحدي — ' + (L.title || st.id));
+        } else {
+          out.innerHTML = '<span style="color:#f87171">مش صح — جرّب تاني.</span>';
+        }
+      };
+    });
+    box.querySelectorAll('[data-q]').forEach(function (b) {
+      if (b.tagName !== 'BUTTON') return;
+      b.onclick = function () {
+        var L = lesson(), i = Number(b.dataset.q), o = Number(b.dataset.o);
+        if (st.quiz[i] !== undefined) return;
+        st.quiz[i] = o; savePos();
+        if (o === L.quiz[i].a) gAward('l:' + st.id + ':q' + i, 1, 'سؤال صح — ' + (L.title || st.id));
+        draw();
+        var el = document.querySelector('[data-q="' + i + '"]');
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      };
+    });
+    var dn = box.querySelector('#mcDone');
+    if (dn) dn.onclick = function () {
+      if (dn.disabled) return;
+      dn.disabled = true; dn.textContent = 'بنسجّل…';
+      var msg = document.getElementById('mcDoneMsg');
+      postDone().then(function (j) {
+        st.done = true; savePos();
+        dn.textContent = 'الدرس اتسجل ✓';
+        var bonus = gAward('l:' + st.id + ':done', (lesson().kind === 'project' ? 15 : 5), 'إكمال درس — ' + (lesson().title || st.id));
+        if (msg) {
+          msg.style.color = '#4ade80';
+          msg.textContent = 'اتسجل' + (j && j.xp_awarded ? ' +' + j.xp_awarded + ' XP' : '') + (bonus ? ' · +' + bonus + ' 💎' : '');
+        }
+      }).catch(function () {
+        dn.disabled = false; dn.textContent = 'جرّب تاني';
+        if (msg) { msg.style.color = '#f87171'; msg.textContent = 'التسجيل ماحصلش — اتأكد من النت وجرّب تاني.'; }
+      });
+    };
+  }
+
+  /* تشغيل كود JS في صندوق معزول */
+  function runStep(i, btn) {
+    var L = lesson(), s = (L.steps || [])[i] || {};
+    var out = document.getElementById('mcRunOut' + i);
+    if (!out) return;
+    var code = String(s.code || '');
+    var src = "var post=function(t){try{self.postMessage({mc:1,text:String(t)})}catch(e){}};" +
+      "['log','info','warn','error'].forEach(function(k){console[k]=function(){post(Array.prototype.map.call(arguments,function(x){try{return (typeof x==='object')?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' '))}});" +
+      "self.onerror=function(m){post('خطأ: '+m);return true};" +
+      "try{\n" + code + "\n}catch(e){post('خطأ: '+((e&&e.message)||e))}";
+    var url, w;
+    try { url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); w = new Worker(url); } catch (e) { out.textContent = 'التشغيل مش متاح هنا'; return; }
+    var lines = [];
+    out.innerHTML = '<span class="no" style="width:auto;color:#5a5872">بيشتغل…</span>';
+    var done = false;
+    function finish() {
+      if (done) return; done = true;
+      try { w.terminate(); } catch (e) { }
+      try { URL.revokeObjectURL(url); } catch (e) { }
+      out.textContent = lines.length ? lines.join('\n') : '(مفيش ناتج)';
+    }
+    w.onmessage = function (ev) { lines.push(ev.data && ev.data.text); };
+    w.onerror = function (ev) { lines.push('خطأ: ' + ((ev && ev.message) || '')); finish(); };
+    setTimeout(finish, 1500);
+  }
+
+  /* ---------- صفحة اختبار المستوى ---------- */
+  function examQuestions(track, level) {
+    var d = DATA[track]; if (!d) return [];
+    var pool = [];
+    for (var id in d.lessons) {
+      var L = d.lessons[id];
+      if ((L.level || 1) !== level) continue;
+      (L.quiz || []).forEach(function (q, i) { pool.push({ id: id, i: i, q: q }); });
+    }
+    return pool;
+  }
+  function renderExam(track, level) {
+    var box = mount();
+    loadTrack(track).then(function () {
+      var pool = examQuestions(track, level);
+      var qs = pool.slice(0, Math.min(8, pool.length));
+      var key = 'mc.exam.v1.' + track + '.' + level + '.' + userKey();
+      var best = 0;
+      try { best = (JSON.parse(localStorage.getItem(key) || '{}').best) || 0; } catch (e) { }
+      box.innerHTML = '<div class="mcWrap"><div class="mcHead"><div style="flex:1"><div style="font-size:12px;color:var(--dim)"><a href="#/track/' + esc(track) + '" style="color:var(--cyan)">' + esc(track) + '</a> / اختبار المستوى</div>' +
+        '<h1>اختبار المستوى ' + level + ' — ' + LEVEL_NAMES[level - 1] + '</h1>' +
+        '<div class="mcMeta"><span class="mcTag lv">' + qs.length + ' أسئلة</span><span class="mcTag gem">أفضل نتيجة: ' + best + '%</span></div></div>' +
+        '<a class="mcBtn" href="#/achievements">إنجازاتي</a></div>' +
+        '<div class="mcCard" id="mcExamBox">' + (qs.length ? qs.map(function (x, i) {
+          return '<div style="margin-bottom:16px" data-eq="' + i + '"><div style="font-size:14.5px;font-weight:700;margin-bottom:8px">' + (i + 1) + '. ' + iso(x.q.q) + '</div>' +
+            (x.q.opts || []).map(function (o, k) { return '<button class="mcOpt" data-eq="' + i + '" data-eo="' + k + '">' + iso(o) + '</button>'; }).join('') + '</div>';
+        }).join('') + '<button class="mcBtn p" id="mcExamGo">صحّح الاختبار</button><div class="mcOut" id="mcExamOut"></div>' : '<p style="color:var(--muted);margin:0">مفيش أسئلة للمستوى ده لسه.</p>') + '</div></div>';
+      var picks = {};
+      box.querySelectorAll('[data-eo]').forEach(function (b) {
+        b.onclick = function () {
+          var i = Number(b.dataset.eq), o = Number(b.dataset.eo);
+          picks[i] = o;
+          box.querySelectorAll('[data-eq="' + i + '"]').forEach(function (x) { if (x.tagName === 'BUTTON') x.classList.remove('ok'); });
+          b.classList.add('ok');
+        };
+      });
+      var go = box.querySelector('#mcExamGo');
+      if (go) go.onclick = function () {
+        var right = 0;
+        qs.forEach(function (x, i) { if (picks[i] === x.q.a) right++; });
+        var pct = Math.round((right / qs.length) * 100);
+        try {
+          var prev = JSON.parse(localStorage.getItem(key) || '{}');
+          localStorage.setItem(key, JSON.stringify({ best: Math.max(pct, prev.best || 0), at: Date.now() }));
+        } catch (e) { }
+        var out = document.getElementById('mcExamOut');
+        var pass = pct >= 80;
+        out.innerHTML = '<div style="font-size:15px;font-weight:800;color:' + (pass ? '#4ade80' : '#fbbf24') + '">' + (pass ? 'نجحت ✓ ' : 'لسه محتاج مراجعة — ') + pct + '%</div>' +
+          '<div class="mcNote">' + (pass ? 'المستوى اتقفل بنجاح — خدت شارة المستوى والماسات.' : 'راجع دروس المستوى وجرّب تاني. النجاح من 80%.') + '</div>';
+        if (pass) gAward('lv:' + track + ':' + level, 10, 'اختبار المستوى ' + level + ' — ' + track);
+      };
+    });
+  }
+
+  /* ---------- إضافة كارت الماسات والمستويات في صفحة الإنجازات ---------- */
+  function injectAchievements() {
+    if ((location.hash || '').indexOf('#/achievements') !== 0) return;
+    var a = app(); if (!a) return;
+    if (document.getElementById('mcGemsCard')) return;
+    var first = a.querySelector('.card'); if (!first) return;
+    var g = gState(), total = 0, per = {};
+    for (var k in g.e) { total += g.e[k].n || 0; }
+    var ent = gEntries().slice(0, 8);
+    var levels = {};
+    for (var kk in g.e) {
+      var m = /^lv:([^:]+):(\d+)$/.exec(kk);
+      if (m) levels[m[1] + ':' + m[2]] = true;
+    }
+    var card = document.createElement('div');
+    card.className = 'card'; card.id = 'mcGemsCard';
+    card.innerHTML = '<div class="crumb">الماسات 💎</div>' +
+      '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px">' +
+      '<div style="font-size:34px;font-weight:900;color:#ffe9a3">' + total + '</div>' +
+      '<div style="flex:1;min-width:180px;color:var(--muted);font-size:13px">كل ماسة هنا من نشاط حقيقي: اختبار، تحدي، تطبيق، أو درس مكتمل — ومفيش مكافأة بتتكرر مرتين.</div></div>' +
+      (ent.length ? '<div style="margin-top:12px">' + ent.map(function (e) {
+        return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px">' +
+          '<span style="color:#ffe9a3;font-weight:800;white-space:nowrap">+' + e.n + ' 💎</span>' +
+          '<span style="flex:1;min-width:0;color:var(--muted)">' + esc(e.src || e.id) + '</span>' +
+          '<span class="crumb" style="white-space:nowrap">' + new Date(e.t || Date.now()).toLocaleDateString('ar-EG') + '</span></div>';
+      }).join('') + '</div>' : '<div class="crumb" style="margin-top:10px">لسه مفيش ماسات — افتح أي درس وابدأ.</div>') +
+      '<div style="margin-top:12px"><div class="crumb">المستويات</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' +
+      LEVEL_NAMES.map(function (n, i) {
+        var any = Object.keys(levels).some(function (x) { return x.split(':')[1] === String(i + 1); });
+        return '<span class="mcTag ' + (any ? 'lv' : '') + '" style="' + (any ? '' : 'opacity:.55') + '">' + (i + 1) + ' · ' + n + (any ? ' ✓' : '') + '</span>';
+      }).join('') + '</div>' +
+      '<div class="crumb" style="margin-top:8px">شارة المستوى بتفتح بعد اختبار المستوى (80% على الأقل) من صفحة الدرس.</div></div>';
+    first.parentNode.insertBefore(card, first.nextSibling);
+  }
+
+  /* ---------- التوجيه ---------- */
+  function isMine(id) { return !!(IDX && IDX.tracks && findTrack(id)); }
+
+  function route() {
+    var h = hash();
+    var mLesson = /^lesson\/([a-z0-9_-]+)/i.exec(h);
+    var mExam = /^level-exam\/([a-z0-9_-]+)\/([1-6])/i.exec(h);
+    css();
+    if (!mLesson && !mExam) {
+      document.body.classList.remove('mc-dlg-mode');
+      stopSpeech();
+      var n = document.getElementById('mcDlg'); if (n) n.innerHTML = '';
+      return;
+    }
+    loadIndex().then(function () {
+      loadCur();
+      if (mExam) {
+        document.body.classList.add('mc-dlg-mode');
+        renderExam(mExam[1], Number(mExam[2]));
+        return;
+      }
+      var id = mLesson[1].toLowerCase();
+      if (!isMine(id)) {
+        /* درس لسه بالنظام القديم — مش بنلمس الصفحة */
+        document.body.classList.remove('mc-dlg-mode');
+        return;
+      }
+      var tr = findTrack(id);
+      if (st.id === id && st.d && document.getElementById('mcDlgTurns')) { document.body.classList.add('mc-dlg-mode'); return; }
+      st.id = id; st.track = tr; st.d = null; st.err = '';
+      loadTrack(tr).then(function (d) {
+        if (!d || !d.lessons || !d.lessons[id]) {
+          document.body.classList.remove('mc-dlg-mode');
+          return;
+        }
+        st.d = d;
+        document.body.classList.add('mc-dlg-mode');
+        pickVoices();
+        loadPos();
+        try { draw(); } catch (e) {
+          /* لو حصل أي خطأ في الرسم: منقفلش الدرس على الطالب — نرجّع النسخة القديمة */
+          try { document.body.classList.remove('mc-dlg-mode'); } catch (e2) { }
+          try { console.error('[mc-learn]', e); } catch (e3) { }
+          return;
+        }
+        postStart();
+        setTimeout(function () { if (isMine(id) && document.body.classList.contains('mc-dlg-mode') && !document.getElementById('mcDlgTurns')) draw(); }, 500);
+      });
+    });
+  }
+
+  window.addEventListener('hashchange', function () { setTimeout(route, 60); setTimeout(route, 700); });
+  window.addEventListener('load', function () { setTimeout(route, 120); setTimeout(route, 900); });
+  try {
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = function () { if (st.d) pickVoices(); };
+    }
+  } catch (e) { }
+  setInterval(function () { injectAchievements(); }, 1200);
+  setTimeout(route, 150);
+  window.MCLearn = {
+    gemsTotal: gTotal, gemsEntries: gEntries, levels: LEVEL_NAMES,
+    open: function (id) { location.hash = '#/lesson/' + id; }
+  };
+})();
