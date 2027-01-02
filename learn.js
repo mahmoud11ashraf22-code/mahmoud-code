@@ -48,6 +48,12 @@
       LTR_RUN.lastIndex = 0;
       while ((mm = LTR_RUN.exec(t))) {
         var run = mm[0].replace(/[.:?!,\s]+$/, '');
+        /* علامة تنصيص فردية في الآخر = بتاعة النص العربي حواليه، مش من الكود */
+        ['"', "'"].forEach(function (q) {
+          if (run.slice(-1) !== q) return;
+          var cnt = run.split(q).length - 1;
+          if (cnt % 2 === 1) run = run.slice(0, -1);
+        });
         /* قوس مقفول من غير فاتح جوه المقطع = جزء من النص العربي حواليه، مش من الكود */
         var pairs = [[/\)+$/, '(', ')'], [/\]+$/, '[', ']'], [/}+$/, '{', '}']];
         pairs.forEach(function (pr) {
