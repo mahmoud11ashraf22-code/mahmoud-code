@@ -582,9 +582,10 @@
     if (!d || !L) return '';
     var lv = L.level || 1, ids = [], pos = -1;
     for (var id in d.lessons) { if ((d.lessons[id].level || 1) === lv) ids.push(id); }
-    if (ids.length < 2) return '';
     var cur = (CUR || []).filter(function (t) { return t.id === st.track; })[0];
     var order = (cur && cur.lessons || []).map(function (l) { return l.id; });
+    var isLastOfTrack = !!(order.length && order[order.length - 1] === st.id);
+    if (ids.length < 2 && !isLastOfTrack) return '';
     var lastInLevel = ids[ids.length - 1];
     if (order.length) {
       var lastPos = -1, last = lastInLevel;
