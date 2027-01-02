@@ -48,6 +48,16 @@
       LTR_RUN.lastIndex = 0;
       while ((mm = LTR_RUN.exec(t))) {
         var run = mm[0].replace(/[.:?!,\s]+$/, '');
+        /* قوس مقفول من غير فاتح جوه المقطع = جزء من النص العربي حواليه، مش من الكود */
+        var pairs = [[/\)+$/, '(', ')'], [/\]+$/, '[', ']'], [/}+$/, '{', '}']];
+        pairs.forEach(function (pr) {
+          var tm = run.match(pr[0]);
+          if (!tm) return;
+          var close = tm[0].length;
+          var open = (run.match(new RegExp('\\' + pr[1], 'g')) || []).length;
+          var shut = (run.match(new RegExp('\\' + pr[2], 'g')) || []).length;
+          if (shut > open) run = run.slice(0, run.length - Math.min(close, shut - open));
+        });
         if (!run) continue;
         var inner = esc(latDigits(run));
         o += esc(t.slice(l, mm.index)) + (CODEY.test(run)
