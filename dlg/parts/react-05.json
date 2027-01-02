@@ -1,0 +1,223 @@
+{
+ "level": 3,
+ "title": "الأحداث",
+ "goal": "تربط الأزرار والحقول بأحداث React، وتقرأ قيمة الإدخال، وتتعامل مع النماذج.",
+ "hook": [
+  "الواجهة من غير أحداث مجرد صورة.",
+  "React بتسمع الأحداث بـonClick وonChange، وكلها بتستقبل دالة.",
+  "وفي الدرس ده هتخلي أول فورم بتاعك يشتغل فعلًا."
+ ],
+ "dlg": [
+  [
+   "s",
+   "أربط زرار بدالة إزاي؟"
+  ],
+  [
+   "x",
+   "بـonClick: <button onClick={handleClick}>. الدالة بتتمرر من غير أقواس، وReact بتنادي عليها لما تدوس."
+  ],
+  [
+   "s",
+   "أقرأ قيمة الحقل إزاي؟"
+  ],
+  [
+   "x",
+   "بطريقتين. controlled: value={name} وonChange={e => setName(e.target.value)}، وده الأنضف لأن الحالة هي مصدر الحقيقة. أو uncontrolled بـuseRef لو مش محتاج تتابع كل حرف."
+  ],
+  [
+   "s",
+   "إيه اللي بيمرر للدالة؟"
+  ],
+  [
+   "x",
+   "حدث اسمه event فيه target، وtarget.value هي قيمة الحقل، وtarget.checked للحقل الصح. وفيه preventDefault وstopPropagation."
+  ],
+  [
+   "s",
+   "الفورم بيعمل refresh لما أبعته."
+  ],
+  [
+   "x",
+   "ده السلوك الافتراضي للمتصفح. عشان تمنعه استخدم e.preventDefault() في onSubmit."
+  ],
+  [
+   "s",
+   "أمرر بارامتر للدالة؟"
+  ],
+  [
+   "x",
+   "استخدم دالة سهم: onClick={() => remove(id)}. لو كتبت onClick={remove(id)} هتتنفذ وقت الرسم مباشرة."
+  ],
+  [
+   "s",
+   "أشهر مشكلة في الإدخال؟"
+  ],
+  [
+   "x",
+   "حقل عنده value من غير onChange بيبقى للقراءة فقط ومش بيتكتب فيه. لو الحقل مش بيتكتب، أول حاجة تشوفها هل value بدون onChange."
+  ],
+  [
+   "s",
+   "أنواع الأحداث كلها في React؟"
+  ],
+  [
+   "x",
+   "أغلب أحداث المتصفح موجودة: onSubmit وonKeyDown وonFocus وonMouseEnter. وكلها camelCase، وبتاخد دالة."
+  ],
+  [
+   "s",
+   "الأحداث بتطلع لفوق؟"
+  ],
+  [
+   "x",
+   "React بتستخدم نظام بيسمع على الجذر، فالأداء أحسن. لو عايز توقف الانتشار للعنصر الأب استخدم e.stopPropagation()."
+  ],
+  [
+   "s",
+   "خلاص، هعمل فورم بسيط."
+  ],
+  [
+   "x",
+   "خليك على المسار: input بحالة، onSubmit بيمنع الافتراضي، وبعد الإرسال بيفضي الحقل. ده النمط اللي هتستخدمه في كل تطبيق."
+  ]
+ ],
+ "terms": [
+  [
+   "onClick",
+   "حدث الضغط على عنصر"
+  ],
+  [
+   "onChange",
+   "حدث تغيير قيمة حقل"
+  ],
+  [
+   "controlled input",
+   "حقل قيمته من الحالة وبتتحدث بـonChange"
+  ],
+  [
+   "preventDefault",
+   "بتمنع السلوك الافتراضي للمتصفح"
+  ],
+  [
+   "event object",
+   "كائن فيه تفاصيل الحدث زي target.value"
+  ]
+ ],
+ "ex": [
+  {
+   "t": "زرار بحدث",
+   "lang": "jsx",
+   "code": "function Btn() {\n  const [n, setN] = useState(0);\n  return <button onClick={() => setN(n + 1)}>ضغطات: {n}</button>;\n}",
+   "out": "الرقم بيزيد مع كل ضغطة"
+  },
+  {
+   "t": "حقل controlled",
+   "lang": "jsx",
+   "code": "const [name, setName] = useState(\"\");\n\n<input value={name} onChange={e => setName(e.target.value)} />\n<p>كتبت: {name}</p>",
+   "out": "النص بيتكتب ويتكرر تحت"
+  },
+  {
+   "t": "فورم بيمنع الـrefresh",
+   "lang": "jsx",
+   "code": "function Form() {\n  const [v, setV] = useState(\"\");\n  function submit(e) {\n    e.preventDefault();\n    console.log(v);\n    setV(\"\");\n  }\n  return (\n    <form onSubmit={submit}>\n      <input value={v} onChange={e => setV(e.target.value)} />\n      <button type=\"submit\">إرسال</button>\n    </form>\n  );\n}",
+   "out": "بيطبع القيمة ويفضي الحقل من غير refresh"
+  }
+ ],
+ "steps": [
+  {
+   "t": "اعمل زرار بيغير نص.",
+   "lang": "jsx",
+   "code": "const [t, setT] = useState(\"قبل\");\n<button onClick={() => setT(\"بعد\")}>{t}</button>",
+   "out": "قبل ثم بعد"
+  },
+  {
+   "t": "اقرأ قيمة حقل.",
+   "lang": "jsx",
+   "code": "const [v, setV] = useState(\"\");\n<input value={v} onChange={e => setV(e.target.value)} />",
+   "out": "الحقل بيقبل الكتابة"
+  },
+  {
+   "t": "امنع إرسال الفورم.",
+   "lang": "jsx",
+   "code": "<form onSubmit={e => { e.preventDefault(); alert(\"تم\"); }}>\n  <button type=\"submit\">إرسال</button>\n</form>",
+   "out": "رسالة تم من غير refresh"
+  },
+  {
+   "t": "جرّب خطأ: value بدون onChange.",
+   "lang": "jsx",
+   "code": "<input value=\"ثابت\" />",
+   "out": "تحذير: حقل بقيمة ثابتة من غير onChange مش هيقبل كتابة"
+  }
+ ],
+ "errs": [
+  {
+   "bad": "<input value={name} />",
+   "why": "بدون onChange الحقل للقراءة فقط.",
+   "fix": "أضف onChange={e => setName(e.target.value)}"
+  },
+  {
+   "bad": "onClick={save()}",
+   "why": "الأقواس بتنفذ الدالة وقت الرسم.",
+   "fix": "onClick={save} أو onClick={() => save(id)}"
+  },
+  {
+   "bad": "نسيان e.preventDefault() في onSubmit",
+   "why": "المتصفح بيعيد تحميل الصفحة وبتضيع الحالة.",
+   "fix": "أول سطر في الدالة e.preventDefault()"
+  }
+ ],
+ "chal": {
+  "q": "إزاي تمرر id للدالة في حدث الضغط؟",
+  "opts": [
+   "onClick={remove(id)}",
+   "onClick={() => remove(id)}",
+   "onClick=remove(id)",
+   "onClick={id}"
+  ],
+  "a": 1,
+  "why": "الدالة السهمية بتأجل التنفيذ لحد الضغط مع تمرير الـid.",
+  "gems": 5
+ },
+ "sum": [
+  "الأحداث بـonClick وonChange وonSubmit، وكلها بتاخد دالة.",
+  "الدالة بتتمرر من غير أقواس، والأقواس بتتنفذ فورًا.",
+  "الحقل اللي له value لازم له onChange.",
+  "e.preventDefault بتمنع refresh الفورم.",
+  "e.target.value وchecked للقراءة من الحقول."
+ ],
+ "quiz": [
+  {
+   "q": "ليه الحقل بقيمة ثابتة مش بيقبل كتابة؟",
+   "opts": [
+    "لأنه معطل",
+    "لأن value بدون onChange بيبقى للقراءة فقط",
+    "لأنه فورم",
+    "لأنه مش input"
+   ],
+   "a": 1,
+   "why": "React بتمنع التغيير لو مفيش دالة تحدّث القيمة."
+  },
+  {
+   "q": "إيه وظيفة preventDefault؟",
+   "opts": [
+    "تمنع الأخطاء",
+    "تمنع السلوك الافتراضي زي refresh الفورم",
+    "تمنع الرسم",
+    "تمنع الضغط"
+   ],
+   "a": 1,
+   "why": "بتمنع تصرف المتصفح الافتراضي للحدث."
+  },
+  {
+   "q": "إزاي تقرأ نص الحقل من الحدث؟",
+   "opts": [
+    "e.value",
+    "e.target.value",
+    "e.text",
+    "e.data"
+   ],
+   "a": 1,
+   "why": "القيمة موجودة في target بتاع الحدث."
+  }
+ ]
+}
