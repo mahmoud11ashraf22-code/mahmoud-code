@@ -1,0 +1,231 @@
+{
+ "level": 4,
+ "title": "أول سيرفر: دالة المعالج",
+ "goal": "تفهم دورة الطلب في السيرفر: مسار، معالج، قراءة المدخلات، ورد منظم.",
+ "hook": [
+  "السيرفر مش سحر، هو دالة بتستقبل طلب وبترجع رد.",
+  "لما تعرف الشكل ده، تقدر تبني أي endpoint.",
+  "وهنا هتشوف أول معالج كامل من أوله لآخره."
+ ],
+ "dlg": [
+  [
+   "s",
+   "المعالج ده إيه؟"
+  ],
+  [
+   "x",
+   "دالة بتتنفذ لما طلب يوصّل لمسار معين. الطلب بيوصلك ككائن فيه الميثود والمسار والمدخلات، وترجع منه رد."
+  ],
+  [
+   "s",
+   "أشوفها في كود إزاي؟"
+  ],
+  [
+   "x",
+   "في Cloudflare Workers مثلًا: export default { async fetch(request) { return new Response('ok') } }. أي طلب بيوصل، الدالة دي بتتنفذ."
+  ],
+  [
+   "s",
+   "أقرأ المدخلات من الطلب؟"
+  ],
+  [
+   "x",
+   "لو GET، من الـURL: new URL(request.url).searchParams.get('q'). ولو POST، من الجسم: await request.json() بعد ما تتأكد إنه JSON."
+  ],
+  [
+   "s",
+   "أرد إزاي؟"
+  ],
+  [
+   "x",
+   "بـResponse مع الحالة والهيدرز: new Response(JSON.stringify(data), { status: 200, headers: { 'content-type': 'application/json' } })."
+  ],
+  [
+   "s",
+   "إزاي أفرّق بين المسارات؟"
+  ],
+  [
+   "x",
+   "بمقارنة المسار والميثود. لو /api/tasks وGET، ارجع القائمة. لو POST، ضيف. وأي حاجة تانية 404. بسيط وواضح."
+  ],
+  [
+   "s",
+   "إزاي أستخدم قاعدة البيانات؟"
+  ],
+  [
+   "x",
+   "عبر binding في البيئة، زي env.DB. في Cloudflare Workers D1 بتتنفذ بـenv.DB.prepare(sql).bind(...).all(). والمعالج بيبقى async."
+  ],
+  [
+   "s",
+   "لو الاستعلام اتأخر؟"
+  ],
+  [
+   "x",
+   "الرد بيستنى النتيجة. لو الاستعلام بطيء، المستخدم بيحس بالبطء ده، فالفهرسة وLIMIT مش رفاهية."
+  ],
+  [
+   "s",
+   "أعمل try/catch؟"
+  ],
+  [
+   "x",
+   "ضروري. أي خطأ غير متوقع لازم يرجع 500 مع رسالة عامة، وتفاصيل الخطأ تتسجل في اللوج مش تتبعت للمستخدم."
+  ],
+  [
+   "s",
+   "ليه مش أبعت تفاصيل الخطأ؟"
+  ],
+  [
+   "x",
+   "لأنها بتكشف أسماء جداول ومسارات ملفات ونسخ المكتبات. المهاجم بيستفيد من التفاصيل دي."
+  ],
+  [
+   "s",
+   "خلاص، هكتب أول معالج."
+  ],
+  [
+   "x",
+   "ابدأ بمعالج بيرجع JSON فيه رسالة، وبعدها ضيف مسار تاني. لما الاتنين يشتغلوا، أضف قاعدة البيانات."
+  ]
+ ],
+ "terms": [
+  [
+   "handler",
+   "دالة بتتعامل مع طلب وترجع رد"
+  ],
+  [
+   "route",
+   "مسار بيحدد أي معالج يتنفذ"
+  ],
+  [
+   "request body",
+   "جسم الطلب، غالبًا JSON"
+  ],
+  [
+   "Response",
+   "كائن الرد بالحالة والهيدرز والجسم"
+  ],
+  [
+   "binding",
+   "ربط مورد زي قاعدة بيانات بالسيرفر"
+  ]
+ ],
+ "ex": [
+  {
+   "t": "أول معالج",
+   "lang": "js",
+   "code": "export default {\n  async fetch(request) {\n    return new Response(JSON.stringify({ ok: true }), {\n      headers: { \"content-type\": \"application/json\" },\n    });\n  },\n};",
+   "out": "أي طلب بيرجع { ok: true }"
+  },
+  {
+   "t": "توجيه حسب المسار والميثود",
+   "lang": "js",
+   "code": "const url = new URL(request.url);\nif (url.pathname === \"/api/tasks\" && request.method === \"GET\") {\n  return json(await listTasks(env));\n}\nif (url.pathname === \"/api/tasks\" && request.method === \"POST\") {\n  const body = await request.json();\n  return json(await addTask(env, body), 201);\n}\nreturn json({ error: \"not found\" }, 404);",
+   "out": "GET بيرجع القائمة، POST بيضيف، وأي حاجة تانية 404"
+  },
+  {
+   "t": "معالجة خطأ عامة",
+   "lang": "js",
+   "code": "try {\n  return json(await listTasks(env));\n} catch (e) {\n  console.error(e);\n  return json({ error: \"server error\" }, 500);\n}",
+   "out": "المستخدم بيشوف رسالة عامة، والتفاصيل في اللوج"
+  }
+ ],
+ "steps": [
+  {
+   "t": "اعمل معالج بيرجع JSON.",
+   "lang": "js",
+   "code": "export default {\n  async fetch() {\n    return new Response(JSON.stringify({ ok: true }), {\n      headers: { \"content-type\": \"application/json\" },\n    });\n  },\n};",
+   "out": "{\"ok\":true}"
+  },
+  {
+   "t": "أضف قراءة معامل من الـURL.",
+   "lang": "js",
+   "code": "const url = new URL(request.url);\nconst q = url.searchParams.get(\"q\") || \"\";\nreturn json({ q });",
+   "out": "لو الطلب /?q=js بيرجع {\"q\":\"js\"}"
+  },
+  {
+   "t": "أضف مسار POST يقرأ الجسم.",
+   "lang": "js",
+   "code": "const body = await request.json();\nif (!body.title) return json({ error: \"title required\" }, 400);",
+   "out": "بدون title بيرجع 400"
+  },
+  {
+   "t": "اقرأ من قاعدة البيانات.",
+   "lang": "js",
+   "code": "const rows = await env.DB.prepare(\"SELECT id, title FROM tasks\").all();\nreturn json(rows.results);",
+   "out": "مصفوفة المهام من D1"
+  }
+ ],
+ "errs": [
+  {
+   "bad": "await request.json() على طلب GET",
+   "why": "مفيش جسم في GET، فالتحليل بيفشل.",
+   "fix": "اقرأ من searchParams في GET"
+  },
+  {
+   "bad": "إرجاع نص الخطأ كامل للمستخدم",
+   "why": "بيكشف تفاصيل داخلية.",
+   "fix": "سجل التفاصيل وارجع رسالة عامة"
+  },
+  {
+   "bad": "نسيان await على استعلام قاعدة البيانات",
+   "why": "بترجع Promise مش البيانات.",
+   "fix": "await env.DB.prepare(...).all()"
+  }
+ ],
+ "chal": {
+  "q": "إيه أول حاجة تعملها لو الطلب POST؟",
+  "opts": [
+   "ترد 200",
+   "تقرأ الجسم وتتحقق من المدخلات",
+   "تكتب في اللوج",
+   "تعمل redirect"
+  ],
+  "a": 1,
+  "why": "الجسم لازم يتقرأ ويتحقق قبل أي استخدام.",
+  "gems": 6
+ },
+ "sum": [
+  "المعالج دالة بتستقبل طلب وترجع Response.",
+  "التوجيه بمقارنة المسار والميثود.",
+  "المدخلات من searchParams في GET ومن الجسم في POST.",
+  "try/catch ضروري، والتفاصيل في اللوج مش في الرد.",
+  "قاعدة البيانات بتوصل عبر binding زي env.DB."
+ ],
+ "quiz": [
+  {
+   "q": "فين بتقرأ مدخلات GET؟",
+   "opts": [
+    "request.json()",
+    "searchParams",
+    "headers",
+    "body"
+   ],
+   "a": 1,
+   "why": "GET ملهاش جسم، والقيم في الـURL."
+  },
+  {
+   "q": "إيه كود الحالة لخطأ غير متوقع؟",
+   "opts": [
+    "200",
+    "400",
+    "404",
+    "500"
+   ],
+   "a": 3,
+   "why": "500 معناها خطأ في السيرفر."
+  },
+  {
+   "q": "ليه مش بنبعت تفاصيل الخطأ للمستخدم؟",
+   "opts": [
+    "لأنها طويلة",
+    "لأنها بتكشف تفاصيل داخلية",
+    "لأنها مش مفيدة",
+    "لأنها بطيئة"
+   ],
+   "a": 1,
+   "why": "التفاصيل بتساعد المهاجم."
+  }
+ ]
+}

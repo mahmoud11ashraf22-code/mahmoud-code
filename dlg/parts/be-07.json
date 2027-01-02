@@ -1,0 +1,223 @@
+{
+ "level": 4,
+ "title": "مشروع: API كامل",
+ "goal": "تبني API مهام كامل: قراءة، إضافة، تعديل، حذف، مع تحقق ومصادقة وأكواد حالة صح.",
+ "hook": [
+  "المشروع ده هو اللي بيحوّل الدروس لأداة شغالة.",
+  "API واحد بسيط: أربع عمليات، تحقق، ومصادقة.",
+  "ولو خلصته، تقدر تبني أي API تاني بنفس الشكل."
+ ],
+ "dlg": [
+  [
+   "s",
+   "أبدأ من إيه؟"
+  ],
+  [
+   "x",
+   "من الجدول: tasks فيه id وuser_id وtitle وdone وcreated_at. وبعدها الأربع عمليات: GET القائمة، POST إضافة، PATCH تعديل، DELETE حذف."
+  ],
+  [
+   "s",
+   "الترتيب بينهم؟"
+  ],
+  [
+   "x",
+   "GET الأول لأنه أسهل، بعدها POST مع التحقق، بعدها PATCH، وأخيرًا DELETE. كل واحدة تتأكد إنها شغالة قبل اللي بعدها."
+  ],
+  [
+   "s",
+   "الردود شكلها إيه؟"
+  ],
+  [
+   "x",
+   "201 عند الإنشاء مع العنصر الجديد، 200 عند القراءة والتعديل، 204 عند الحذف بلا جسم، 400 للمدخل الغلط، 401 مش مسجل، 404 مش موجود."
+  ],
+  [
+   "s",
+   "أعدل جزئي إزاي؟"
+  ],
+  [
+   "x",
+   "PATCH بتعدل الحقول المرسلة بس. جيب العنصر، تحقق من الملكية، حدّث الحقول الموجودة، احفظ، وارجع العنصر المحدث."
+  ],
+  [
+   "s",
+   "إزاي أمنع تعديل مهمة حد تاني؟"
+  ],
+  [
+   "x",
+   "كل استعلام فيه شرط user_id من التوكن. ولو العنصر مش موجود للمستخدم ده، ارجع 404، مش 403."
+  ],
+  [
+   "s",
+   "الحذف نهائي ولا مؤقت؟"
+  ],
+  [
+   "x",
+   "الأفضل soft delete: عمود deleted_at، والقراءة بتستبعد المحذوف. ده بيخلي الاسترجاع ممكن وبيحمي من الحذف بالغلط."
+  ],
+  [
+   "s",
+   "إزاي أختبر؟"
+  ],
+  [
+   "x",
+   "لكل مسار: حالة صحيحة، حالة مدخل ناقص، وحالة عنصر مش موجود. تلات اختبارات لكل مسار، ومتحاولش تكمل قبل ما يعدّوا."
+  ],
+  [
+   "s",
+   "إيه أهم نصيحة؟"
+  ],
+  [
+   "x",
+   "خلّي الردود ثابتة الشكل. الواجهة هتبقى أبسط بكتير لو كل خطأ شكله واحد وكل نجاح شكله واحد."
+  ],
+  [
+   "s",
+   "خلاص، هبدأ."
+  ],
+  [
+   "x",
+   "ابدأ بالجدول وGET، وبعدها زوّد عملية عملية مع اختبار بعد كل واحدة."
+  ]
+ ],
+ "terms": [
+  [
+   "CRUD",
+   "إنشاء وقراءة وتعديل وحذف"
+  ],
+  [
+   "PATCH",
+   "تعديل جزئي لحقول محددة"
+  ],
+  [
+   "soft delete",
+   "حذف منطقي بعمود وقت الحذف"
+  ],
+  [
+   "204",
+   "نجاح بدون جسم رد"
+  ],
+  [
+   "idempotent",
+   "تكرار نفس الطلب بيدي نفس النتيجة"
+  ]
+ ],
+ "ex": [
+  {
+   "t": "قراءة قائمة المستخدم",
+   "lang": "js",
+   "code": "const rows = await env.DB\n  .prepare(\"SELECT id, title, done FROM tasks WHERE user_id = ? AND deleted_at IS NULL ORDER BY created_at DESC\")\n  .bind(user.id)\n  .all();\nreturn json(rows.results);",
+   "out": "مهام المستخدم الحالي بس"
+  },
+  {
+   "t": "إضافة مع تحقق",
+   "lang": "js",
+   "code": "const body = await request.json();\nconst err = validateTask(body);\nif (err) return json({ error: err }, 400);\n\nconst res = await env.DB\n  .prepare(\"INSERT INTO tasks (user_id, title, done) VALUES (?, ?, 0)\")\n  .bind(user.id, body.title.trim())\n  .run();\nreturn json({ id: res.meta.last_row_id, title: body.title.trim() }, 201);",
+   "out": "201 مع العنصر الجديد"
+  },
+  {
+   "t": "حذف منطقي",
+   "lang": "js",
+   "code": "const res = await env.DB\n  .prepare(\"UPDATE tasks SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?\")\n  .bind(id, user.id)\n  .run();\nif (!res.meta.changes) return json({ error: \"not found\" }, 404);\nreturn new Response(null, { status: 204 });",
+   "out": "204 لو اتحذف، 404 لو مش موجود"
+  }
+ ],
+ "steps": [
+  {
+   "t": "اعمل جدول tasks.",
+   "lang": "sql",
+   "code": "CREATE TABLE tasks (\n  id INTEGER PRIMARY KEY,\n  user_id TEXT NOT NULL,\n  title TEXT NOT NULL,\n  done INTEGER DEFAULT 0,\n  created_at TEXT DEFAULT CURRENT_TIMESTAMP,\n  deleted_at TEXT\n);",
+   "out": "جدول جاهز"
+  },
+  {
+   "t": "اكتب GET القائمة.",
+   "lang": "js",
+   "code": "const rows = await env.DB.prepare(\"SELECT id, title, done FROM tasks WHERE user_id = ? AND deleted_at IS NULL\").bind(user.id).all();\nreturn json(rows.results);",
+   "out": "قائمة المهام"
+  },
+  {
+   "t": "اكتب POST الإضافة.",
+   "lang": "js",
+   "code": "if (!body.title) return json({ error: \"title required\" }, 400);\nawait env.DB.prepare(\"INSERT INTO tasks (user_id, title) VALUES (?, ?)\").bind(user.id, body.title).run();",
+   "out": "201"
+  },
+  {
+   "t": "اكتب DELETE واختبر 404.",
+   "lang": "js",
+   "code": "const r = await env.DB.prepare(\"DELETE FROM tasks WHERE id = ? AND user_id = ?\").bind(id, user.id).run();\nif (!r.meta.changes) return json({ error: \"not found\" }, 404);",
+   "out": "204 أو 404"
+  }
+ ],
+ "errs": [
+  {
+   "bad": "INSERT من غير user_id",
+   "why": "المهمة بتبقى بلا مالك ومش هتظهر لحساب.",
+   "fix": "دائمًا اربط user_id من التوكن"
+  },
+  {
+   "bad": "PATCH بيستبدل العنصر كله",
+   "why": "بيصفّر الحقول اللي مبعتتش.",
+   "fix": "حدّث الحقول الموجودة بس"
+  },
+  {
+   "bad": "DELETE من غير شرط user_id",
+   "why": "أي مستخدم يقدر يحذف مهمة غيره.",
+   "fix": "أضف user_id في الشرط"
+  }
+ ],
+ "chal": {
+  "q": "إيه كود الحالة الأنسب بعد إنشاء عنصر جديد؟",
+  "opts": [
+   "200",
+   "201",
+   "204",
+   "302"
+  ],
+  "a": 1,
+  "why": "201 معناها تم إنشاء مورد جديد.",
+  "gems": 6
+ },
+ "sum": [
+  "الـCRUD أربع عمليات، وكل واحدة بكود حالة مناسب.",
+  "كل استعلام مقيد بـuser_id من التوكن.",
+  "PATCH بيعدل الحقول المرسلة بس.",
+  "soft delete بيحمي من الحذف بالغلط.",
+  "اختبر لكل مسار: صح، مدخل ناقص، ومش موجود."
+ ],
+ "quiz": [
+  {
+   "q": "إيه كود الحالة للحذف الناجح بدون جسم؟",
+   "opts": [
+    "200",
+    "201",
+    "204",
+    "404"
+   ],
+   "a": 2,
+   "why": "204 معناها نجاح بدون محتوى."
+  },
+  {
+   "q": "إيه فايدة soft delete؟",
+   "opts": [
+    "أسرع",
+    "بيسمح بالاسترجاع وبيحمي من الحذف بالغلط",
+    "بيوفر مساحة",
+    "بيخفي البيانات"
+   ],
+   "a": 1,
+   "why": "العنصر بيفضل موجود وموسوم كوقت حذف."
+  },
+  {
+   "q": "إيه اللي لازم يكون في كل استعلام بيانات؟",
+   "opts": [
+    "ORDER BY",
+    "شرط user_id",
+    "LIMIT 1",
+    "COUNT"
+   ],
+   "a": 1,
+   "why": "تقييد المستخدم بيمنع الوصول لبيانات غيره."
+  }
+ ]
+}
