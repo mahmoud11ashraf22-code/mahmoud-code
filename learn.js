@@ -136,8 +136,8 @@
 
   /* يشغّل من (st.l, st.sent) ويكمّل لآخر الحوار */
   function playFrom(line, sent) {
-    var d = st.d; if (!d) return;
-    var turns = d.dlg || [];
+    var L = lesson(); if (!L) return;
+    var turns = L.dlg || [];
     if (line >= turns.length) { stopSpeech(); return; }
     st.l = Math.max(0, line); st.sent = sent || 0;
     st.playing = true;
@@ -148,7 +148,7 @@
   }
   function say() {
     if (!st.playing) return;
-    var turns = st.d.dlg || [];
+    var turns = (lesson() || {}).dlg || [];
     if (st.l >= turns.length) { stopSpeech(); return; }
     var turn = turns[st.l] || ['x', ''];
     var parts = splitSentences(turn[1]);
@@ -172,7 +172,7 @@
   }
   function speakVisual() {
     if (!st.playing) return;
-    var turns = st.d.dlg || [];
+    var turns = (lesson() || {}).dlg || [];
     if (st.l >= turns.length) { stopSpeech(); return; }
     var turn = turns[st.l] || ['x', ''];
     var parts = splitSentences(turn[1]);
