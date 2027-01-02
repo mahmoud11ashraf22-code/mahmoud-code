@@ -344,13 +344,21 @@
   function loadIndex() {
     if (IDX) return Promise.resolve(IDX);
     return fetch('dlg/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { tracks: {} }; })
-      .then(function (j) { IDX = j && j.tracks ? j : { tracks: {} }; return IDX; })
+      .then(function (j) { IDX = j && j.tracks ? j : { tracks: {} }; try { localStorage.setItem('mc.dlg.idx', JSON.stringify(IDX)); } catch (e) { } return IDX; })
       .catch(function () { IDX = { tracks: {} }; return IDX; });
   }
   function loadCur() {
     if (CUR) return Promise.resolve(CUR);
     return fetch(API + '/curriculum').then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { CUR = (j && j.tracks) || []; return CUR; }).catch(function () { CUR = []; return CUR; });
+  }
+  function cachedIdx() {
+    try { return JSON.parse(localStorage.getItem('mc.dlg.idx') || 'null'); } catch (e) { return null; }
+  }
+  function inIdx(idx, id) {
+    if (!idx || !idx.tracks) return false;
+    for (var k in idx.tracks) if ((idx.tracks[k] || []).indexOf(id) >= 0) return true;
+    return false;
   }
   function findTrack(id) {
     var t = IDX && IDX.tracks ? IDX.tracks : {};
@@ -903,6 +911,14 @@
       stopSpeech();
       var n = document.getElementById('mcDlg'); if (n) n.innerHTML = '';
       return;
+    }
+    if (mLesson && !document.getElementById('mcDlgTurns')) {
+      var cid0 = mLesson[1].toLowerCase();
+      if (inIdx(cachedIdx(), cid0)) {
+        document.body.classList.add('mc-dlg-mode');
+        var b0 = mount();
+        if (!b0.innerHTML) b0.innerHTML = '<div class="mcWrap"><div class="mcCard">بيتجهّز الشرح…</div></div>';
+      }
     }
     loadIndex().then(function () {
       loadCur();
