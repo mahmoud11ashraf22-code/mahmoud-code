@@ -52,23 +52,80 @@
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error('http'); e.status = r.status; throw e; } return j; }); });
   }
 
-  /* ---------- الماسات ---------- */
-  function gKey() { return 'mc.gems.v1.' + userKey(); }
-  function gState() { try { return JSON.parse(localStorage.getItem(gKey()) || '{"e":{}}'); } catch (e) { return { e: {} }; } }
-  function gTotal() { var g = gState(), t = 0; for (var k in g.e) t += (g.e[k].n || 0); return t; }
+  /* ---------- الماسات: سجل على السيرفر مربوط بالحساب ---------- */
+  var GEMS = { total: 0, entries: [], loaded: false, offline: false };
+  function gCacheKey() { return 'mc.gems.cache.' + userKey(); }
+  function gCacheLoad() {
+    try {
+      var c = JSON.parse(localStorage.getItem(gCacheKey()) || 'null');
+      if (c) { GEMS.total = c.total || 0; GEMS.entries = c.entries || []; GEMS.loaded = true; }
+    } catch (e) { }
+  }
+  function gCacheSave() {
+    try { localStorage.setItem(gCacheKey(), JSON.stringify({ total: GEMS.total, entries: GEMS.entries.slice(0, 150) })); } catch (e) { }
+  }
+  function gTotal() { return GEMS.total; }
+  function gEntries() { return GEMS.entries; }
+  function paintGems() {
+    var chip = document.getElementById('mcGemChip');
+    if (chip) chip.textContent = '💎 ' + GEMS.total;
+  }
+  /* الماسات القديمة اللي اتسجلت على الجهاز قبل ما السيرفر يبقى فيه سجل: تترفع مرة واحدة */
+  function migrateLocalLedger() {
+    if (!tok()) return Promise.resolve();
+    var old = {};
+    try { old = JSON.parse(localStorage.getItem('mc.gems.v1.' + userKey()) || '{"e":{}}').e || {}; } catch (e) { old = {}; }
+    var ids = Object.keys(old);
+    if (!ids.length) return Promise.resolve();
+    var jobs = ids.map(function (id) {
+      return api('/me/gems', { method: 'POST', body: { activity_id: id, gems: old[id].n, source: old[id].src || '' } }).catch(function () { });
+    });
+    return Promise.all(jobs).then(function () {
+      try { localStorage.removeItem('mc.gems.v1.' + userKey()); } catch (e) { }
+    });
+  }
+  function gemsLoad() {
+    gCacheLoad();
+    paintGems();
+    if (!tok()) { GEMS.loaded = true; return Promise.resolve(GEMS); }
+    return migrateLocalLedger().then(function () {
+      return api('/me/gems').then(function (j) {
+        GEMS.total = j.total || 0;
+        GEMS.entries = j.entries || [];
+        GEMS.loaded = true; GEMS.offline = false;
+        gCacheSave(); paintGems();
+        return GEMS;
+      });
+    }).catch(function () { GEMS.offline = true; GEMS.loaded = true; return GEMS; });
+  }
   function gAward(id, n, src) {
-    if (!id || !n) return 0;
-    var g = gState();
-    if (g.e[id]) return 0;
-    g.e[id] = { n: n, src: src || '', t: Date.now() };
-    try { localStorage.setItem(gKey(), JSON.stringify(g)); } catch (e) { }
-    burst(n);
+    if (!id || !n || !tok()) return 0;
+    api('/me/gems', { method: 'POST', body: { activity_id: id, gems: n, source: src || '' } }).then(function (j) {
+      GEMS.total = j.total || GEMS.total;
+      if (j.awarded) {
+        GEMS.entries.unshift({ activity_id: id, gems: n, source: src || '', created_at: new Date().toISOString() });
+        burst(n);
+      }
+      gCacheSave(); paintGems();
+    }).catch(function () {
+      /* النت قطع: بنحفظها ونرفعها أول ما يرجع */
+      try {
+        var q = JSON.parse(localStorage.getItem('mc.gems.pending.' + userKey()) || '[]');
+        q.push({ activity_id: id, gems: n, source: src || '' });
+        localStorage.setItem('mc.gems.pending.' + userKey(), JSON.stringify(q.slice(-60)));
+      } catch (e) { }
+    });
     return n;
   }
-  function gEntries() {
-    var g = gState(), out = [];
-    for (var k in g.e) out.push({ id: k, n: g.e[k].n, src: g.e[k].src, t: g.e[k].t });
-    return out.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+  function flushPending() {
+    if (!tok()) return;
+    var q = [];
+    try { q = JSON.parse(localStorage.getItem('mc.gems.pending.' + userKey()) || '[]'); } catch (e) { q = []; }
+    if (!q.length) return;
+    localStorage.removeItem('mc.gems.pending.' + userKey());
+    q.forEach(function (x) {
+      api('/me/gems', { method: 'POST', body: x }).catch(function () { });
+    });
   }
   function burst(n) {
     try {
@@ -76,7 +133,6 @@
       box.className = 'mcGemsBurst';
       box.innerHTML = '<span>+' + n + ' 💎</span>';
       document.body.appendChild(box);
-      var nEl = 0;
       for (var i = 0; i < 14; i++) {
         var d = document.createElement('i');
         d.style.left = (40 + Math.random() * 20) + '%';
@@ -85,8 +141,7 @@
         box.appendChild(d);
       }
       setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1900);
-      var chip = document.getElementById('mcGemChip');
-      if (chip) chip.textContent = '💎 ' + gTotal();
+      paintGems();
     } catch (e) { }
   }
 
@@ -720,19 +775,20 @@
   }
 
   /* ---------- إضافة كارت الماسات والمستويات في صفحة الإنجازات ---------- */
+  var gemsAsked = false;
   function injectAchievements() {
-    if ((location.hash || '').indexOf('#/achievements') !== 0) return;
+    if ((location.hash || '').indexOf('#/achievements') !== 0) { gemsAsked = false; return; }
+    if (!gemsAsked) { gemsAsked = true; gemsLoad().then(function () { var c = document.getElementById('mcGemsCard'); if (c && c.parentNode) c.parentNode.removeChild(c); injectAchievements(); }); }
     var a = app(); if (!a) return;
     if (document.getElementById('mcGemsCard')) return;
     var first = a.querySelector('.card'); if (!first) return;
-    var g = gState(), total = 0, per = {};
-    for (var k in g.e) { total += g.e[k].n || 0; }
-    var ent = gEntries().slice(0, 8);
+    var total = GEMS.total;
+    var ent = GEMS.entries.slice(0, 8);
     var levels = {};
-    for (var kk in g.e) {
-      var m = /^lv:([^:]+):(\d+)$/.exec(kk);
+    GEMS.entries.forEach(function (e) {
+      var m = /^lv:([^:]+):(\d+)$/.exec(e.activity_id || '');
       if (m) levels[m[1] + ':' + m[2]] = true;
-    }
+    });
     var card = document.createElement('div');
     card.className = 'card'; card.id = 'mcGemsCard';
     card.innerHTML = '<div class="crumb">الماسات 💎</div>' +
@@ -741,9 +797,9 @@
       '<div style="flex:1;min-width:180px;color:var(--muted);font-size:13px">كل ماسة هنا من نشاط حقيقي: اختبار، تحدي، تطبيق، أو درس مكتمل — ومفيش مكافأة بتتكرر مرتين.</div></div>' +
       (ent.length ? '<div style="margin-top:12px">' + ent.map(function (e) {
         return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px">' +
-          '<span style="color:#ffe9a3;font-weight:800;white-space:nowrap">+' + e.n + ' 💎</span>' +
-          '<span style="flex:1;min-width:0;color:var(--muted)">' + esc(e.src || e.id) + '</span>' +
-          '<span class="crumb" style="white-space:nowrap">' + new Date(e.t || Date.now()).toLocaleDateString('ar-EG') + '</span></div>';
+          '<span style="color:#ffe9a3;font-weight:800;white-space:nowrap">+' + (e.gems || e.n) + ' 💎</span>' +
+          '<span style="flex:1;min-width:0;color:var(--muted)">' + esc(e.source || e.src || e.activity_id || '') + '</span>' +
+          '<span class="crumb" style="white-space:nowrap">' + new Date(e.created_at || e.t || Date.now()).toLocaleDateString('ar-EG') + '</span></div>';
       }).join('') + '</div>' : '<div class="crumb" style="margin-top:10px">لسه مفيش ماسات — افتح أي درس وابدأ.</div>') +
       '<div style="margin-top:12px"><div class="crumb">المستويات</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' +
       LEVEL_NAMES.map(function (n, i) {
@@ -793,6 +849,8 @@
         document.body.classList.add('mc-dlg-mode');
         pickVoices();
         loadPos();
+        gemsLoad();
+        flushPending();
         try { draw(); } catch (e) {
           /* لو حصل أي خطأ في الرسم: منقفلش الدرس على الطالب — نرجّع النسخة القديمة */
           try { document.body.classList.remove('mc-dlg-mode'); } catch (e2) { }
