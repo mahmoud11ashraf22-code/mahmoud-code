@@ -107,26 +107,26 @@
   {
    "t": "اكتب الدالة بأبسط شكل.",
    "lang": "js",
-   "code": "s.split(\"\").reverse().join(\"\")",
-   "out": "عكس صح"
+   "code": "function reverseText(s){\n  return String(s).split(\"\").reverse().join(\"\");\n}\nconsole.log(reverseText(\"code\"));",
+   "out": "edoc"
   },
   {
    "t": "اختبر نص عربي.",
    "lang": "js",
-   "code": "reverseText(\"مرحبا\")",
+   "code": "function reverseText(s){\n  return String(s).split(\"\").reverse().join(\"\");\n}\nconsole.log(reverseText(\"مرحبا\"));",
    "out": "ابحرم"
   },
   {
    "t": "اختبر نص فاضي.",
    "lang": "js",
-   "code": "reverseText(\"\")",
+   "code": "function reverseText(s){\n  return String(s).split(\"\").reverse().join(\"\");\n}\nconsole.log(JSON.stringify(reverseText(\"\")));",
    "out": "\"\""
   },
   {
    "t": "قرّر سلوك المدخل غير النصي.",
    "lang": "js",
-   "code": "typeof s !== \"string\"",
-   "out": "رفض واضح"
+   "code": "function reverseText(s){\n  if (typeof s !== \"string\") throw new TypeError(\"النص مطلوب\");\n  return s.split(\"\").reverse().join(\"\");\n}\ntry { reverseText(5); } catch (e) { console.log(e.name); }",
+   "out": "TypeError"
   }
  ],
  "errs": [

@@ -107,26 +107,26 @@
   {
    "t": "ابدأ بأول عنصر مش بالصفر.",
    "lang": "js",
-   "code": "let m = a[0]",
-   "out": "سالبة شغالة"
-  },
-  {
-   "t": "تعامل مع الفاضي.",
-   "lang": "js",
-   "code": "if (!a.length) return null",
-   "out": "null"
-  },
-  {
-   "t": "اختبر الأرقام السالبة.",
-   "lang": "js",
-   "code": "maxNum([-5,-1,-9])",
+   "code": "function maxNum(a){\n  if (!a.length) return null;\n  let m = a[0];\n  for (const n of a) if (n > m) m = n;\n  return m;\n}\nconsole.log(maxNum([-5,-1,-9]));",
    "out": "-1"
+  },
+  {
+   "t": "شوف Math.max على مصفوفة فاضية.",
+   "lang": "js",
+   "code": "console.log(Math.max());",
+   "out": "-Infinity"
   },
   {
    "t": "قرّر سلوك النصوص.",
    "lang": "js",
-   "code": "filter(typeof n === \"number\")",
-   "out": "سلوك واضح"
+   "code": "function maxNum(a){\n  const nums = a.filter(n => typeof n === \"number\" && !Number.isNaN(n));\n  return nums.length ? Math.max(...nums) : null;\n}\nconsole.log(maxNum([1,\"7\"]));",
+   "out": "1"
+  },
+  {
+   "t": "تعامل مع المصفوفة الفاضية.",
+   "lang": "js",
+   "code": "function maxNum(a){\n  if (!a.length) return null;\n  return Math.max(...a);\n}\nconsole.log(maxNum([]));",
+   "out": "null"
   }
  ],
  "errs": [

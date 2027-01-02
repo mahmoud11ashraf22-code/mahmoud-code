@@ -113,28 +113,28 @@
  ],
  "steps": [
   {
-   "t": "عرّف بيانات البطاقة في كائن.",
+   "t": "اكتب دالة التنظيف.",
    "lang": "js",
-   "code": "{ name, role, bio, links }",
-   "out": "بيانات مركزية"
+   "code": "function esc(s){\n  return String(s).replace(/[&<>\"']/g, c => ({ \"&\":\"&amp;\", \"<\":\"&lt;\", \">\":\"&gt;\", '\"':\"&quot;\", \"'\":\"&#39;\" }[c]));\n}\nconsole.log(esc(\"<b>اسم</b>\"));",
+   "out": "&lt;b&gt;اسم&lt;/b&gt;"
   },
   {
-   "t": "ابنِ العرض من البيانات.",
+   "t": "ابنِ البطاقة من البيانات.",
    "lang": "js",
-   "code": "card(person)",
-   "out": "عرض ديناميكي"
+   "code": "function esc(s){ return String(s).replace(/[<>]/g, c => c === \"<\" ? \"&lt;\" : \"&gt;\"); }\nfunction card(p){ return `<h2>${esc(p.name)}</h2><p>${esc(p.bio)}</p>`; }\nconsole.log(card({ name: \"محمود\", bio: \"مطور واجهات\" }));",
+   "out": "<h2>محمود</h2><p>مطور واجهات</p>"
   },
   {
-   "t": "نظّف كل نص مستخدم.",
+   "t": "جرّب نص خبيث.",
    "lang": "js",
-   "code": "esc(name)",
-   "out": "مفيش حقن"
+   "code": "function esc(s){ return String(s).replace(/[<>]/g, c => c === \"<\" ? \"&lt;\" : \"&gt;\"); }\nconsole.log(esc(\"<script>alert(1)</script>\"));",
+   "out": "&lt;script&gt;alert(1)&lt;/script&gt;"
   },
   {
-   "t": "اختبر نص خبيث وصورة مكسورة.",
+   "t": "صورة بـalt وأبعاد.",
    "lang": "text",
-   "code": "<script> + رابط غلط",
-   "out": "آمن ومرن"
+   "code": "<img src=\"avatar.webp\" alt=\"صورة محمود\" width=\"96\" height=\"96\">",
+   "out": "بدون صورة مكسورة"
   }
  ],
  "errs": [

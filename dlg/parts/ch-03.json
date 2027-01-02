@@ -107,25 +107,25 @@
   {
    "t": "ابنِ كائن العدّ.",
    "lang": "js",
-   "code": "m[ch] = (m[ch] || 0) + 1",
-   "out": "عدّ صحيح"
+   "code": "function freq(s){\n  const m = {};\n  for (const ch of s.toLowerCase()) {\n    if (ch === \" \") continue;\n    m[ch] = (m[ch] || 0) + 1;\n  }\n  return m;\n}\nconsole.log(freq(\"banana\"));",
+   "out": "{ b: 1, a: 3, n: 2 }"
   },
   {
-   "t": "شيل المسافات ووحّد الحالة.",
+   "t": "وحّد حالة الحرف.",
    "lang": "js",
-   "code": "toLowerCase()",
-   "out": "A وa واحد"
+   "code": "function freq(s){\n  const m = {};\n  for (const ch of s.toLowerCase()) m[ch] = (m[ch] || 0) + 1;\n  return m;\n}\nconsole.log(freq(\"AaA\"));",
+   "out": "{ a: 3 }"
   },
   {
-   "t": "حدد سلوك التعادل.",
-   "lang": "text",
-   "code": "الأول أبجديًا",
-   "out": "سلوك ثابت"
+   "t": "اطلع أكثر حرف.",
+   "lang": "js",
+   "code": "function topChar(s){\n  const m = {};\n  for (const ch of s.toLowerCase()) m[ch] = (m[ch] || 0) + 1;\n  let best = null, n = 0;\n  for (const k in m) if (m[k] > n) { best = k; n = m[k]; }\n  return best;\n}\nconsole.log(topChar(\"banana\"));",
+   "out": "a"
   },
   {
    "t": "اختبر النص الفاضي.",
    "lang": "js",
-   "code": "topChar(\"\")",
+   "code": "function topChar(s){\n  const m = {};\n  for (const ch of s.toLowerCase()) m[ch] = (m[ch] || 0) + 1;\n  let best = null, n = 0;\n  for (const k in m) if (m[k] > n) { best = k; n = m[k]; }\n  return best;\n}\nconsole.log(topChar(\"\"));",
    "out": "null"
   }
  ],

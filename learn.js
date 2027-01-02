@@ -553,10 +553,15 @@
         (s.code ? codeHtml(s.code, s.file) : '') +
         (s.out ? '<div class="mcNote">المفروض يطلع: <code dir="ltr" style="unicode-bidi:isolate">' + esc(s.out) + '</code></div>' : '') +
         '<div class="mcBar"><button class="mcBtn ' + (done ? '' : 'p') + '" data-step="' + i + '"' + (done ? ' disabled' : '') + '>' + (done ? 'اتعمل ✓' : 'نفّذت الخطوة') + '</button>' +
-        (s.lang === 'js' ? '<button class="mcBtn" data-run="' + i + '">شغّل الكود</button>' : '') + '</div>' +
-        (s.lang === 'js' ? '<pre class="mcCode" id="mcRunOut' + i + '" dir="ltr" style="padding:8px 10px;min-height:34px;font-size:12.4px"><span class="no" style="width:auto;color:#5a5872">الناتج هيظهر هنا</span></pre>' : '') +
+        (runnable(s) ? '<button class="mcBtn" data-run="' + i + '">شغّل الكود</button>' : '') + '</div>' +
+        (runnable(s) ? '<pre class="mcCode" id="mcRunOut' + i + '" dir="ltr" style="padding:8px 10px;min-height:34px;font-size:12.4px"><span class="no" style="width:auto;color:#5a5872">الناتج هيظهر هنا</span></pre>' : '') +
         '</div>';
     }).join('') + '</div>';
+  }
+
+  /* الزرار بيظهر بس لو الكود كامل وقابل للتشغيل فعلًا — مفيش زرار ميت */
+  function runnable(s) {
+    return !!(s && s.lang === 'js' && /console\.log\s*\(/.test(s.code || ''));
   }
 
   function errsHtml() {

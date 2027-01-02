@@ -105,28 +105,28 @@
  ],
  "steps": [
   {
-   "t": "اكتب حلقة من 1 لـ100.",
+   "t": "اطبع أول 15 سطر ورتّب الشروط.",
    "lang": "js",
-   "code": "for (let i = 1; i <= 100; i++)",
-   "out": "تكرار صحيح"
+   "code": "for (let i = 1; i <= 15; i++) {\n  if (i % 15 === 0) console.log(\"FizzBuzz\");\n  else if (i % 3 === 0) console.log(\"Fizz\");\n  else if (i % 5 === 0) console.log(\"Buzz\");\n  else console.log(i);\n}",
+   "out": "1 2 Fizz 4 Buzz … 14 FizzBuzz"
   },
   {
-   "t": "رتّب الشروط: 15 ثم 3 ثم 5.",
+   "t": "اتأكد إن 15 بيقبل القسمة على الاتنين.",
    "lang": "js",
-   "code": "i % 15 === 0",
-   "out": "ترتيب صح"
-  },
-  {
-   "t": "اقرأ أول 15 سطر وقارن.",
-   "lang": "text",
-   "code": "1 2 Fizz 4 Buzz",
-   "out": "مطابق"
+   "code": "console.log(15 % 15 === 0, 15 % 3 === 0, 15 % 5 === 0);",
+   "out": "true true true"
   },
   {
    "t": "أعد التنظيم بجمع النص.",
    "lang": "js",
-   "code": "s += \"Fizz\"",
-   "out": "كود أنضف"
+   "code": "for (let i = 1; i <= 15; i++) {\n  let s = \"\";\n  if (i % 3 === 0) s += \"Fizz\";\n  if (i % 5 === 0) s += \"Buzz\";\n  console.log(s || i);\n}",
+   "out": "نفس أول 15 سطر"
+  },
+  {
+   "t": "افصل الحساب في دالة.",
+   "lang": "js",
+   "code": "function fb(n){\n  if (n % 15 === 0) return \"FizzBuzz\";\n  if (n % 3 === 0) return \"Fizz\";\n  if (n % 5 === 0) return \"Buzz\";\n  return String(n);\n}\nconsole.log([3,5,15].map(fb).join(\" \"));",
+   "out": "Fizz Buzz FizzBuzz"
   }
  ],
  "errs": [

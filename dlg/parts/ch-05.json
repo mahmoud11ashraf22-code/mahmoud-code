@@ -105,26 +105,26 @@
  ],
  "steps": [
   {
-   "t": "ابنِ الحالة والرسم.",
+   "t": "خزّن الحالة في متغير وارسم منها.",
    "lang": "js",
-   "code": "let count = 0; render()",
-   "out": "مصدر واحد"
+   "code": "let count = 0;\nfunction render(){ return count; }\ncount++;\nconsole.log(render());",
+   "out": "1"
   },
   {
-   "t": "اربط زر الزيادة.",
+   "t": "كل ضغطة تزوّد واحد.",
    "lang": "js",
-   "code": "onclick = () => { count++; render(); }",
-   "out": "زيادة صح"
+   "code": "let count = 0;\nfunction render(){ return count; }\nfunction inc(){ count++; render(); }\ninc(); inc(); inc();\nconsole.log(render());",
+   "out": "3"
   },
   {
-   "t": "أضف زر التصفير.",
+   "t": "أضف تصفير.",
    "lang": "js",
-   "code": "count = 0",
-   "out": "تصفير"
+   "code": "let count = 7;\nfunction reset(){ count = 0; }\nreset();\nconsole.log(count);",
+   "out": "0"
   },
   {
    "t": "أعلن التغيير لقارئ الشاشة.",
-   "lang": "html",
+   "lang": "text",
    "code": "aria-live=\"polite\"",
    "out": "مقروء"
   }

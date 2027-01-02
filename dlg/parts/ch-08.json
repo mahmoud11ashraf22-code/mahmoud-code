@@ -115,26 +115,26 @@
   {
    "t": "اقصص المسافات ووحّد الحالة.",
    "lang": "js",
-   "code": "trim().toLowerCase()",
-   "out": "نص موحّد"
-  },
-  {
-   "t": "حوّل الأرقام بفحص.",
-   "lang": "js",
-   "code": "Number.isFinite(n)",
-   "out": "null للخاطئ"
+   "code": "function cleanName(s){\n  return String(s || \"\").trim().replace(/\\s+/g, \" \").toLowerCase();\n}\nconsole.log(cleanName(\"  Ali   Hassan \"));",
+   "out": "ali hassan"
   },
   {
    "t": "شيل المكرر بعد التنظيف.",
    "lang": "js",
-   "code": "new Set(list)",
-   "out": "بدون تكرار"
+   "code": "const raw = [\"Ali\",\"ali \",\"ALI\",\"Sara\"];\nconst clean = [...new Set(raw.map(s => s.trim().toLowerCase()))];\nconsole.log(clean);",
+   "out": "[ 'ali', 'sara' ]"
   },
   {
-   "t": "رجّع قائمة المرفوض وأسبابه.",
+   "t": "حوّل الأرقام بفحص.",
    "lang": "js",
-   "code": "{row, reason}",
-   "out": "تقرير واضح"
+   "code": "function toNum(v){\n  const n = Number(String(v).trim());\n  return Number.isFinite(n) ? n : null;\n}\nconsole.log(toNum(\"42\"), toNum(\"abc\"));",
+   "out": "42 null"
+  },
+  {
+   "t": "رجّع تقرير المرفوض.",
+   "lang": "js",
+   "code": "const rows = [{ name: \"  \" }, { name: \"سارة\" }];\nconst rejected = rows.map((r,i) => ({ row: i, reason: r.name.trim() ? null : \"اسم فاضي\" })).filter(r => r.reason);\nconsole.log(rejected);",
+   "out": "[ { row: 0, reason: 'اسم فاضي' } ]"
   }
  ],
  "errs": [

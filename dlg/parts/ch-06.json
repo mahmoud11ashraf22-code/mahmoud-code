@@ -105,28 +105,28 @@
  ],
  "steps": [
   {
-   "t": "فلتر الزوجي.",
+   "t": "فلتر الزوجي واجمع.",
    "lang": "js",
-   "code": "x % 2 === 0",
-   "out": "زوجي فقط"
+   "code": "function avgEven(a){\n  let sum = 0, n = 0;\n  for (const x of a) if (typeof x === \"number\" && x % 2 === 0) { sum += x; n++; }\n  return n ? sum / n : null;\n}\nconsole.log(avgEven([2,4,6]));",
+   "out": "4"
   },
   {
-   "t": "اجمع وعدّ.",
+   "t": "شوف القسمة على صفر.",
    "lang": "js",
-   "code": "sum += x; n++",
-   "out": "مجموع وعدد"
+   "code": "console.log(0/0);",
+   "out": "NaN"
   },
   {
-   "t": "افحص العدد قبل القسمة.",
+   "t": "اختبر حالة مفيش زوجي.",
    "lang": "js",
-   "code": "n ? sum / n : null",
-   "out": "مفيش NaN"
+   "code": "function avgEven(a){\n  const e = a.filter(x => typeof x === \"number\" && x % 2 === 0);\n  return e.length ? e.reduce((s,x)=>s+x,0)/e.length : null;\n}\nconsole.log(avgEven([1,3,5]));",
+   "out": "null"
   },
   {
-   "t": "اختبر الحالات الخمسة.",
+   "t": "اختبر السالبة.",
    "lang": "js",
-   "code": "[2,4,6] / [1,3,5] / []",
-   "out": "سلوك واضح"
+   "code": "function avgEven(a){\n  const e = a.filter(x => typeof x === \"number\" && x % 2 === 0);\n  return e.length ? e.reduce((s,x)=>s+x,0)/e.length : null;\n}\nconsole.log(avgEven([-4,2]));",
+   "out": "-1"
   }
  ],
  "errs": [
